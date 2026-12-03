@@ -1,6 +1,7 @@
 package com.basketverse.backend.auth;
 
 import com.basketverse.backend.config.SecurityProperties;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -25,6 +26,7 @@ public class LoginRateLimiter {
     private final long windowMillis;
     private final Clock clock;
 
+    @Autowired // deux constructeurs : celui-ci est utilisé par Spring, l'autre par les tests
     public LoginRateLimiter(SecurityProperties props) {
         this(props.loginRateLimit().maxAttempts(), props.loginRateLimit().window().toMillis(), Clock.systemUTC());
     }
