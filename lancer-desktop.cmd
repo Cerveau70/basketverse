@@ -4,9 +4,7 @@ setlocal
 where java >nul 2>nul || (echo [BASKETVERSE] Java introuvable : installez un JDK 21 puis relancez. & pause & exit /b 1)
 echo [BASKETVERSE] 1/3 Installation des dependances web...
 cd /d "%~dp0basketverse-web" || exit /b 1
-set BV_DEPS_OK=0
-if exist node_modules\.bin\tsc.cmd if exist node_modules\.bin\vite.cmd set BV_DEPS_OK=1
-if "%BV_DEPS_OK%"=="1" (echo [BASKETVERSE] Dependances deja installees.) else (call npm.cmd ci || (echo [BASKETVERSE] Echec : arretez "npm run dev" et suspendez OneDrive, puis relancez. & pause & exit /b 1))
+call npm.cmd install --no-audit --no-fund || (echo [BASKETVERSE] Echec : fermez les autres fenetres "npm run dev" et suspendez OneDrive, puis relancez. & pause & exit /b 1)
 echo [BASKETVERSE] 2/3 Build du frontend...
 call npm.cmd run build || (pause & exit /b 1)
 echo [BASKETVERSE] 3/3 Demarrage du conteneur desktop (premier lancement : telechargement de Maven et Chromium)...
