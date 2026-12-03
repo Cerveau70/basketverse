@@ -8,7 +8,7 @@ Projet BASKETVERSE · Phase 1 (S2–S5) · rédigée le 3 décembre 2026 · jalo
 | --- | --- | --- |
 | Design system et maquettes validés par le référent | **Livrés, validation du référent à obtenir** | Composants `basketverse-web/src/components/ui`, maquettes des 9 modules (§4) |
 | Profil Basketball chargé | **Fait** | `contracts/sport-profile/profiles/basketball.json`, importé au démarrage, servi par `GET /api/v1/sports/basketball` |
-| Connexion JWT et rôles fonctionnels | **Fait côté web ; backend à vérifier par `mvnw verify`** | 16 tests d'intégration backend écrits (§5), parcours web vérifié contre une API simulée |
+| Connexion JWT et rôles fonctionnels | **Fait** | 16/16 tests d'intégration backend verts sous Windows ; application complète utilisée sur le poste du projet (§7) |
 | R-05 (partiel) | **Fait** | Un joueur ne reçoit que sa fiche ; tout autre accès est refusé (403) et journalisé |
 
 ## 2. Profil de sport (F-GEN-01, F-GEN-02, préparation de F-GEN-05)
@@ -61,11 +61,11 @@ L'administrateur a tous les droits sur toutes les équipes.
 | --- | --- | --- |
 | Web | 17 (moteur vidéo 13, contrats de profil 4) | verts |
 | Desktop | 17 (pont 9, serveur local 8, dont le relais API) | verts |
-| Backend | 16 (authentification 7, autorisation 5, profils 3, santé 1) | **à exécuter** : `cd basketverse-backend && mvnw.cmd verify` |
+| Backend | 16 (authentification 7, autorisation 5, profils 3, santé 1) | verts (Windows, 3 déc. 2026) |
 | Synchronisation vidéo J0 | 21 mesures | pire écart 0,21 image, inchangé |
 | Contrat OpenAPI | lint Redocly | valide |
 
-Le backend n'a pas pu être compilé dans l'environnement de développement (Maven Central inaccessible). Le code est vérifié syntaxiquement ; son exécution se fait sur le poste du projet et en CI.
+Le backend n'a pas pu être compilé dans l'environnement de développement (Maven Central inaccessible) : il a été vérifié sur le poste du projet (§8).
 
 ## 6. Design system et maquettes (§12)
 
@@ -90,7 +90,15 @@ Le backend n'a pas pu être compilé dans l'environnement de développement (Mav
 | Suivi des joueurs | compétences issues du profil ; notes fictives (phase 6b) |
 | Paramètres | réels |
 
-## 7. Écarts et points ouverts
+## 7. Essai sur le poste du projet (3 décembre 2026)
+
+Windows, OpenJDK 21, base H2 (`lancer-backend.cmd`), interface en développement (`lancer-web.cmd`).
+
+- `mvnw verify` : **16/16 tests verts** après trois corrections. Le contexte Spring ne démarrait pas à cause d'un constructeur ambigu (`LoginRateLimiter`), puis d'une double source CORS (Spring MVC en expose une) ; un test envoyait un e-mail avec une espace finale, que la validation refuse à juste titre (l'interface supprime désormais ces espaces).
+- Application complète : connexion, tableau de bord, effectif réel, maquettes des modules, thème clair : **conforme**.
+- Scripts : `lancer-web.cmd` et `lancer-desktop.cmd` synchronisent désormais toujours les dépendances npm.
+
+## 8. Écarts et points ouverts
 
 - **Validation des maquettes** par le référent métier : c'est la condition du go J1.
 - **Recharts** (graphiques) sera introduit en phase 6b ; les courbes du tableau de bord sont de simples SVG de maquette.
