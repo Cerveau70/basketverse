@@ -2,7 +2,6 @@ package org.cef.browser;
 
 import org.cef.CefClient;
 import org.cef.callback.CefDragData;
-import org.cef.handler.CefAcceleratedPaintInfo;
 import org.cef.handler.CefRenderHandler;
 import org.cef.handler.CefScreenInfo;
 
@@ -40,7 +39,6 @@ public final class FxOsrBrowser extends CefBrowser_N implements CefRenderHandler
     /** Composant AWT jamais affiché : source des événements synthétiques et ancre attendue par JCEF. */
     private final Canvas eventSource = new Canvas();
     private final CopyOnWriteArrayList<Consumer<CefPaintEvent>> paintListeners = new CopyOnWriteArrayList<>();
-    private final CopyOnWriteArrayList<Consumer<CefAcceleratedPaintEvent>> acceleratedListeners = new CopyOnWriteArrayList<>();
 
     private volatile Consumer<Frame> frameConsumer = f -> { };
     private volatile Consumer<Integer> cursorConsumer = c -> { };
@@ -171,10 +169,6 @@ public final class FxOsrBrowser extends CefBrowser_N implements CefRenderHandler
         }
     }
 
-    @Override
-    public void onAcceleratedPaint(CefBrowser browser, boolean popup, Rectangle[] dirtyRects, CefAcceleratedPaintInfo info) {
-        // Textures partagées non utilisées au J0 (piste d'optimisation, voir note de faisabilité).
-    }
 
     @Override
     public void addOnPaintListener(Consumer<CefPaintEvent> listener) {
@@ -192,21 +186,8 @@ public final class FxOsrBrowser extends CefBrowser_N implements CefRenderHandler
         paintListeners.remove(listener);
     }
 
-    @Override
-    public void addOnAcceleratedPaintListener(Consumer<CefAcceleratedPaintEvent> listener) {
-        acceleratedListeners.add(listener);
-    }
 
-    @Override
-    public void setOnAcceleratedPaintListener(Consumer<CefAcceleratedPaintEvent> listener) {
-        acceleratedListeners.clear();
-        acceleratedListeners.add(listener);
-    }
 
-    @Override
-    public void removeOnAcceleratedPaintListener(Consumer<CefAcceleratedPaintEvent> listener) {
-        acceleratedListeners.remove(listener);
-    }
 
     @Override
     public boolean onCursorChange(CefBrowser browser, int cursorType) {
