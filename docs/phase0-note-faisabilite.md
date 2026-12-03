@@ -10,10 +10,10 @@ Objectif de la phase (feuille de route) : lever les deux risques techniques maje
 | --- | --- | --- |
 | Un point coloré reste calé sur la vidéo en pause, seek et ralenti | **Validé en navigateur** (Chromium 158) | 21 mesures automatisées, pire écart **0,21 image** (`docs/j0-mesure-synchronisation.json`) |
 | Zoom 8× pendant la lecture, surimpressions qui suivent | **Validé en navigateur** | Lecture continue pendant le zoom ; écart ≤ 0,12 image à 4,2× |
-| JCEF ouvre React avec une scène WebGL sur Windows, macOS et Linux | **À démontrer sur les 3 OS** | Code desktop écrit, compilé contre l'API JCEF réelle, 15 tests unitaires verts ; non exécuté avec Chromium embarqué (voir §5) |
+| JCEF ouvre React avec une scène WebGL sur Windows, macOS et Linux | **Windows : validé** (3 déc. 2026) · macOS et Linux : à faire | Fenêtre JavaFX chargeant React via JCEF, pont JCEF détecté, menus natifs, vidéo annotée synchronisée (§8) |
 | Pont : commande non déclarée rejetée et journalisée (préfigure R-07) | **Validé** côté Java et côté navigateur | Tests JUnit + essai de bout en bout client TypeScript ↔ répartiteur Java |
 
-**Verdict provisoire : faisable.** Le risque « synchronisation vidéo » est levé. Le risque « JCEF multi-OS » est réduit (architecture choisie et compilée) mais le go J0 exige l'exécution sur les trois systèmes, selon la procédure du §6.
+**Verdict provisoire : faisable.** Le risque « synchronisation vidéo » est levé. Le risque « JCEF multi-OS » est levé sous Windows ; le go J0 exige encore l'exécution sous macOS et Linux, selon la procédure du §6.
 
 ## 2. Livrables de la phase
 
@@ -91,6 +91,16 @@ Repli prévu par la feuille de route si un OS échoue : livrer la version naviga
 - **Premier lancement hors ligne** : jcefmaven télécharge Chromium ; l'installateur (phase 7) devra l'embarquer.
 - **Vidéos réelles** : la démo est synthétique (30 i/s, sans B-frames). Il faut valider avec des vidéos de match H.264 en 50/60 i/s fournies par le référent (consentement des joueurs, §17).
 
-## 8. Suite : phase 1 — Fondations (S2–S5)
+## 8. Essai sous Windows (3 décembre 2026)
+
+Poste du projet : Windows, Intel UHD Graphics, OpenJDK 21.0.13 (Microsoft), lancement par `lancer-desktop.cmd` (Maven Wrapper, sans Maven installé).
+
+- **Navigateur** : WebGL 2 actif (ANGLE / Direct3D 11), scène 3D à 144 i/s ; pont en repli navigateur conforme (`fs.readAny` refusé, `UNKNOWN_COMMAND`).
+- **Desktop, premier essai** : la fenêtre s'ouvre, React est chargé par JCEF, le badge « Desktop » confirme le pont `cefQuery`, la vidéo annotée reste synchronisée. Fluidité insuffisante : Chromium 30 i/s, JavaFX 21 i/s.
+- **Corrections** : cadence hors écran réglée à 60 i/s (`windowless_frame_rate`, 30 par défaut dans CEF) et transfert vers JavaFX limité aux zones modifiées de chaque image.
+- **Second essai** : jugé satisfaisant par l'équipe (« c'est ok »). Les valeurs i/s exactes restent à relever dans le rapport de recette J0.
+- **Corrections annexes** : alignement de `FxOsrBrowser` sur JCEF `d3de827` (le rendu accéléré n'existe pas dans ce commit), Maven Wrapper et script de lancement Windows (gestion de la politique d'exécution PowerShell et des fichiers verrouillés par OneDrive).
+
+## 9. Suite : phase 1 — Fondations (S2–S5)
 
 Design system (Tailwind, shadcn/ui, Radix) repris des jetons actuels ; schéma du profil de sport et profil Basketball (F-GEN-01/02) ; socle Spring Boot (PostgreSQL, Flyway, entités `user`, `membership`, `team`, `player`, `sport_profile`) ; JWT court avec rafraîchissement, autorisation par rôle et par équipe.
