@@ -1,5 +1,6 @@
 package org.cef.browser;
 
+import org.cef.CefBrowserSettings;
 import org.cef.CefClient;
 import org.cef.callback.CefDragData;
 import org.cef.handler.CefRenderHandler;
@@ -48,8 +49,17 @@ public final class FxOsrBrowser extends CefBrowser_N implements CefRenderHandler
     private volatile Point screenOrigin = new Point(0, 0);
     private volatile BufferedImage lastFrame;
 
+    /** Cadence visée en rendu hors écran (CEF : 30 i/s par défaut ; NF-01 exige 60). */
+    public static final int FRAME_RATE = 60;
+
     public FxOsrBrowser(CefClient client, String url, CefRequestContext context) {
-        super(client, url, context, null, null, null);
+        super(client, url, context, null, null, osrSettings());
+    }
+
+    private static CefBrowserSettings osrSettings() {
+        CefBrowserSettings settings = new CefBrowserSettings();
+        settings.windowless_frame_rate = FRAME_RATE;
+        return settings;
     }
 
     // ---------------------------------------------------------------- API pour la vue JavaFX
@@ -102,6 +112,7 @@ public final class FxOsrBrowser extends CefBrowser_N implements CefRenderHandler
     public void createImmediately() {
         // OSR : aucun handle de fenêtre parent (0), aucun canvas.
         createBrowser(getClient(), 0, getUrl(), true, false, null, getRequestContext());
+        setWindowlessFrameRate(FRAME_RATE);
     }
 
     @Override

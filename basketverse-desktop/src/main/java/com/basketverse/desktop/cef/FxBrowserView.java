@@ -40,6 +40,8 @@ public final class FxBrowserView extends Region {
     private ByteBuffer back = ByteBuffer.allocateDirect(4);
     private int backW;
     private int backH;
+    /** Union des zones modifiées depuis la dernière présentation (pixels du tampon), null = rien. */
+    private java.awt.Rectangle pendingDirty;
 
     private PixelBuffer<ByteBuffer> pixelBuffer;
     private ByteBuffer front;
@@ -112,8 +114,15 @@ public final class FxBrowserView extends Region {
                 src.limit(Math.min(src.capacity(), bytes));
                 back.put(src);
                 back.flip();
+                boolean resized = backW != f.width() || backH != f.height();
                 backW = f.width();
                 backH = f.height();
+                java.awt.Rectangle full = new java.awt.Rectangle(0, 0, backW, backH);
+                if (resized || f.dirtyRects() == null || f.dirtyRects().length == 0) {
+                    pendingDirty = full;
+                } else {
+                    for (java.awt.Rectangle r : f.dirtyRects()) addDirty(r.intersection(full));
+                }
             } else {
                 blitPopup(src, f);
             }
@@ -142,25 +151,39 @@ public final class FxBrowserView extends Region {
             dst.limit(dst.capacity()).position(dstPos);
             dst.put(line);
         }
+        addDirty(new java.awt.Rectangle(px, py, f.width(), f.height()).intersection(new java.awt.Rectangle(0, 0, backW, backH)));
+    }
+
+    private void addDirty(java.awt.Rectangle r) {
+        if (r.isEmpty()) return;
+        pendingDirty = pendingDirty == null ? new java.awt.Rectangle(r) : pendingDirty.union(r);
     }
 
     private void present() {
         presentScheduled.set(false);
         synchronized (lock) {
-            if (backW == 0 || backH == 0) return;
+            if (backW == 0 || backH == 0 || pendingDirty == null) return;
             if (pixelBuffer == null || pixelBuffer.getWidth() != backW || pixelBuffer.getHeight() != backH) {
                 front = ByteBuffer.allocateDirect(backW * backH * 4);
                 pixelBuffer = new PixelBuffer<>(backW, backH, front, PixelFormat.getByteBgraPreInstance());
                 view.setImage(new WritableImage(pixelBuffer));
+                pendingDirty = new java.awt.Rectangle(0, 0, backW, backH);
             }
+            final java.awt.Rectangle d = pendingDirty;
+            pendingDirty = null;
+            // Seule la zone modifiée est recopiée puis renvoyée à la carte graphique.
             pixelBuffer.updateBuffer(pb -> {
-                front.clear();
-                ByteBuffer src = back.duplicate();
-                src.rewind();
-                src.limit(backW * backH * 4);
-                front.put(src);
-                front.rewind();
-                return null; // toute l'image est modifiée
+                int stride = backW * 4;
+                int rowBytes = d.width * 4;
+                for (int y = d.y; y < d.y + d.height; y++) {
+                    int pos = y * stride + d.x * 4;
+                    ByteBuffer src = back.duplicate();
+                    src.limit(pos + rowBytes).position(pos);
+                    ByteBuffer dst = front.duplicate();
+                    dst.limit(pos + rowBytes).position(pos);
+                    dst.put(src);
+                }
+                return new javafx.geometry.Rectangle2D(d.x, d.y, d.width, d.height);
             });
         }
         framesPresented.incrementAndGet();
