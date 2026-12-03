@@ -66,7 +66,23 @@ Comme en phase 0, AtlantaFX et Chromium ne sont pas téléchargeables dans l'env
 - *Aide › À propos* affiche les versions ;
 - à la réouverture, la fenêtre revient à sa taille et à sa position.
 
-## 7. Points ouverts
+## 7. Correctif clavier (essai Windows du 3 décembre 2026)
+
+**Constat sur le poste du projet** (clavier AZERTY) : dans le champ e-mail, impossible de saisir `@` et Retour arrière inopérant ; des caractères parasites apparaissaient.
+
+**Causes**, lues dans le code natif de JCEF (commit `d3de827`) :
+- sous Windows, JCEF ne lit pas le code de touche : il le recalcule à partir du champ privé `KeyEvent.scancode`, nul dans nos événements synthétiques ;
+- AltGr, qui sert à taper `@ # { [ | \ ^ ] }` sur un clavier AZERTY, est signalé comme Ctrl+Alt, donc traité comme un raccourci ;
+- les caractères de contrôle (Retour arrière) étaient aussi envoyés comme du texte.
+
+**Corrections :**
+- le scancode est calculé par `MapVirtualKeyW` (user32, via JNA 5.18.1), selon la disposition de clavier active, avec une table de repli pour les touches d'édition ;
+- un caractère imprimable tapé avec Ctrl+Alt est traité comme du texte ;
+- les caractères de contrôle ne sont plus envoyés comme du texte, sauf Entrée.
+
+Le correctif est couvert par 2 tests et nécessite `--add-opens java.desktop/java.awt.event`.
+
+## 8. Points ouverts
 
 - **JCEF sous macOS** : partage du fil principal entre AWT et JavaFX, à tester en premier.
 - **Packaging** (`jpackage`, installateurs) : à tester dès S8 selon la feuille de route ; les installateurs sont livrés en phase 7.

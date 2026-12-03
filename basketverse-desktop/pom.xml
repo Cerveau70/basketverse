@@ -18,6 +18,7 @@
         <jcefmaven.version>146.0.10</jcefmaven.version>
         <jackson.version>2.18.2</jackson.version>
         <atlantafx.version>2.1.0</atlantafx.version>
+        <jna.version>5.18.1</jna.version>
         <junit.version>5.11.4</junit.version>
         <main.class>com.basketverse.desktop.Launcher</main.class>
     </properties>
@@ -33,6 +34,12 @@
             <groupId>io.github.mkpaz</groupId>
             <artifactId>atlantafx-base</artifactId>
             <version>${atlantafx.version}</version>
+        </dependency>
+        <!-- Correctif clavier Windows : MapVirtualKeyW (user32) pour les scancodes lus par JCEF -->
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna</artifactId>
+            <version>${jna.version}</version>
         </dependency>
         <dependency>
             <groupId>me.friwi</groupId>
@@ -84,6 +91,8 @@
                         <!-- JCEF accède à des classes internes AWT -->
                         <option>--add-opens=java.desktop/sun.awt=ALL-UNNAMED</option>
                         <option>--add-opens=java.desktop/java.awt.peer=ALL-UNNAMED</option>
+                        <!-- WindowsKeyboard : renseigne KeyEvent.scancode, lu par JCEF sous Windows -->
+                        <option>--add-opens=java.desktop/java.awt.event=ALL-UNNAMED</option>
                         <option>--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED</option>
                         <option>--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED</option>
                     </options>

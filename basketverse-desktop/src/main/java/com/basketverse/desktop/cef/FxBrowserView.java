@@ -253,21 +253,37 @@ public final class FxBrowserView extends Region {
                 && getScene().getAccelerators().keySet().stream().anyMatch(k -> k.match(e))) {
             return;
         }
-        int mods = awtModifiers(e.isShiftDown(), e.isControlDown(), e.isAltDown(), e.isMetaDown(), null, false, false, false);
+        boolean ctrl = e.isControlDown();
+        boolean alt = e.isAltDown();
         int keyCode;
         char keyChar;
         if (awtId == java.awt.event.KeyEvent.KEY_TYPED) {
             String c = e.getCharacter();
             if (c == null || c.isEmpty() || c.equals(javafx.scene.input.KeyEvent.CHAR_UNDEFINED)) return;
-            keyCode = java.awt.event.KeyEvent.VK_UNDEFINED;
             keyChar = c.charAt(0);
+            // Caractères de contrôle (Retour arrière, Ctrl+lettre…) : déjà traités par l'appui de touche ;
+            // les envoyer comme texte insérait des caractères parasites. Seul Entrée est conservé.
+            if ((keyChar < 0x20 && keyChar != '\r') || keyChar == 0x7F) {
+                e.consume();
+                return;
+            }
+            // AltGr (clavier AZERTY : @ # { [ | \\ ^ ] }) est signalé par Windows comme Ctrl+Alt :
+            // un caractère imprimable avec ces deux modificateurs est du texte, pas un raccourci.
+            if (ctrl && alt) {
+                ctrl = false;
+                alt = false;
+            }
+            keyCode = java.awt.event.KeyEvent.VK_UNDEFINED;
         } else {
             // Les codes KeyCode JavaFX reprennent les codes virtuels AWT (VK_*).
             keyCode = e.getCode() == KeyCode.UNDEFINED ? java.awt.event.KeyEvent.VK_UNDEFINED : e.getCode().getCode();
             String t = e.getText();
             keyChar = t != null && !t.isEmpty() ? t.charAt(0) : java.awt.event.KeyEvent.CHAR_UNDEFINED;
         }
-        browser.forwardKey(new java.awt.event.KeyEvent(browser.eventSource(), awtId, System.currentTimeMillis(), mods, keyCode, keyChar));
+        int mods = awtModifiers(e.isShiftDown(), ctrl, alt, e.isMetaDown(), null, false, false, false);
+        java.awt.event.KeyEvent awt = new java.awt.event.KeyEvent(browser.eventSource(), awtId, System.currentTimeMillis(), mods, keyCode, keyChar);
+        if (awtId != java.awt.event.KeyEvent.KEY_TYPED) WindowsKeyboard.applyScancode(awt, keyCode);
+        browser.forwardKey(awt);
         e.consume();
     }
 
