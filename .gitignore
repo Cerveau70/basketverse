@@ -11,3 +11,4 @@ target/
 !.env.example
 jcef-bundle/
 coverage/
+*.tsbuildinfo
