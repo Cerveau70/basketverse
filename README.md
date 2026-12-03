@@ -22,8 +22,10 @@ basketverse/
 | Projet | Prérequis | Commandes |
 | --- | --- | --- |
 | Web | Node 20+ | `cd basketverse-web && npm ci && npm run dev` |
-| Backend | JDK 21, Maven 3.9 | `cd basketverse-backend && mvn spring-boot:run` |
-| Desktop | JDK 21, Maven 3.9 | `cd basketverse-web && npm run build` puis `cd basketverse-desktop && mvn javafx:run` |
+| Backend | JDK 21 | `cd basketverse-backend && ./mvnw spring-boot:run` (Windows : `mvnw.cmd`) |
+| Desktop | JDK 21, Node 20+ | Windows : double-cliquer `lancer-desktop.cmd` — sinon `cd basketverse-web && npm run build` puis `cd basketverse-desktop && ./mvnw javafx:run` |
+
+Maven n'a pas besoin d'être installé : le Maven Wrapper (`mvnw`, `mvnw.cmd`) le télécharge au premier lancement.
 
 Prototypes : onglets *Vidéo annotée*, *Scène 3D* et *Pont*. Mesure de synchronisation : `python3 basketverse-web/scripts/sync_check.py http://localhost:4173/` (après `npm run build && npm run preview -- --port 4173`).
 
