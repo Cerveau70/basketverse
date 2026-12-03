@@ -47,7 +47,7 @@ public class SecurityConfig {
     public static final String CSRF_HEADER_VALUE = "basketverse";
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, JwtDecoder decoder, CorsConfigurationSource cors) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, JwtDecoder decoder, SecurityProperties props) throws Exception {
         AuthenticationEntryPoint unauthorized = (req, res, ex) ->
                 Problems.write(res, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Authentification requise");
         AccessDeniedHandler forbidden = (req, res, ex) ->
@@ -55,7 +55,7 @@ public class SecurityConfig {
 
         http
                 .csrf(c -> c.disable()) // API sans cookie d'authentification ; le cookie de rafraîchissement exige un en-tête dédié
-                .cors(c -> c.configurationSource(cors))
+                .cors(c -> c.configurationSource(corsSource(props)))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
@@ -108,8 +108,8 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder(12);
     }
 
-    @Bean
-    CorsConfigurationSource corsConfigurationSource(SecurityProperties props) {
+    /** CORS restreint (§10). Pas un bean : Spring MVC expose déjà une CorsConfigurationSource interne. */
+    static CorsConfigurationSource corsSource(SecurityProperties props) {
         CorsConfiguration c = new CorsConfiguration();
         c.setAllowedOrigins(props.corsAllowedOrigins());
         c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
