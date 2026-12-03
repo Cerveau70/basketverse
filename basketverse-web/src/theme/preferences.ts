@@ -66,3 +66,19 @@ export const usePreferences = create<PreferencesState>((set, get) => ({
 }));
 
 apply('dark', usePreferences.getState().reducedMotion);
+
+/** Préférence changée depuis les menus natifs JavaFX (prefs.changed) : appliquée sans renvoi au pont. */
+bridge.onEvent((e) => {
+  if (e.type !== 'prefs.changed') return;
+  const { key, value } = e.payload as { key?: string; value?: unknown };
+  const s = usePreferences.getState();
+  if (key === 'theme' && (value === 'dark' || value === 'light')) {
+    usePreferences.setState({ theme: value });
+    apply(value, s.reducedMotion);
+  } else if (key === 'reducedMotion' && typeof value === 'boolean') {
+    usePreferences.setState({ reducedMotion: value });
+    apply(s.theme, value);
+  } else if (key === 'sounds' && typeof value === 'boolean') {
+    usePreferences.setState({ sounds: value });
+  }
+});

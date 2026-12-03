@@ -13,6 +13,7 @@ basketverse/
 ├── basketverse-backend/   # Spring Boot 4, Spring Security, JPA, Flyway, PostgreSQL
 ├── contracts/
 │   ├── bridge/            # Schéma JSON versionné du pont React ↔ JavaFX (§8)
+│   ├── design-tokens/     # Jetons de design partagés React ↔ JavaFX (NF-10)
 │   ├── openapi/           # Contrat de l'API REST (§11)
 │   └── sport-profile/     # Schéma des profils de sport + profils livrés (F-GEN-01/02)
 ├── docs/                  # Notes de phase, décisions d'architecture, mesures
@@ -49,6 +50,7 @@ Mesure de synchronisation : `python3 basketverse-web/scripts/sync_check.py http:
 | --- | --- |
 | Phase 0 — Cadrage et prototypes (S1–S2) | Livrée — J0 validé sous Windows ; macOS et Linux à faire (`docs/phase0-note-faisabilite.md`) |
 | Phase 1 — Fondations (S2–S5) | Livrée — en attente de validation des maquettes par le référent (`docs/phase1-fondations.md`) |
+| Phase 3 — Conteneur JavaFX + JCEF (S6–S8) | Livrée — essai Windows à faire (`docs/phase3-conteneur-desktop.md`) |
 | Phase 2 — Landing immersive et tableau de bord (S6–S9) | À démarrer |
 
 ## Conventions

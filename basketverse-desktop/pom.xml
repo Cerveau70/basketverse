@@ -17,6 +17,7 @@
         <!-- CEF 146 / Chromium 146 — https://github.com/jcefmaven/jcefmaven/releases -->
         <jcefmaven.version>146.0.10</jcefmaven.version>
         <jackson.version>2.18.2</jackson.version>
+        <atlantafx.version>2.1.0</atlantafx.version>
         <junit.version>5.11.4</junit.version>
         <main.class>com.basketverse.desktop.Launcher</main.class>
     </properties>
@@ -26,6 +27,12 @@
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
+        </dependency>
+        <!-- Thème JavaFX moderne, aligné sur les jetons du design system (NF-10) -->
+        <dependency>
+            <groupId>io.github.mkpaz</groupId>
+            <artifactId>atlantafx-base</artifactId>
+            <version>${atlantafx.version}</version>
         </dependency>
         <dependency>
             <groupId>me.friwi</groupId>
@@ -47,6 +54,16 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- Jetons de design : source unique partagée avec le frontend (contracts/design-tokens) -->
+            <resource>
+                <directory>../contracts/design-tokens</directory>
+                <targetPath>design-tokens</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

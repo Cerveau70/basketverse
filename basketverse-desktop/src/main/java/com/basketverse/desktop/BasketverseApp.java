@@ -1,5 +1,6 @@
 package com.basketverse.desktop;
 
+import com.basketverse.desktop.bridge.AppPreferences;
 import com.basketverse.desktop.bridge.BridgeAuditLog;
 import com.basketverse.desktop.bridge.BridgeDispatcher;
 import com.basketverse.desktop.bridge.NativeCommands;
@@ -8,19 +9,28 @@ import com.basketverse.desktop.cef.CefBootstrap;
 import com.basketverse.desktop.cef.FxBrowserView;
 import com.basketverse.desktop.cef.NavigationGuard;
 import com.basketverse.desktop.server.LocalAppServer;
+import com.basketverse.desktop.theme.DesignTokens;
+import com.basketverse.desktop.theme.ThemeService;
+import com.basketverse.desktop.ui.AppMenus;
+import com.basketverse.desktop.ui.SplashScreen;
+import com.basketverse.desktop.ui.WindowState;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.BooleanNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuBar;
-import javafx.scene.control.MenuItem;
-import javafx.scene.input.KeyCombination;
+import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.text.Font;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.cef.CefApp;
 import org.cef.CefClient;
@@ -29,44 +39,82 @@ import org.cef.browser.FxOsrBrowser;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Objects;
+import java.util.List;
 import java.util.UUID;
+import java.util.prefs.Preferences;
 
 /**
  * Conteneur desktop (§7.4) :
- * 1. JavaFX démarre ; 2. Chromium embarqué est initialisé ; 3. le frontend React est chargé
- * (build local servi en 127.0.0.1, ou serveur Vite avec -Dbasketverse.devUrl) ;
- * 4–5. l'utilisateur interagit avec React, qui demande les fonctions natives via le pont.
+ * 1. JavaFX démarre (thème et écran d'accueil immédiats) ;
+ * 2. Chromium embarqué est initialisé en arrière-plan (téléchargé au premier lancement) ;
+ * 3. le frontend React est chargé (build local servi en 127.0.0.1, ou serveur Vite avec -Dbasketverse.devUrl) ;
+ * 4–5. l'utilisateur interagit avec React, qui demande les fonctions natives via le pont ;
+ * 6. les données transitent vers Spring Boot par le relais /api du serveur local.
  */
-public final class BasketverseApp extends Application {
+public final class BasketverseApp extends Application implements AppMenus.Actions {
 
-    public static final String VERSION = "0.0.1";
+    public static final String VERSION = "0.1.0";
 
+    private final ObjectMapper json = new ObjectMapper();
+    private final AppPreferences prefs = AppPreferences.user();
+    private final Preferences windowPrefs = Preferences.userRoot().node("basketverse/window");
+
+    private ThemeService theme;
+    private Stage stage;
+    private AppMenus menus;
     private CefApp cefApp;
     private CefClient client;
     private FxOsrBrowser browser;
     private LocalAppServer server;
-    private final ObjectMapper json = new ObjectMapper();
+    private WindowState windowState;
+    private boolean devTools;
 
     @Override
-    public void start(Stage stage) throws Exception {
+    public void start(Stage primary) throws Exception {
+        this.stage = primary;
+        devTools = Boolean.getBoolean("basketverse.devTools");
+
+        theme = new ThemeService(DesignTokens.load(), Font.getFamilies());
+        theme.apply(ThemeService.Mode.parse(prefs.getString("theme", "dark")));
+
+        SplashScreen splash = new SplashScreen(theme, VERSION);
+        icons(splash.stage());
+        splash.show();
+
         String devUrl = System.getProperty("basketverse.devUrl");
         Path webRoot = devUrl == null ? resolveWebRoot() : null;
-
         URI apiUrl = URI.create(System.getProperty("basketverse.apiUrl", "http://localhost:8080"));
         server = new LocalAppServer(webRoot, devUrl, apiUrl);
         server.start();
         String appOrigin = devUrl != null ? devUrl : server.origin();
 
+        // Chromium hors du fil JavaFX : la fenêtre d'accueil reste réactive pendant le téléchargement.
         Path cefDir = Path.of(System.getProperty("user.home"), ".basketverse", "jcef-bundle");
-        cefApp = CefBootstrap.start(cefDir, Boolean.getBoolean("basketverse.devTools"));
-        client = cefApp.createClient();
+        Thread boot = new Thread(() -> {
+            try {
+                CefApp app = CefBootstrap.start(cefDir, devTools, splash::onProgress);
+                Platform.runLater(() -> {
+                    cefApp = app;
+                    openMainWindow(appOrigin);
+                    splash.close(!prefs.getBoolean("reducedMotion", false));
+                });
+            } catch (Throwable t) {
+                System.getLogger("basketverse").log(System.Logger.Level.ERROR, "Démarrage de Chromium impossible", t);
+                splash.fail("Impossible de démarrer Chromium embarqué : " + t.getMessage()
+                        + "\nVérifiez la connexion Internet au premier lancement, puis relancez.");
+            }
+        }, "basketverse-cef-boot");
+        boot.setDaemon(true);
+        boot.start();
+    }
 
-        NavigationGuard guard = new NavigationGuard(appOrigin);
+    private void openMainWindow(String appOrigin) {
+        client = cefApp.createClient();
+        NavigationGuard guard = new NavigationGuard(appOrigin, url -> getHostServices().showDocument(url));
         client.addRequestHandler(guard.requestHandler());
         client.addLifeSpanHandler(guard.lifeSpanHandler());
 
-        NativeCommands commands = new NativeCommands(() -> stage, server, VERSION, CefBootstrap.chromiumVersion(cefApp));
+        NativeCommands commands = new NativeCommands(() -> stage, server, VERSION, CefBootstrap.chromiumVersion(cefApp), prefs);
         BridgeDispatcher dispatcher = new BridgeDispatcher(commands.handlers(),
                 url -> url != null && !url.startsWith("devtools://") && guard.isAllowed(url), new BridgeAuditLog());
         client.addMessageRouter(BridgeRouter.create(dispatcher));
@@ -75,44 +123,122 @@ public final class BasketverseApp extends Application {
         FxBrowserView view = new FxBrowserView(browser);
         browser.createImmediately();
 
-        BorderPane root = new BorderPane(view);
-        root.setTop(buildMenu(stage));
-        root.setBottom(buildStatusBar(view));
+        menus = new AppMenus(this, devTools);
+        menus.sync(theme.mode() == ThemeService.Mode.DARK, prefs.getBoolean("reducedMotion", false));
 
-        Scene scene = new Scene(root, 1360, 860);
-        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/basketverse.css")).toExternalForm());
-        stage.setTitle("BASKETVERSE");
-        stage.setMinWidth(1024);
-        stage.setMinHeight(700);
+        // Préférence modifiée par React (prefs.set) : thème JavaFX et cases des menus suivent.
+        prefs.onChange((key, value) -> Platform.runLater(() -> onPreferenceChanged(key, value)));
+
+        BorderPane root = new BorderPane(view);
+        root.setTop(menus.bar());
+        if (devTools) root.setBottom(statusBar(view));
+
+        Scene scene = new Scene(root);
+        theme.attach(scene);
         stage.setScene(scene);
-        stage.setOnCloseRequest(e -> emitSystemEvent("close-requested", null));
+        stage.setTitle("BASKETVERSE");
+        stage.setMinWidth(WindowState.MIN_WIDTH);
+        stage.setMinHeight(WindowState.MIN_HEIGHT);
+        icons(stage);
+        restoreWindow();
+        stage.setOnCloseRequest(e -> {
+            saveWindow();
+            emitSystemEvent("close-requested", null);
+        });
         stage.show();
         view.requestFocus();
     }
 
-    /** Menus natifs (NF-10) ; les raccourcis sont gérés par JavaFX et relayés à React (§12). */
-    private MenuBar buildMenu(Stage stage) {
-        MenuItem importVideo = new MenuItem("Importer une vidéo…");
-        importVideo.setAccelerator(KeyCombination.keyCombination("Shortcut+O"));
-        importVideo.setOnAction(e -> emitSystemEvent("shortcut", "import-video"));
-        MenuItem quit = new MenuItem("Quitter");
-        quit.setAccelerator(KeyCombination.keyCombination("Shortcut+Q"));
-        quit.setOnAction(e -> stage.close());
+    // ------------------------------------------------------------------ Préférences et thème
 
-        MenuItem reload = new MenuItem("Recharger");
-        reload.setAccelerator(KeyCombination.keyCombination("Shortcut+R"));
-        reload.setOnAction(e -> browser.reload());
-        MenuItem resetZoom = new MenuItem("Plan général (vidéo)");
-        resetZoom.setAccelerator(KeyCombination.keyCombination("Shortcut+0"));
-        resetZoom.setOnAction(e -> emitSystemEvent("shortcut", "video-reset-zoom"));
-
-        MenuBar bar = new MenuBar(new Menu("Fichier", null, importVideo, quit), new Menu("Affichage", null, reload, resetZoom));
-        bar.setUseSystemMenuBar(true);
-        return bar;
+    private void onPreferenceChanged(String key, JsonNode value) {
+        if ("theme".equals(key)) theme.apply(ThemeService.Mode.parse(value.asText("dark")));
+        if (menus != null) menus.sync(theme.mode() == ThemeService.Mode.DARK, prefs.getBoolean("reducedMotion", false));
     }
 
-    /** Barre d'état de diagnostic J0 : images reçues de Chromium / affichées par JavaFX. */
-    private HBox buildStatusBar(FxBrowserView view) {
+    /** Changement venu des menus : appliqué ici, puis signalé à React (prefs.changed). */
+    private void setPreferenceFromMenu(String key, JsonNode value) {
+        prefs.set(key, value);
+        ObjectNode e = event("prefs.changed");
+        ObjectNode payload = e.putObject("payload");
+        payload.put("key", key);
+        payload.set("value", value);
+        BridgeRouter.emit(browser, e.toString());
+    }
+
+    @Override
+    public void setDarkTheme(boolean dark) {
+        setPreferenceFromMenu("theme", TextNode.valueOf(dark ? "dark" : "light"));
+    }
+
+    @Override
+    public void setReducedMotion(boolean reduced) {
+        setPreferenceFromMenu("reducedMotion", BooleanNode.valueOf(reduced));
+    }
+
+    // ------------------------------------------------------------------ Actions des menus
+
+    @Override
+    public void shortcut(String name) {
+        emitSystemEvent("shortcut", name);
+    }
+
+    @Override
+    public void toggleFullScreen() {
+        stage.setFullScreen(!stage.isFullScreen());
+    }
+
+    @Override
+    public void reload() {
+        if (browser != null) browser.reload();
+    }
+
+    @Override
+    public void quit() {
+        saveWindow();
+        stage.close();
+        Platform.exit();
+    }
+
+    @Override
+    public void about() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.initOwner(stage);
+        alert.setTitle("À propos de BASKETVERSE");
+        alert.setHeaderText("BASKETVERSE " + VERSION);
+        alert.setContentText(String.join("\n",
+                "Plateforme de coaching et d'auto-entraînement sportif.",
+                "Chromium " + CefBootstrap.chromiumVersion(cefApp),
+                "Java " + System.getProperty("java.version") + " · JavaFX " + System.getProperty("javafx.version", "?"),
+                "Système : " + System.getProperty("os.name")));
+        theme.attach(alert.getDialogPane().getScene());
+        alert.showAndWait();
+    }
+
+    // ------------------------------------------------------------------ Fenêtre
+
+    private void restoreWindow() {
+        Rectangle2D primary = Screen.getPrimary().getVisualBounds();
+        List<Rectangle2D> screens = Screen.getScreens().stream().map(Screen::getVisualBounds).toList();
+        windowState = WindowState.load(windowPrefs, primary).fitOn(screens, primary);
+        windowState.applyTo(stage);
+    }
+
+    private void saveWindow() {
+        if (windowState == null || stage == null) return;
+        windowState = WindowState.of(stage, windowState);
+        windowState.save(windowPrefs);
+    }
+
+    private void icons(Stage s) {
+        for (int size : new int[] {16, 32, 48, 64, 128, 256}) {
+            var url = getClass().getResource("/icons/basketverse-" + size + ".png");
+            if (url != null) s.getIcons().add(new Image(url.toExternalForm()));
+        }
+    }
+
+    /** Barre de diagnostic (mode développeur) : images reçues de Chromium / affichées par JavaFX. */
+    private HBox statusBar(FxBrowserView view) {
         Label stats = new Label();
         HBox bar = new HBox(stats);
         bar.getStyleClass().add("status-bar");
@@ -137,13 +263,20 @@ public final class BasketverseApp extends Application {
         return bar;
     }
 
-    private void emitSystemEvent(String type, String shortcut) {
-        if (browser == null) return;
+    // ------------------------------------------------------------------ Pont : événements JavaFX → React
+
+    private ObjectNode event(String type) {
         ObjectNode e = json.createObjectNode();
         e.put("v", BridgeDispatcher.VERSION);
         e.put("id", UUID.randomUUID().toString());
         e.put("kind", "event");
-        e.put("type", "system.event");
+        e.put("type", type);
+        return e;
+    }
+
+    private void emitSystemEvent(String type, String shortcut) {
+        if (browser == null) return;
+        ObjectNode e = event("system.event");
         ObjectNode payload = e.putObject("payload");
         payload.put("type", type);
         if (shortcut != null) payload.put("shortcut", shortcut);
@@ -166,6 +299,5 @@ public final class BasketverseApp extends Application {
         if (client != null) client.dispose();
         if (cefApp != null) cefApp.dispose();
         if (server != null) server.close();
-        Platform.exit();
     }
 }

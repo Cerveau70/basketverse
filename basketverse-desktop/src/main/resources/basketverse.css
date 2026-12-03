@@ -1,51 +1,51 @@
 /*
- * Thème JavaFX aligné sur les jetons du frontend (basketverse-web/src/styles.css) — NF-10.
- * Remplacé en phase 3 par AtlantaFX + variables générées depuis le design system.
+ * Composants JavaFX propres à BASKETVERSE. Les couleurs viennent uniquement des variables
+ * AtlantaFX (-color-*), elles-mêmes dérivées de contracts/design-tokens/tokens.json (NF-10).
  */
-.root {
-    -bv-orange: #ff7a00;
-    -bv-black: #0b0b0c;
-    -bv-surface: #141416;
-    -bv-border: #2a2a2e;
-    -bv-text: #f5f5f5;
-    -bv-muted: #a1a1aa;
-    -fx-base: -bv-surface;
-    -fx-background: -bv-black;
-    -fx-accent: -bv-orange;
-    -fx-focus-color: -bv-orange;
-    -fx-font-family: "Inter", "Segoe UI", "SF Pro Text", system-ui, sans-serif;
-    -fx-font-size: 13px;
-}
-
-.menu-bar {
-    -fx-background-color: -bv-surface;
-    -fx-border-color: transparent transparent -bv-border transparent;
-}
-
-.menu-bar .label, .menu-item .label {
-    -fx-text-fill: -bv-text;
-}
-
-.menu-item:focused {
-    -fx-background-color: -bv-orange;
-}
-
-.menu-item:focused .label {
-    -fx-text-fill: #111111;
-}
-
 .browser-view {
-    -fx-background-color: -bv-black;
+    -fx-background-color: -color-bg-default;
 }
 
 .status-bar {
-    -fx-background-color: -bv-surface;
+    -fx-background-color: -color-bg-subtle;
     -fx-padding: 4 12 4 12;
-    -fx-border-color: -bv-border transparent transparent transparent;
+    -fx-border-color: -color-border-default transparent transparent transparent;
 }
 
 .status-bar .label {
-    -fx-text-fill: -bv-muted;
-    -fx-font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+    -fx-text-fill: -color-fg-muted;
     -fx-font-size: 11px;
+}
+
+/* Écran de démarrage */
+.splash {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 14;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 14;
+    -fx-padding: 36 40 32 40;
+    -fx-spacing: 14;
+}
+
+.splash .brand {
+    -fx-font-size: 26px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-default;
+}
+
+.splash .tagline, .splash .status {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.splash .ball {
+    -fx-fill: -bv-orange;
+}
+
+.splash .progress-bar > .bar {
+    -fx-background-color: -color-accent-emphasis;
+}
+
+.splash .error {
+    -fx-text-fill: -color-danger-fg;
+    -fx-wrap-text: true;
 }

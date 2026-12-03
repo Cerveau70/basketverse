@@ -1,6 +1,7 @@
 package com.basketverse.desktop.cef;
 
 import me.friwi.jcefmaven.CefAppBuilder;
+import me.friwi.jcefmaven.IProgressHandler;
 import me.friwi.jcefmaven.MavenCefAppHandlerAdapter;
 import org.cef.CefApp;
 
@@ -16,8 +17,9 @@ public final class CefBootstrap {
     private CefBootstrap() {
     }
 
-    public static CefApp start(Path installDir, boolean devTools) throws Exception {
+    public static CefApp start(Path installDir, boolean devTools, IProgressHandler progress) throws Exception {
         CefAppBuilder builder = new CefAppBuilder();
+        builder.setProgressHandler(progress);
         builder.setInstallDir(installDir.toFile());
         // Rendu hors écran : l'image est affichée par JavaFX (FxBrowserView).
         builder.getCefSettings().windowless_rendering_enabled = true;

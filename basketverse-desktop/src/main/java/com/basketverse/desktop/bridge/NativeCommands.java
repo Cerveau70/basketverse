@@ -18,11 +18,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import java.util.prefs.Preferences;
 
 /**
  * Implémentations natives des commandes de la liste blanche.
@@ -31,7 +29,6 @@ import java.util.prefs.Preferences;
  */
 public final class NativeCommands {
 
-    private static final Set<String> PREF_KEYS = Set.of("theme", "reducedMotion", "sounds", "locale", "lastTeamId");
     private static final long MAX_EXPORT_BYTES = 50L * 1024 * 1024;
 
     private final ObjectMapper json = new ObjectMapper();
@@ -39,9 +36,10 @@ public final class NativeCommands {
     private final LocalAppServer server;
     private final String appVersion;
     private final String chromiumVersion;
-    private final Preferences prefs = Preferences.userRoot().node("basketverse");
+    private final AppPreferences prefs;
 
-    public NativeCommands(Supplier<Window> owner, LocalAppServer server, String appVersion, String chromiumVersion) {
+    public NativeCommands(Supplier<Window> owner, LocalAppServer server, String appVersion, String chromiumVersion, AppPreferences prefs) {
+        this.prefs = prefs;
         this.owner = owner;
         this.server = server;
         this.appVersion = appVersion;
@@ -163,35 +161,21 @@ public final class NativeCommands {
     }
 
     private CompletableFuture<JsonNode> prefsGet(JsonNode p) {
-        String key = checkedKey(p);
+        String key = p.path("key").asText("");
         ObjectNode n = json.createObjectNode();
         n.put("key", key);
-        String raw = prefs.get(key, null);
-        try {
-            n.set("value", raw == null ? json.nullNode() : json.readTree(raw));
-        } catch (Exception e) {
-            n.set("value", json.nullNode());
-        }
+        n.set("value", prefs.get(key));
         return CompletableFuture.completedFuture(n);
     }
 
     private CompletableFuture<JsonNode> prefsSet(JsonNode p) {
-        String key = checkedKey(p);
-        String serialized = p.path("value").toString();
-        if (serialized.length() > Preferences.MAX_VALUE_LENGTH) {
-            throw new BridgeDispatcher.BridgeException("INVALID_PAYLOAD", "Valeur trop longue");
-        }
-        prefs.put(key, serialized);
+        String key = p.path("key").asText("");
+        // L'abonné JavaFX (thème…) est notifié par AppPreferences ; aucun écho n'est renvoyé à React.
+        prefs.set(key, p.path("value"));
         ObjectNode n = json.createObjectNode();
         n.put("key", key);
         n.set("value", p.path("value"));
         return CompletableFuture.completedFuture(n);
-    }
-
-    private static String checkedKey(JsonNode p) {
-        String key = p.path("key").asText("");
-        if (!PREF_KEYS.contains(key)) throw new BridgeDispatcher.BridgeException("INVALID_PAYLOAD", "Préférence inconnue");
-        return key;
     }
 
     private static <T> List<T> single(T item) {

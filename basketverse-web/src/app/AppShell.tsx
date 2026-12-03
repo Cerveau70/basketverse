@@ -1,5 +1,6 @@
 import { ChevronRight, LogOut, Moon, PanelLeft, Sun, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { bridge } from '@/bridge/client';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,22 @@ export function AppShell() {
   const location = useLocation();
 
   const items = NAV.filter((n) => !n.permission || can(n.permission) || user?.admin);
+
+  // Menu natif « Aller à » (Ctrl+1…9) : seules les destinations visibles pour ce rôle sont acceptées.
+  useEffect(
+    () =>
+      bridge.onEvent((e) => {
+        if (e.type !== 'system.event' || e.payload.type !== 'shortcut') return;
+        const shortcut = String(e.payload.shortcut ?? '');
+        if (shortcut.startsWith('navigate:')) {
+          const route = shortcut.slice('navigate:'.length);
+          if (items.some((i) => i.to === route)) navigate(route);
+        } else if (shortcut === 'import-video' && !location.pathname.startsWith('/prototypes/video')) {
+          navigate('/prototypes/video');
+        }
+      }),
+    [items, navigate, location.pathname],
+  );
   const segments = location.pathname.split('/').filter(Boolean);
 
   return (

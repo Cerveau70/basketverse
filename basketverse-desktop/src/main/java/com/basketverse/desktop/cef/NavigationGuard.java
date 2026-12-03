@@ -7,6 +7,7 @@ import org.cef.handler.CefRequestHandlerAdapter;
 import org.cef.network.CefRequest;
 
 import java.lang.System.Logger;
+import java.util.function.Consumer;
 import java.lang.System.Logger.Level;
 
 /**
@@ -17,9 +18,20 @@ public final class NavigationGuard {
 
     private static final Logger LOG = System.getLogger("basketverse.navigation");
     private final String allowedOrigin;
+    private final Consumer<String> openExternally;
 
-    public NavigationGuard(String allowedOrigin) {
+    /**
+     * @param openExternally ouvre une adresse dans le navigateur du système (liens d'aide,
+     *                       documentation) : jamais dans le conteneur.
+     */
+    public NavigationGuard(String allowedOrigin, Consumer<String> openExternally) {
         this.allowedOrigin = stripSlash(allowedOrigin);
+        this.openExternally = openExternally;
+    }
+
+    /** Seuls les liens web classiques sont confiés au navigateur système (jamais file:, javascript:…). */
+    public static boolean isExternalWebLink(String url) {
+        return url != null && (url.startsWith("https://") || url.startsWith("http://")) && !url.contains("\n") && !url.contains("\r");
     }
 
     public boolean isAllowed(String url) {
@@ -32,9 +44,15 @@ public final class NavigationGuard {
         return new CefRequestHandlerAdapter() {
             @Override
             public boolean onBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, boolean userGesture, boolean isRedirect) {
-                boolean blocked = !isAllowed(request.getURL());
-                if (blocked) LOG.log(Level.WARNING, "navigation bloquée vers {0}", request.getURL());
-                return blocked; // true = annuler
+                String url = request.getURL();
+                if (isAllowed(url)) return false;
+                if (userGesture && frame.isMain() && isExternalWebLink(url)) {
+                    LOG.log(Level.INFO, "lien externe ouvert dans le navigateur du système : {0}", url);
+                    openExternally.accept(url);
+                } else {
+                    LOG.log(Level.WARNING, "navigation bloquée vers {0}", url);
+                }
+                return true; // true = annuler dans le conteneur
             }
         };
     }
@@ -43,8 +61,13 @@ public final class NavigationGuard {
         return new CefLifeSpanHandlerAdapter() {
             @Override
             public boolean onBeforePopup(CefBrowser browser, CefFrame frame, String targetUrl, String targetFrameName) {
-                LOG.log(Level.WARNING, "fenêtre surgissante bloquée : {0}", targetUrl);
-                return true; // true = annuler
+                if (isExternalWebLink(targetUrl) && !isAllowed(targetUrl)) {
+                    LOG.log(Level.INFO, "lien externe (nouvel onglet) ouvert dans le navigateur du système : {0}", targetUrl);
+                    openExternally.accept(targetUrl);
+                } else {
+                    LOG.log(Level.WARNING, "fenêtre surgissante bloquée : {0}", targetUrl);
+                }
+                return true; // jamais de seconde fenêtre dans le conteneur
             }
         };
     }

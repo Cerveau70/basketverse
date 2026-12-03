@@ -248,6 +248,11 @@ public final class FxBrowserView extends Region {
     }
 
     private void sendKey(javafx.scene.input.KeyEvent e, int awtId) {
+        // Les raccourcis des menus natifs (Ctrl+O, Ctrl+1…) restent à JavaFX, qui les relaie à React (§12).
+        if (awtId == java.awt.event.KeyEvent.KEY_PRESSED && getScene() != null
+                && getScene().getAccelerators().keySet().stream().anyMatch(k -> k.match(e))) {
+            return;
+        }
         int mods = awtModifiers(e.isShiftDown(), e.isControlDown(), e.isAltDown(), e.isMetaDown(), null, false, false, false);
         int keyCode;
         char keyChar;
