@@ -31,11 +31,12 @@ export function LoginPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Saisissez une adresse e-mail valide.');
+    const address = email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(address)) return setError('Saisissez une adresse e-mail valide.');
     if (password.length < 8) return setError('Le mot de passe contient au moins 8 caractères.');
     setPending(true);
     try {
-      await login(email, password);
+      await login(address, password);
       const from = (location.state as { from?: string } | null)?.from;
       navigate(from && from !== '/connexion' ? from : '/', { replace: true });
     } catch (err) {

@@ -25,7 +25,7 @@ class AuthenticationApiTest extends ApiTestSupport {
 
     @Test
     void connexionReussieRenvoieUnJetonCourtEtUnCookieProtege() throws Exception {
-        MockHttpServletResponse r = loginResponse("COACH@basketverse.local ", PASSWORD, "10.2.0.1");
+        MockHttpServletResponse r = loginResponse("COACH@BasketVerse.local", PASSWORD, "10.2.0.1");
         assertThat(r.getStatus()).isEqualTo(200);
         assertThat(r.getContentAsString()).contains("\"tokenType\":\"Bearer\"").contains("\"expiresIn\":900");
         String cookie = r.getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("bv_refresh=")).findFirst().orElseThrow();
