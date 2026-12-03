@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+jcef-bundle/
+coverage/

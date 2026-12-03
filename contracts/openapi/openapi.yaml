@@ -1,0 +1,454 @@
+openapi: 3.1.0
+info:
+  title: BASKETVERSE API
+  version: 0.1.0
+  description: |
+    Squelette du contrat REST (cahier des charges §11). Toute la logique métier réside dans
+    Spring Boot (§7.1). Les schémas détaillés sont complétés module par module ; un endpoint
+    n'est « terminé » que s'il est décrit ici (définition de terminé).
+  license:
+    name: Propriétaire
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Développement local
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: teams
+  - name: players
+  - name: rotations
+  - name: tactics
+  - name: trainings
+  - name: games
+  - name: media
+  - name: videos
+  - name: paths
+  - name: sports
+  - name: system
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: health
+      summary: État du service
+      security: []
+      responses:
+        '200':
+          description: Service disponible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Connexion (JWT court + jeton de rafraîchissement)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Jetons émis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refresh
+      summary: Rafraîchissement du jeton d'accès
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: Nouveaux jetons
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Révocation du jeton de rafraîchissement
+      responses:
+        '204': { description: Déconnecté }
+
+  /teams:
+    get:
+      tags: [teams]
+      operationId: listTeams
+      summary: Équipes de l'utilisateur connecté (avec son rôle par équipe)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+    post:
+      tags: [teams]
+      operationId: createTeam
+      responses:
+        '201': { $ref: '#/components/responses/Todo' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /teams/{teamId}/players:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [players]
+      operationId: listPlayers
+      summary: Effectif (F-EFF-01 à 03)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [players]
+      operationId: createPlayer
+      responses:
+        '201': { $ref: '#/components/responses/Todo' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /players/{playerId}/unavailabilities:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [players]
+      operationId: listUnavailabilities
+      summary: Indisponibilités (F-EFF-04)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /players/{playerId}/evaluations:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [players]
+      operationId: listEvaluations
+      summary: Évaluations (F-SUI-01/02) — un joueur ne voit que les siennes (R-05)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /players/{playerId}/objectives:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [players]
+      operationId: listObjectives
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /players/{playerId}/recommendations:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [players]
+      operationId: recommendExercises
+      summary: Recommandation d'exercices (F-SUI-05)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+
+  /games/{gameId}/rotations:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    get:
+      tags: [rotations]
+      operationId: getRotations
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /games/{gameId}/rotations/generate:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    post:
+      tags: [rotations]
+      operationId: generateRotations
+      summary: Moteur de proposition sous contraintes (F-ROT-04)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+        '422':
+          description: Contraintes impossibles signalées
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /tactics:
+    get:
+      tags: [tactics]
+      operationId: listTactics
+      summary: Bibliothèque des systèmes (F-SYS-01 à 05)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /tactics/{tacticId}/steps:
+    parameters: [{ $ref: '#/components/parameters/TacticId' }]
+    get:
+      tags: [tactics]
+      operationId: listTacticSteps
+      summary: Étapes animées (F-TAC-05)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /tactics/{tacticId}/duplicate:
+    parameters: [{ $ref: '#/components/parameters/TacticId' }]
+    post:
+      tags: [tactics]
+      operationId: duplicateTactic
+      responses:
+        '201': { $ref: '#/components/responses/Todo' }
+
+  /exercises:
+    get:
+      tags: [trainings]
+      operationId: listExercises
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /sessions:
+    get:
+      tags: [trainings]
+      operationId: listSessions
+      summary: Séances (durée totale calculée côté serveur — F-ENT-03)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /programs:
+    get:
+      tags: [trainings]
+      operationId: listPrograms
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+
+  /games:
+    get:
+      tags: [games]
+      operationId: listGames
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /games/{gameId}/stats:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    get:
+      tags: [games]
+      operationId: getGameStats
+      summary: Statistiques calculées (F-MAT-04)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+
+  /media:
+    post:
+      tags: [media]
+      operationId: uploadMedia
+      summary: Téléversement (contrôle type et taille — §10)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, contentMediaType: application/octet-stream }
+      responses:
+        '201': { $ref: '#/components/responses/Todo' }
+        '413': { description: Fichier trop volumineux }
+        '415': { description: Type non autorisé }
+  /media/{mediaId}/stream:
+    parameters: [{ $ref: '#/components/parameters/MediaId' }]
+    get:
+      tags: [media]
+      operationId: streamMedia
+      summary: Lecture par plages (range requests)
+      parameters:
+        - in: header
+          name: Range
+          schema: { type: string, example: 'bytes=0-1048575' }
+      responses:
+        '200': { description: Contenu complet }
+        '206': { description: Contenu partiel }
+        '416': { description: Plage invalide }
+
+  /videos/{mediaId}/annotations:
+    parameters: [{ $ref: '#/components/parameters/MediaId' }]
+    get:
+      tags: [videos]
+      operationId: listAnnotations
+      summary: Annotations et surimpressions (F-VID-03 à 10)
+      responses:
+        '200':
+          description: Annotations de la vidéo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/VideoAnnotation' }
+    post:
+      tags: [videos]
+      operationId: createAnnotation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VideoAnnotation' }
+      responses:
+        '201': { description: Créée }
+        '400': { $ref: '#/components/responses/ValidationError' }
+
+  /paths:
+    get:
+      tags: [paths]
+      operationId: listPaths
+      summary: Parcours d'auto-entraînement (F-GEN-03)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /paths/{pathId}/progress:
+    parameters:
+      - in: path
+        name: pathId
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [paths]
+      operationId: getPathProgress
+      summary: Progression (F-GEN-07)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+
+  /sports:
+    get:
+      tags: [sports]
+      operationId: listSportProfiles
+      summary: Profils de sport (F-GEN-01/02)
+      responses:
+        '200': { $ref: '#/components/responses/Todo' }
+  /sports/{sportCode}/package:
+    parameters:
+      - in: path
+        name: sportCode
+        required: true
+        schema: { type: string, pattern: '^[a-z0-9-]{2,32}$' }
+    post:
+      tags: [sports]
+      operationId: generateAppPackage
+      summary: Génération d'un paquet d'application (F-GEN-04)
+      responses:
+        '202': { description: Génération lancée }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TeamId:
+      in: path
+      name: teamId
+      required: true
+      schema: { type: string, format: uuid }
+    PlayerId:
+      in: path
+      name: playerId
+      required: true
+      schema: { type: string, format: uuid }
+    GameId:
+      in: path
+      name: gameId
+      required: true
+      schema: { type: string, format: uuid }
+    TacticId:
+      in: path
+      name: tacticId
+      required: true
+      schema: { type: string, format: uuid }
+    MediaId:
+      in: path
+      name: mediaId
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Todo:
+      description: Schéma détaillé à compléter lors de la phase du module concerné
+      content:
+        application/json:
+          schema: { type: object }
+    Unauthorized:
+      description: Non authentifié
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Accès refusé (rôle ou équipe)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ValidationError:
+      description: Entrée invalide
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooManyRequests:
+      description: Limitation de débit
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Health:
+      type: object
+      required: [status, version]
+      properties:
+        status: { type: string, enum: [UP, DOWN] }
+        version: { type: string }
+    Problem:
+      description: Erreur normalisée (RFC 9457) avec code applicatif (§10)
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string, example: TEAM_ACCESS_DENIED }
+        traceId: { type: string }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, writeOnly: true }
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, expiresIn]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, description: Durée de vie du jeton d'accès en secondes }
+    Keyframe:
+      description: Position normalisée dans le référentiel de la vidéo (0–1) à l'instant t (secondes)
+      type: object
+      required: [x, y, t]
+      properties:
+        x: { type: number, minimum: 0, maximum: 1 }
+        y: { type: number, minimum: 0, maximum: 1 }
+        t: { type: number, minimum: 0 }
+    Overlay:
+      type: object
+      required: [type, color, keyframes]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        type: { type: string, enum: [point, curve] }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+        size: { type: number, minimum: 1, maximum: 64 }
+        label: { type: string, maxLength: 40 }
+        style: { type: string, enum: [solid, dashed, arrow] }
+        kind: { type: string, enum: [movement, pass, dribble, run] }
+        reveal: { type: string, enum: [progressive, full] }
+        keyframes:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Keyframe' }
+    VideoAnnotation:
+      type: object
+      required: [title, overlays]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        title: { type: string, maxLength: 120 }
+        overlays:
+          type: array
+          items: { $ref: '#/components/schemas/Overlay' }

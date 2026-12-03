@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: basketverse-backend
+
+server:
+  port: 8080
+  # Erreurs normalisées RFC 9457 (Problem Details) — §10
+  error:
+    include-stacktrace: never
+
+basketverse:
+  version: '@project.version@'

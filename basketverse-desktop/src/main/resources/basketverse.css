@@ -1,0 +1,51 @@
+/*
+ * Thème JavaFX aligné sur les jetons du frontend (basketverse-web/src/styles.css) — NF-10.
+ * Remplacé en phase 3 par AtlantaFX + variables générées depuis le design system.
+ */
+.root {
+    -bv-orange: #ff7a00;
+    -bv-black: #0b0b0c;
+    -bv-surface: #141416;
+    -bv-border: #2a2a2e;
+    -bv-text: #f5f5f5;
+    -bv-muted: #a1a1aa;
+    -fx-base: -bv-surface;
+    -fx-background: -bv-black;
+    -fx-accent: -bv-orange;
+    -fx-focus-color: -bv-orange;
+    -fx-font-family: "Inter", "Segoe UI", "SF Pro Text", system-ui, sans-serif;
+    -fx-font-size: 13px;
+}
+
+.menu-bar {
+    -fx-background-color: -bv-surface;
+    -fx-border-color: transparent transparent -bv-border transparent;
+}
+
+.menu-bar .label, .menu-item .label {
+    -fx-text-fill: -bv-text;
+}
+
+.menu-item:focused {
+    -fx-background-color: -bv-orange;
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: #111111;
+}
+
+.browser-view {
+    -fx-background-color: -bv-black;
+}
+
+.status-bar {
+    -fx-background-color: -bv-surface;
+    -fx-padding: 4 12 4 12;
+    -fx-border-color: -bv-border transparent transparent transparent;
+}
+
+.status-bar .label {
+    -fx-text-fill: -bv-muted;
+    -fx-font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+    -fx-font-size: 11px;
+}

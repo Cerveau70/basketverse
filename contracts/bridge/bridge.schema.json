@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://basketverse.local/contracts/bridge/v1",
+  "title": "Pont React ↔ JavaFX — contrat v1 (cahier des charges §8)",
+  "description": "Enveloppe unique, typée et versionnée. Seules les commandes listées dans BridgeCommand sont exécutées par JavaFX ; toute autre est rejetée (UNKNOWN_COMMAND) et journalisée (§8.2).",
+  "oneOf": [
+    { "$ref": "#/$defs/CommandMessage" },
+    { "$ref": "#/$defs/ReplyMessage" },
+    { "$ref": "#/$defs/EventMessage" }
+  ],
+  "$defs": {
+    "Version": { "const": 1 },
+    "CorrelationId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{8,64}$",
+      "description": "Identifiant de corrélation, unique par commande ; repris tel quel dans la réponse."
+    },
+
+    "CommandMessage": {
+      "type": "object",
+      "required": ["v", "id", "kind", "type", "payload"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "$ref": "#/$defs/Version" },
+        "id": { "$ref": "#/$defs/CorrelationId" },
+        "kind": { "const": "command" },
+        "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 600000, "default": 15000 },
+        "type": { "$ref": "#/$defs/BridgeCommand" },
+        "payload": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "file.open" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/FileOpenPayload" } } } },
+        { "if": { "properties": { "type": { "const": "video.import" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/VideoImportPayload" } } } },
+        { "if": { "properties": { "type": { "const": "export.save" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/ExportSavePayload" } } } },
+        { "if": { "properties": { "type": { "const": "notify.show" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/NotifyShowPayload" } } } },
+        { "if": { "properties": { "type": { "const": "prefs.get" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/PrefsGetPayload" } } } },
+        { "if": { "properties": { "type": { "const": "prefs.set" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/PrefsSetPayload" } } } },
+        { "if": { "properties": { "type": { "const": "app.info" } } }, "then": { "properties": { "payload": { "type": "object", "maxProperties": 0 } } } }
+      ]
+    },
+
+    "BridgeCommand": {
+      "description": "Liste blanche (§8.1).",
+      "enum": ["file.open", "video.import", "export.save", "notify.show", "prefs.get", "prefs.set", "app.info"]
+    },
+
+    "ReplyMessage": {
+      "type": "object",
+      "required": ["v", "id", "kind", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "$ref": "#/$defs/Version" },
+        "id": { "$ref": "#/$defs/CorrelationId" },
+        "kind": { "const": "reply" },
+        "type": { "enum": ["file.selected", "video.imported", "export.done", "export.failed", "notify.shown", "prefs.value", "prefs.changed", "app.info", "bridge.error"] },
+        "payload": { "type": "object" },
+        "error": { "$ref": "#/$defs/BridgeError" }
+      }
+    },
+
+    "EventMessage": {
+      "type": "object",
+      "required": ["v", "id", "kind", "type", "payload"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "$ref": "#/$defs/Version" },
+        "id": { "$ref": "#/$defs/CorrelationId" },
+        "kind": { "const": "event" },
+        "type": { "enum": ["system.event", "notify.clicked", "prefs.changed"] },
+        "payload": { "type": "object" }
+      }
+    },
+
+    "BridgeError": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "enum": ["UNKNOWN_COMMAND", "INVALID_PAYLOAD", "UNSUPPORTED_VERSION", "TIMEOUT", "CANCELLED", "IO_ERROR", "INTERNAL"] },
+        "message": { "type": "string", "maxLength": 500 }
+      }
+    },
+
+    "FileOpenPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accept": { "type": "array", "items": { "type": "string", "pattern": "^(\\.[a-z0-9]{1,8}|[a-z]+/[a-z0-9.+*-]+)$" }, "maxItems": 20 },
+        "multiple": { "type": "boolean", "default": false }
+      }
+    },
+    "FileSelected": {
+      "description": "Métadonnées seulement : React ne reçoit jamais d'accès disque libre (§8.2). path est un identifiant opaque émis par JavaFX.",
+      "type": "object",
+      "required": ["files"],
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["handle", "name", "size", "mime"],
+            "properties": {
+              "handle": { "type": "string" },
+              "name": { "type": "string" },
+              "size": { "type": "integer", "minimum": 0 },
+              "mime": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "VideoImportPayload": {
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "properties": { "source": { "type": "string", "description": "handle reçu dans file.selected" } }
+    },
+    "ExportSavePayload": {
+      "type": "object",
+      "required": ["type", "payload", "suggestedName"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["png", "pdf"] },
+        "payload": { "type": "string", "description": "Contenu encodé en base64 (data URL acceptée)", "maxLength": 52428800 },
+        "suggestedName": { "type": "string", "pattern": "^[^/\\\\:*?\"<>|]{1,120}$" }
+      }
+    },
+    "NotifyShowPayload": {
+      "type": "object",
+      "required": ["title", "body", "level"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 500 },
+        "level": { "enum": ["info", "success", "warning", "error"] }
+      }
+    },
+    "PrefsGetPayload": {
+      "type": "object",
+      "required": ["key"],
+      "additionalProperties": false,
+      "properties": { "key": { "$ref": "#/$defs/PrefKey" } }
+    },
+    "PrefsSetPayload": {
+      "type": "object",
+      "required": ["key", "value"],
+      "additionalProperties": false,
+      "properties": { "key": { "$ref": "#/$defs/PrefKey" }, "value": {} }
+    },
+    "PrefKey": { "enum": ["theme", "reducedMotion", "sounds", "locale", "lastTeamId"] },
+    "AppInfo": {
+      "type": "object",
+      "required": ["version", "os"],
+      "properties": { "version": { "type": "string" }, "os": { "enum": ["windows", "macos", "linux"] } }
+    },
+    "SystemEvent": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["shortcut", "suspend", "resume", "close-requested"] },
+        "shortcut": { "type": "string" }
+      }
+    }
+  }
+}
