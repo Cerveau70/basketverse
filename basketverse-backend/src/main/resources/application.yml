@@ -1,12 +1,40 @@
 spring:
   application:
     name: basketverse-backend
+  profiles:
+    # Par défaut : PostgreSQL (docker compose up -d). Sans base installée : --spring.profiles.active=h2
+    default: dev
+  datasource:
+    url: ${BASKETVERSE_DB_URL:jdbc:postgresql://localhost:5432/basketverse}
+    username: ${BASKETVERSE_DB_USER:basketverse}
+    password: ${BASKETVERSE_DB_PASSWORD:basketverse}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # le schéma est géré uniquement par Flyway
+  flyway:
+    locations: classpath:db/migration
 
 server:
   port: 8080
-  # Erreurs normalisées RFC 9457 (Problem Details) — §10
   error:
     include-stacktrace: never
 
 basketverse:
   version: '@project.version@'
+  security:
+    jwt:
+      # Obligatoire hors développement : au moins 32 caractères aléatoires
+      secret: ${BASKETVERSE_JWT_SECRET:}
+      issuer: basketverse
+      access-ttl: 15m
+      refresh-ttl: 14d
+    refresh-cookie:
+      name: bv_refresh
+      secure: ${BASKETVERSE_COOKIE_SECURE:true}
+    login-rate-limit:
+      max-attempts: 5
+      window: 1m
+    cors-allowed-origins: ${BASKETVERSE_CORS_ORIGINS:http://localhost:5173}
+  demo-data:
+    enabled: false

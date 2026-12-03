@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:basketverse-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+
+basketverse:
+  security:
+    jwt:
+      secret: test-secret-0123456789abcdef0123456789abcdef
+    refresh-cookie:
+      secure: false
+    login-rate-limit:
+      max-attempts: 5
+      window: 1m
+  demo-data:
+    enabled: true
+    password: Test-Password-2027

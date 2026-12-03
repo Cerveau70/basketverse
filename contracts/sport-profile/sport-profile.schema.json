@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://basketverse.local/contracts/sport-profile/v1",
+  "title": "Profil de sport — F-GEN-01",
+  "description": "Décrit un sport par configuration : ajouter un sport = ajouter un profil et des contenus, sans modifier le code métier (F-GEN-05). Le schéma est figé au jalon J1.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "code",
+    "version",
+    "name",
+    "positions",
+    "lineupSize",
+    "skillCategories",
+    "rating",
+    "field",
+    "vocabulary",
+    "equipment",
+    "sessionPhases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{2,32}$",
+      "description": "Identifiant stable du sport"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Version du profil ; toute modification l'incrémente"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 60
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "positions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/code"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "shortLabel": {
+            "type": "string",
+            "maxLength": 12
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "lineupSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "description": "Nombre de joueurs sur le terrain"
+    },
+    "skillCategories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "skills"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/code"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "skills": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "label"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/code"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rating": {
+      "type": "object",
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "integer"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "improvementThreshold": {
+          "type": "integer",
+          "description": "Sous ce seuil, la compétence est signalée à travailler (F-SUI-03)"
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "type",
+        "lengthM",
+        "widthM",
+        "halfFieldAvailable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lengthM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "widthM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "halfFieldAvailable": {
+          "type": "boolean"
+        },
+        "markings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "periods": {
+      "type": "object",
+      "required": [
+        "count",
+        "minutes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 30
+        }
+      }
+    },
+    "vocabulary": {
+      "type": "object",
+      "description": "Termes affichés par l'interface (clé technique → libellé du sport)",
+      "required": [
+        "player",
+        "team",
+        "coach",
+        "match",
+        "session",
+        "system"
+      ],
+      "properties": {
+        "player": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "team": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "coach": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "match": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "session": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "system": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "period": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "lineup": {
+          "type": "string",
+          "maxLength": 60
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 60
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/code"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      }
+    },
+    "sessionPhases": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Phases d'une séance d'entraînement (F-ENT-01)",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/code"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,40}$"
+    }
+  }
+}

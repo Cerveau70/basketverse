@@ -62,12 +62,12 @@ with sync_playwright() as p:
     if CDP:
         # Chromium embarqué de l'application desktop (JCEF), page déjà ouverte
         browser = p.chromium.connect_over_cdp(CDP)
-        page = next(pg for c in browser.contexts for pg in c.pages if "#video" in pg.url or pg.url.startswith("http"))
-        page.evaluate("() => { location.hash = '#video'; }")
+        page = next(pg for c in browser.contexts for pg in c.pages if pg.url.startswith("http"))
+        page.evaluate("() => { location.hash = '#/labo/video'; }")
     else:
         browser = p.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
         page = browser.new_page(viewport={"width": 1280, "height": 800})
-        page.goto(URL + "#video")
+        page.goto(URL + "#/labo/video")
     page.wait_for_function("() => window.__bvVideo && window.__bvVideo.video.readyState >= 3")
     page.wait_for_timeout(400)
     v = "window.__bvVideo.video"

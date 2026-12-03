@@ -12,3 +12,4 @@ target/
 jcef-bundle/
 coverage/
 *.tsbuildinfo
+basketverse-backend/data/

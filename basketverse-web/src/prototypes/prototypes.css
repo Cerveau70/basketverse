@@ -1,47 +1,33 @@
 /*
+ * Styles des prototypes de la phase 0 (vidéo, 3D, pont), conservés tels quels.
  * Jetons provisoires de l'identité noir / blanc / orange (§12).
  * Le design system complet (Tailwind + shadcn/ui + Radix) est l'objet de la phase 1 ;
  * ces variables seront reprises telles quelles et partagées avec le thème AtlantaFX (NF-10).
  */
 :root {
-  --bv-orange: #ff7a00;
-  --bv-orange-strong: #ff8f26;
-  --bv-black: #0b0b0c;
-  --bv-surface: #141416;
-  --bv-surface-2: #1c1c1f;
-  --bv-border: #2a2a2e;
-  --bv-text: #f5f5f5;
-  --bv-muted: #a1a1aa;
-  --bv-success: #22c55e;
-  --bv-danger: #ef4444;
-  --bv-radius: 10px;
-  --bv-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --bv-mono: ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
-  color-scheme: dark;
+  /* Alias vers les jetons du design system (styles/globals.css) : les prototypes suivent le thème. */
+  --bv-orange: var(--primary);
+  --bv-orange-strong: var(--bv-orange-400);
+  --bv-black: var(--background);
+  --bv-surface: var(--card);
+  --bv-surface-2: var(--muted);
+  --bv-border: var(--border);
+  --bv-text: var(--foreground);
+  --bv-muted: var(--muted-foreground);
+  --bv-success: var(--success);
+  --bv-danger: var(--destructive);
+  --bv-radius: var(--radius);
+  --bv-mono: var(--font-mono);
 }
 
-* { box-sizing: border-box; }
-html, body, #root { height: 100%; margin: 0; }
-body { background: var(--bv-black); color: var(--bv-text); font: 14px/1.5 var(--bv-font); }
-h2 { margin: 0 0 4px; font-size: 18px; }
 code, .mono { font-family: var(--bv-mono); font-size: 12px; }
 .muted { color: var(--bv-muted); margin: 0; }
 .small { font-size: 12px; }
 
-:focus-visible { outline: 2px solid var(--bv-orange); outline-offset: 2px; }
 
-.shell { display: flex; flex-direction: column; height: 100%; }
-.topbar { display: flex; align-items: center; gap: 24px; padding: 10px 20px; border-bottom: 1px solid var(--bv-border); background: var(--bv-surface); }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.08em; }
-.brand__ball { width: 18px; height: 18px; border-radius: 50%; background: var(--bv-orange); box-shadow: inset -4px -3px 0 rgba(0,0,0,0.25); }
-.brand__tag { font-weight: 500; letter-spacing: 0; color: var(--bv-muted); font-size: 12px; }
-.tabs { display: flex; gap: 4px; flex: 1; }
-.tab { background: none; border: 0; color: var(--bv-muted); padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; }
-.tab:hover { color: var(--bv-text); background: var(--bv-surface-2); }
-.tab[aria-selected='true'] { color: var(--bv-text); background: var(--bv-surface-2); box-shadow: inset 0 -2px 0 var(--bv-orange); }
-.badge { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--bv-orange); color: var(--bv-orange); }
 
-.main { flex: 1; min-height: 0; padding: 16px 20px; overflow: auto; }
+.proto h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+.proto p { margin: 0; }
 .proto { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 520px; }
 .proto__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 

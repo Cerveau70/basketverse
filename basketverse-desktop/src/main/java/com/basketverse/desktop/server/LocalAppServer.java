@@ -9,6 +9,13 @@ import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.List;
+import java.util.Set;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,7 +33,9 @@ import java.util.regex.Pattern;
  * <ul>
  *   <li>le build React ({@code basketverse-web/dist}) — origine unique du conteneur (§8.2) ;</li>
  *   <li>les médias choisis par l'utilisateur via la boîte de dialogue native, sous un
- *       identifiant opaque, avec requêtes partielles (Range) pour la lecture vidéo et le seek.</li>
+ *       identifiant opaque, avec requêtes partielles (Range) pour la lecture vidéo et le seek ;</li>
+ *   <li>un relais {@code /api/**} vers le backend Spring Boot : l'interface et l'API partagent la même
+ *       origine, ce qui permet au cookie de rafraîchissement de rester {@code SameSite=Strict}.</li>
  * </ul>
  * Une origine http locale (plutôt que file://) donne au frontend le même comportement qu'en
  * navigateur : modules ES, fetch, WebCodecs, canvas non « teinté ».
@@ -41,17 +50,34 @@ public final class LocalAppServer implements AutoCloseable {
     private final Path webRoot;
     private final String extraAllowedOrigin;
     private final Map<String, Path> media = new ConcurrentHashMap<>();
+    private final URI apiBase;
+    private final HttpClient apiClient = HttpClient.newBuilder()
+            .proxy(HttpClient.Builder.NO_PROXY)
+            .connectTimeout(Duration.ofSeconds(3))
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build();
+
+    /** En-têtes propres à une connexion, jamais relayés (RFC 9110 §7.6.1) ou gérés par le client HTTP. */
+    private static final Set<String> HOP_BY_HOP = Set.of("connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
+            "te", "trailer", "transfer-encoding", "upgrade", "host", "content-length", "expect", "origin", "referer");
 
     /**
      * @param webRoot            dossier du build web, ou null en mode développement (Vite)
      * @param extraAllowedOrigin origine du serveur Vite autorisée à lire les médias (CORS), ou null
      */
     public LocalAppServer(Path webRoot, String extraAllowedOrigin) throws IOException {
+        this(webRoot, extraAllowedOrigin, URI.create("http://localhost:8080"));
+    }
+
+    /** @param apiBase adresse du backend Spring Boot vers laquelle /api est relayé */
+    public LocalAppServer(Path webRoot, String extraAllowedOrigin, URI apiBase) throws IOException {
+        this.apiBase = apiBase;
         this.webRoot = webRoot == null ? null : webRoot.toAbsolutePath().normalize();
         this.extraAllowedOrigin = extraAllowedOrigin;
         this.http = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         this.http.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         this.http.createContext("/local-media/", this::serveMedia);
+        this.http.createContext("/api/", this::proxyApi);
         this.http.createContext("/", this::serveStatic);
     }
 
@@ -176,6 +202,45 @@ public final class LocalAppServer implements AutoCloseable {
         }
     }
 
+    // ------------------------------------------------------------------ Relais API
+
+    private void proxyApi(HttpExchange ex) throws IOException {
+        try (ex) {
+            URI target = apiBase.resolve(ex.getRequestURI().getRawPath()
+                    + (ex.getRequestURI().getRawQuery() == null ? "" : "?" + ex.getRequestURI().getRawQuery()));
+            byte[] body = ex.getRequestBody().readAllBytes();
+            HttpRequest.Builder req = HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(30))
+                    .method(ex.getRequestMethod(), body.length == 0 ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(body));
+            ex.getRequestHeaders().forEach((name, values) -> {
+                if (!HOP_BY_HOP.contains(name.toLowerCase(Locale.ROOT))) values.forEach(v -> req.header(name, v));
+            });
+            HttpResponse<byte[]> res;
+            try {
+                res = apiClient.send(req.build(), HttpResponse.BodyHandlers.ofByteArray());
+            } catch (IOException e) {
+                byte[] problem = ("{\"status\":502,\"code\":\"BACKEND_UNREACHABLE\",\"title\":\"Bad Gateway\","
+                        + "\"detail\":\"Le serveur BASKETVERSE est injoignable\"}").getBytes(StandardCharsets.UTF_8);
+                ex.getResponseHeaders().set("Content-Type", "application/problem+json");
+                ex.sendResponseHeaders(502, problem.length);
+                ex.getResponseBody().write(problem);
+                return;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                ex.sendResponseHeaders(503, -1);
+                return;
+            }
+            res.headers().map().forEach((name, values) -> {
+                if (!HOP_BY_HOP.contains(name.toLowerCase(Locale.ROOT)) && !name.startsWith(":")) {
+                    ex.getResponseHeaders().put(name, List.copyOf(values));
+                }
+            });
+            byte[] out = res.body();
+            boolean noBody = res.statusCode() == 204 || res.statusCode() == 304 || "HEAD".equals(ex.getRequestMethod());
+            ex.sendResponseHeaders(res.statusCode(), noBody ? -1 : (out.length == 0 ? -1 : out.length));
+            if (!noBody && out.length > 0) ex.getResponseBody().write(out);
+        }
+    }
+
     // ------------------------------------------------------------------ Build web
 
     private void serveStatic(HttpExchange ex) throws IOException {
@@ -204,7 +269,7 @@ public final class LocalAppServer implements AutoCloseable {
             if (mime.startsWith("text/html")) {
                 ex.getResponseHeaders().set("Content-Security-Policy",
                         "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; "
-                                + "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://localhost:8080; "
+                                + "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; "
                                 + "worker-src 'self' blob:; frame-ancestors 'none'");
             }
             long len = Files.size(target);

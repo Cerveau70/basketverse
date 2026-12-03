@@ -9,34 +9,47 @@ Référentiels : *Cahier des charges — BASKETVERSE* (v1.0) et *Feuille de rout
 ```
 basketverse/
 ├── basketverse-desktop/   # JavaFX + JCEF, fenêtres, services système, pont
-├── basketverse-web/       # React + TypeScript (strict) + Vite
-├── basketverse-backend/   # Spring Boot, API REST, services, entités
+├── basketverse-web/       # React + TypeScript (strict) + Vite + Tailwind + shadcn/ui (Radix)
+├── basketverse-backend/   # Spring Boot 4, Spring Security, JPA, Flyway, PostgreSQL
 ├── contracts/
 │   ├── bridge/            # Schéma JSON versionné du pont React ↔ JavaFX (§8)
-│   └── openapi/           # Contrat de l'API REST (§11)
-└── docs/                  # Notes de faisabilité, décisions d'architecture (ADR)
+│   ├── openapi/           # Contrat de l'API REST (§11)
+│   └── sport-profile/     # Schéma des profils de sport + profils livrés (F-GEN-01/02)
+├── docs/                  # Notes de phase, décisions d'architecture, mesures
+└── docker-compose.yml     # PostgreSQL de développement
 ```
 
-## Démarrage rapide
+## Démarrer sous Windows
 
-| Projet | Prérequis | Commandes |
-| --- | --- | --- |
-| Web | Node 20+ | `cd basketverse-web && npm ci && npm run dev` |
-| Backend | JDK 21 | `cd basketverse-backend && ./mvnw spring-boot:run` (Windows : `mvnw.cmd`) |
-| Desktop | JDK 21, Node 20+ | Windows : double-cliquer `lancer-desktop.cmd` — sinon `cd basketverse-web && npm run build` puis `cd basketverse-desktop && ./mvnw javafx:run` |
+Prérequis : JDK 21 et Node 20 ou plus. Maven n'a pas besoin d'être installé (Maven Wrapper).
 
-Maven n'a pas besoin d'être installé : le Maven Wrapper (`mvnw`, `mvnw.cmd`) le télécharge au premier lancement.
+1. `lancer-backend.cmd` — API sur http://localhost:8080 avec une base H2 locale (`lancer-backend.cmd postgres` pour PostgreSQL après `docker compose up -d`).
+2. Puis, au choix :
+   - `lancer-web.cmd` → http://localhost:5173 (navigateur) ;
+   - `lancer-desktop.cmd` → application desktop JavaFX.
 
-Prototypes : onglets *Vidéo annotée*, *Scène 3D* et *Pont*. Mesure de synchronisation : `python3 basketverse-web/scripts/sync_check.py http://localhost:4173/` (après `npm run build && npm run preview -- --port 4173`).
+Comptes de démonstration (profil `dev` uniquement), mot de passe `Basket2027!` :
+`coach@`, `adjoint@`, `prepa@`, `joueur@`, `admin@`, `visiteur@basketverse.local`.
 
-Le desktop charge le build local (`basketverse-web/dist`) ou, avec `-Dbasketverse.devUrl=http://localhost:5173`, le serveur Vite (§7.4).
+## Autres systèmes
+
+| Projet | Commandes |
+| --- | --- |
+| Backend | `cd basketverse-backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev,h2` |
+| Web | `cd basketverse-web && npm ci && npm run dev` |
+| Desktop | `cd basketverse-web && npm run build && cd ../basketverse-desktop && ./mvnw javafx:run` |
+| Tests | `./mvnw verify` (backend, desktop) · `npm test` (web) |
+
+Prototypes J0 sans connexion : `#/labo/video`, `#/labo/scene`, `#/labo/pont`.
+Mesure de synchronisation : `python3 basketverse-web/scripts/sync_check.py http://localhost:4173/`.
 
 ## État d'avancement
 
 | Phase | Statut |
 | --- | --- |
-| Phase 0 — Cadrage et prototypes (S1–S2) | Livrée — synchronisation vidéo validée ; exécution JCEF à valider sur les 3 OS (`docs/phase0-note-faisabilite.md` §6) |
-| Phase 1 — Fondations (S2–S5) | À démarrer |
+| Phase 0 — Cadrage et prototypes (S1–S2) | Livrée — J0 validé sous Windows ; macOS et Linux à faire (`docs/phase0-note-faisabilite.md`) |
+| Phase 1 — Fondations (S2–S5) | Livrée — en attente de validation des maquettes par le référent (`docs/phase1-fondations.md`) |
+| Phase 2 — Landing immersive et tableau de bord (S6–S9) | À démarrer |
 
 ## Conventions
 

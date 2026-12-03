@@ -1,0 +1,16 @@
+package com.basketverse.backend.team;
+
+/** Droits élémentaires sur une équipe. */
+public enum Permission {
+    TEAM_READ,
+    ROSTER_READ,
+    ROSTER_WRITE,
+    MEMBERS_MANAGE,
+    TACTICS_WRITE,
+    SESSIONS_WRITE,
+    MATCHES_WRITE,
+    ROTATIONS_WRITE,
+    EVALUATIONS_WRITE,
+    PHYSICAL_EVALUATIONS_WRITE,
+    UNAVAILABILITY_WRITE
+}

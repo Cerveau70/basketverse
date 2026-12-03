@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/*
+ * Design system BASKETVERSE (§12) — identité noir / blanc / orange basketball.
+ * Les variables --bv-* sont la source unique : le thème JavaFX (basketverse.css) reprend
+ * les mêmes valeurs (NF-10). Thème sombre par défaut, thème clair via [data-theme="light"].
+ */
+:root {
+  --bv-orange-50: #fff4ea;
+  --bv-orange-400: #ff8f26;
+  --bv-orange-500: #ff7a00;
+  --bv-orange-600: #e06a00;
+
+  --background: #0b0b0c;
+  --foreground: #f5f5f5;
+  --card: #141416;
+  --card-foreground: #f5f5f5;
+  --popover: #18181b;
+  --popover-foreground: #f5f5f5;
+  --muted: #1c1c1f;
+  --muted-foreground: #a1a1aa;
+  --accent: #232327;
+  --accent-foreground: #f5f5f5;
+  --border: #2a2a2e;
+  --input: #2a2a2e;
+  --primary: var(--bv-orange-500);
+  --primary-foreground: #111111;
+  --secondary: #232327;
+  --secondary-foreground: #f5f5f5;
+  --destructive: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --ring: var(--bv-orange-500);
+  --radius: 0.625rem;
+  --sidebar: #0f0f11;
+
+  --bv-motion: 1;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --background: #fafafa;
+  --foreground: #0b0b0c;
+  --card: #ffffff;
+  --card-foreground: #0b0b0c;
+  --popover: #ffffff;
+  --popover-foreground: #0b0b0c;
+  --muted: #f1f1f3;
+  --muted-foreground: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #0b0b0c;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --primary: var(--bv-orange-600); /* contraste AA sur fond clair */
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #0b0b0c;
+  --sidebar: #ffffff;
+  /* Teintes assombries : contraste AA du texte d'état sur fond clair (NF-07) */
+  --success: #15803d;
+  --warning: #b45309;
+  --destructive: #dc2626;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-orange: var(--bv-orange-500);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+}
+
+/* Réduction des animations (NF-07, F-IMM-05) : préférence système OU option de l'application */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+[data-reduced-motion="true"] *, [data-reduced-motion="true"] *::before, [data-reduced-motion="true"] *::after {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+
+@keyframes bv-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.bv-enter { animation: bv-fade-in 220ms ease-out both; }

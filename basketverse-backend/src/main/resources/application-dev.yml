@@ -1,0 +1,10 @@
+# Développement local avec PostgreSQL (docker compose up -d à la racine du dépôt)
+basketverse:
+  security:
+    jwt:
+      secret: ${BASKETVERSE_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    refresh-cookie:
+      secure: false   # http://localhost en développement
+  demo-data:
+    enabled: true
+    password: ${BASKETVERSE_DEMO_PASSWORD:Basket2027!}

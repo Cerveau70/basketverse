@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BASKETVERSE API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Squelette du contrat REST (cahier des charges §11). Toute la logique métier réside dans
     Spring Boot (§7.1). Les schémas détaillés sont complétés module par module ; un endpoint
@@ -46,7 +46,7 @@ paths:
     post:
       tags: [auth]
       operationId: login
-      summary: Connexion (JWT court + jeton de rafraîchissement)
+      summary: Connexion — jeton d'accès JWT (15 min) dans le corps, jeton de rafraîchissement en cookie HttpOnly
       security: []
       requestBody:
         required: true
@@ -55,67 +55,127 @@ paths:
             schema: { $ref: '#/components/schemas/LoginRequest' }
       responses:
         '200':
-          description: Jetons émis
+          description: Session ouverte
+          headers:
+            Set-Cookie:
+              description: "bv_refresh=… ; HttpOnly ; SameSite=Strict ; Path=/api/v1/auth"
+              schema: { type: string }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/TokenPair' }
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
   /auth/refresh:
     post:
       tags: [auth]
       operationId: refresh
-      summary: Rafraîchissement du jeton d'accès
+      summary: Rotation du jeton de rafraîchissement (réutilisation détectée → toute la session est révoquée)
       security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [refreshToken]
-              properties:
-                refreshToken: { type: string }
+      parameters:
+        - $ref: '#/components/parameters/RefreshCookie'
+        - $ref: '#/components/parameters/CsrfHeader'
       responses:
         '200':
           description: Nouveaux jetons
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/TokenPair' }
+              schema: { $ref: '#/components/schemas/TokenResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /auth/logout:
     post:
       tags: [auth]
       operationId: logout
-      summary: Révocation du jeton de rafraîchissement
+      summary: Révocation de la session et effacement du cookie
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/RefreshCookie'
+        - $ref: '#/components/parameters/CsrfHeader'
       responses:
         '204': { description: Déconnecté }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /me:
+    get:
+      tags: [auth]
+      operationId: me
+      summary: Utilisateur connecté
+      responses:
+        '200':
+          description: Profil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserView' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
 
   /teams:
     get:
       tags: [teams]
       operationId: listTeams
-      summary: Équipes de l'utilisateur connecté (avec son rôle par équipe)
+      summary: Équipes de l'utilisateur connecté, avec son rôle et ses droits effectifs (toutes pour un administrateur)
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Équipes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TeamView' }
     post:
       tags: [teams]
       operationId: createTeam
+      summary: Création d'une équipe (administrateur)
       responses:
         '201': { $ref: '#/components/responses/Todo' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /teams/{teamId}:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [teams]
+      operationId: getTeam
+      summary: Équipe et droits de l'appelant
+      responses:
+        '200':
+          description: Équipe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TeamView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Équipe inexistante (administrateur uniquement ; 403 pour les autres) }
   /teams/{teamId}/players:
     parameters: [{ $ref: '#/components/parameters/TeamId' }]
     get:
       tags: [players]
       operationId: listPlayers
-      summary: Effectif (F-EFF-01 à 03)
+      summary: Effectif (F-EFF-01) — un joueur ne reçoit que sa propre fiche (R-05)
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Joueurs visibles par l'appelant
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PlayerView' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /players/{playerId}:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [players]
+      operationId: getPlayer
+      summary: Fiche joueur — refusée et journalisée hors droits (R-05)
+      responses:
+        '200':
+          description: Fiche
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlayerView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Joueur introuvable }
     post:
       tags: [players]
       operationId: createPlayer
+      summary: Ajout d'un joueur à l'effectif (phase 6a)
       responses:
         '201': { $ref: '#/components/responses/Todo' }
         '400': { $ref: '#/components/responses/ValidationError' }
@@ -141,6 +201,7 @@ paths:
     get:
       tags: [players]
       operationId: listObjectives
+      summary: Objectifs personnalisés (F-SUI-04)
       responses:
         '200': { $ref: '#/components/responses/Todo' }
   /players/{playerId}/recommendations:
@@ -157,6 +218,7 @@ paths:
     get:
       tags: [rotations]
       operationId: getRotations
+      summary: Rotations prévues du match (F-ROT-01/05)
       responses:
         '200': { $ref: '#/components/responses/Todo' }
   /games/{gameId}/rotations/generate:
@@ -193,6 +255,7 @@ paths:
     post:
       tags: [tactics]
       operationId: duplicateTactic
+      summary: duplicateTactic
       responses:
         '201': { $ref: '#/components/responses/Todo' }
 
@@ -200,6 +263,7 @@ paths:
     get:
       tags: [trainings]
       operationId: listExercises
+      summary: Bibliothèque d'exercices (F-ENT-02/03)
       responses:
         '200': { $ref: '#/components/responses/Todo' }
   /sessions:
@@ -213,6 +277,7 @@ paths:
     get:
       tags: [trainings]
       operationId: listPrograms
+      summary: Programmes hebdomadaires (F-ENT-03)
       responses:
         '200': { $ref: '#/components/responses/Todo' }
 
@@ -220,6 +285,7 @@ paths:
     get:
       tags: [games]
       operationId: listGames
+      summary: Matchs de l'équipe (F-MAT-01)
       responses:
         '200': { $ref: '#/components/responses/Todo' }
   /games/{gameId}/stats:
@@ -281,6 +347,7 @@ paths:
     post:
       tags: [videos]
       operationId: createAnnotation
+      summary: Création d'une annotation (F-VID-08)
       requestBody:
         required: true
         content:
@@ -314,9 +381,38 @@ paths:
     get:
       tags: [sports]
       operationId: listSportProfiles
-      summary: Profils de sport (F-GEN-01/02)
+      summary: Dernière version de chaque profil de sport (F-GEN-01/02)
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Profils
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [code, version, name]
+                  properties:
+                    code: { type: string }
+                    version: { type: integer }
+                    name: { type: string }
+  /sports/{sportCode}:
+    parameters:
+      - in: path
+        name: sportCode
+        required: true
+        schema: { type: string, pattern: '^[a-z0-9-]{2,32}$' }
+    get:
+      tags: [sports]
+      operationId: getSportProfile
+      summary: Profil complet (schéma contracts/sport-profile/sport-profile.schema.json)
+      responses:
+        '200':
+          description: Profil de sport
+          content:
+            application/json:
+              schema: { type: object }
+        '404': { description: Sport inconnue }
   /sports/{sportCode}/package:
     parameters:
       - in: path
@@ -357,6 +453,17 @@ components:
       name: tacticId
       required: true
       schema: { type: string, format: uuid }
+    RefreshCookie:
+      in: cookie
+      name: bv_refresh
+      required: false
+      schema: { type: string }
+    CsrfHeader:
+      in: header
+      name: X-Requested-With
+      required: true
+      description: Doit valoir « basketverse » (protection CSRF des points d'accès à cookie)
+      schema: { type: string, enum: [basketverse] }
     MediaId:
       in: path
       name: mediaId
@@ -412,13 +519,72 @@ components:
       properties:
         email: { type: string, format: email }
         password: { type: string, minLength: 8, writeOnly: true }
-    TokenPair:
+    UserView:
       type: object
-      required: [accessToken, refreshToken, expiresIn]
+      required: [id, email, displayName, admin]
       properties:
-        accessToken: { type: string }
-        refreshToken: { type: string }
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        admin: { type: boolean, description: Rôle global Administrateur (§4) }
+    TokenResponse:
+      type: object
+      required: [accessToken, tokenType, expiresIn, user]
+      properties:
+        accessToken: { type: string, description: JWT HS256 — à garder en mémoire uniquement }
+        tokenType: { type: string, enum: [Bearer] }
         expiresIn: { type: integer, description: Durée de vie du jeton d'accès en secondes }
+        user: { $ref: '#/components/schemas/UserView' }
+    TeamRole:
+      type: string
+      enum: [HEAD_COACH, ASSISTANT_COACH, PHYSICAL_TRAINER, PLAYER]
+    Permission:
+      type: string
+      enum: [TEAM_READ, ROSTER_READ, ROSTER_WRITE, MEMBERS_MANAGE, TACTICS_WRITE, SESSIONS_WRITE, MATCHES_WRITE,
+             ROTATIONS_WRITE, EVALUATIONS_WRITE, PHYSICAL_EVALUATIONS_WRITE, UNAVAILABILITY_WRITE]
+    TeamView:
+      type: object
+      required: [id, name, sport, permissions]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        category: { type: [string, 'null'] }
+        season: { type: [string, 'null'] }
+        sport:
+          type: object
+          required: [code, version, name]
+          properties:
+            code: { type: string }
+            version: { type: integer }
+            name: { type: string }
+        role: { oneOf: [{ $ref: '#/components/schemas/TeamRole' }, { type: 'null' }] }
+        permissions:
+          type: array
+          items: { $ref: '#/components/schemas/Permission' }
+        playerId: { type: [string, 'null'], format: uuid, description: Fiche du compte joueur }
+    PlayerView:
+      type: object
+      required: [id, teamId, firstName, lastName, status, positions]
+      properties:
+        id: { type: string, format: uuid }
+        teamId: { type: string, format: uuid }
+        firstName: { type: string }
+        lastName: { type: string }
+        jerseyNumber: { type: [integer, 'null'], minimum: 0, maximum: 99 }
+        heightCm: { type: [integer, 'null'] }
+        dominantHand: { type: [string, 'null'], enum: [LEFT, RIGHT, BOTH, null] }
+        status: { type: string, enum: [STARTER, SUBSTITUTE, UNAVAILABLE] }
+        joinedOn: { type: [string, 'null'], format: date }
+        positions:
+          type: array
+          items:
+            type: object
+            required: [code, main]
+            properties:
+              code: { type: string, description: Code de poste du profil de sport }
+              main: { type: boolean }
+        strengths: { type: [string, 'null'] }
+        weaknesses: { type: [string, 'null'] }
     Keyframe:
       description: Position normalisée dans le référentiel de la vidéo (0–1) à l'instant t (secondes)
       type: object

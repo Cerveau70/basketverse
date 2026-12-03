@@ -1,5 +1,5 @@
 @echo off
-REM Lance le prototype desktop BASKETVERSE (JavaFX + JCEF) - jalon J0
+REM Lance l'application desktop BASKETVERSE (JavaFX + JCEF). Lancer d'abord le backend : lancer-backend.cmd
 setlocal
 where java >nul 2>nul || (echo [BASKETVERSE] Java introuvable : installez un JDK 21 puis relancez. & pause & exit /b 1)
 echo [BASKETVERSE] 1/3 Installation des dependances web...

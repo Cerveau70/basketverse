@@ -1,0 +1,7 @@
+# Démarrage sans base installée : base H2 en fichier (./data), compatibilité PostgreSQL.
+# Usage : mvnw spring-boot:run -Dspring-boot.run.profiles=dev,h2
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/basketverse;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ''

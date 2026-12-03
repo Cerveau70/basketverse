@@ -26,6 +26,7 @@ import org.cef.CefApp;
 import org.cef.CefClient;
 import org.cef.browser.FxOsrBrowser;
 
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -52,7 +53,8 @@ public final class BasketverseApp extends Application {
         String devUrl = System.getProperty("basketverse.devUrl");
         Path webRoot = devUrl == null ? resolveWebRoot() : null;
 
-        server = new LocalAppServer(webRoot, devUrl);
+        URI apiUrl = URI.create(System.getProperty("basketverse.apiUrl", "http://localhost:8080"));
+        server = new LocalAppServer(webRoot, devUrl, apiUrl);
         server.start();
         String appOrigin = devUrl != null ? devUrl : server.origin();
 
@@ -69,7 +71,7 @@ public final class BasketverseApp extends Application {
                 url -> url != null && !url.startsWith("devtools://") && guard.isAllowed(url), new BridgeAuditLog());
         client.addMessageRouter(BridgeRouter.create(dispatcher));
 
-        browser = new FxOsrBrowser(client, appOrigin + "/#video", null);
+        browser = new FxOsrBrowser(client, appOrigin + "/", null);
         FxBrowserView view = new FxBrowserView(browser);
         browser.createImmediately();
 

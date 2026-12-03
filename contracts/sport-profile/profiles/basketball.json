@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "code": "basketball",
+  "version": 1,
+  "name": "Basketball",
+  "description": "Profil de la première application générée par BASKETVERSE (F-GEN-02).",
+  "positions": [
+    { "code": "pg", "label": "Meneur", "shortLabel": "PG", "description": "Point guard : organise le jeu et distribue." },
+    { "code": "sg", "label": "Arrière", "shortLabel": "SG", "description": "Shooting guard : scoreur extérieur." },
+    { "code": "sf", "label": "Ailier", "shortLabel": "SF", "description": "Small forward : polyvalent, attaque le cercle et tire." },
+    { "code": "pf", "label": "Ailier fort", "shortLabel": "PF", "description": "Power forward : jeu intérieur et rebond." },
+    { "code": "c", "label": "Pivot", "shortLabel": "C", "description": "Center : protection du cercle, écrans, rebond." }
+  ],
+  "lineupSize": 5,
+  "skillCategories": [
+    {
+      "code": "offensive",
+      "label": "Compétences offensives",
+      "skills": [
+        { "code": "three_point", "label": "Tir à 3 points" },
+        { "code": "mid_range", "label": "Tir mi-distance" },
+        { "code": "free_throw", "label": "Lancers francs" },
+        { "code": "layup", "label": "Lay-up" },
+        { "code": "dribble", "label": "Dribble" },
+        { "code": "passing", "label": "Passe" },
+        { "code": "game_reading", "label": "Lecture du jeu" },
+        { "code": "off_ball", "label": "Jeu sans ballon" },
+        { "code": "finishing", "label": "Finition" }
+      ]
+    },
+    {
+      "code": "defensive",
+      "label": "Compétences défensives",
+      "skills": [
+        { "code": "individual_defense", "label": "Défense individuelle" },
+        { "code": "team_defense", "label": "Défense collective" },
+        { "code": "steal", "label": "Interception" },
+        { "code": "block", "label": "Contre" },
+        { "code": "defensive_rebound", "label": "Rebond défensif" },
+        { "code": "positioning", "label": "Placement" },
+        { "code": "lateral_movement", "label": "Déplacement latéral" }
+      ]
+    },
+    {
+      "code": "physical",
+      "label": "Compétences physiques",
+      "skills": [
+        { "code": "speed", "label": "Vitesse" },
+        { "code": "endurance", "label": "Endurance" },
+        { "code": "explosiveness", "label": "Explosivité" },
+        { "code": "coordination", "label": "Coordination" },
+        { "code": "vertical", "label": "Détente" },
+        { "code": "agility", "label": "Agilité" }
+      ]
+    },
+    {
+      "code": "mental",
+      "label": "Compétences mentales et collectives",
+      "skills": [
+        { "code": "communication", "label": "Communication" },
+        { "code": "tactical_discipline", "label": "Discipline tactique" },
+        { "code": "focus", "label": "Concentration" },
+        { "code": "leadership", "label": "Leadership" },
+        { "code": "team_spirit", "label": "Esprit d'équipe" }
+      ]
+    }
+  ],
+  "rating": { "min": 1, "max": 10, "improvementThreshold": 5 },
+  "field": {
+    "type": "Terrain FIBA",
+    "lengthM": 28,
+    "widthM": 15,
+    "halfFieldAvailable": true,
+    "markings": ["ligne_mediane", "cercle_central", "raquette", "ligne_3_points", "ligne_lancer_franc", "zone_non_charge"]
+  },
+  "periods": { "count": 4, "minutes": 10, "label": "Quart-temps" },
+  "vocabulary": {
+    "player": "Joueur",
+    "team": "Équipe",
+    "coach": "Entraîneur",
+    "match": "Match",
+    "session": "Séance",
+    "system": "Système de jeu",
+    "period": "Quart-temps",
+    "lineup": "Cinq de départ"
+  },
+  "equipment": [
+    { "code": "ball", "label": "Ballon" },
+    { "code": "cone", "label": "Cône" },
+    { "code": "chair", "label": "Chaise (défenseur passif)" },
+    { "code": "agility_ladder", "label": "Échelle de rythme" },
+    { "code": "pads", "label": "Boucliers de contact" },
+    { "code": "bibs", "label": "Chasubles" }
+  ],
+  "sessionPhases": [
+    { "code": "warmup", "label": "Échauffement" },
+    { "code": "physical_prep", "label": "Préparation physique" },
+    { "code": "individual_technique", "label": "Technique individuelle" },
+    { "code": "team_tactics", "label": "Tactique collective" },
+    { "code": "offensive_drills", "label": "Exercices offensifs" },
+    { "code": "defensive_drills", "label": "Exercices défensifs" },
+    { "code": "game_situations", "label": "Situations de match" },
+    { "code": "cooldown", "label": "Retour au calme" }
+  ]
+}

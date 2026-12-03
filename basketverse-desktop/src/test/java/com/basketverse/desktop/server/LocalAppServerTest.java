@@ -39,6 +39,56 @@ class LocalAppServerTest {
     @AfterEach
     void tearDown() {
         server.close();
+        if (backend != null) backend.stop(0);
+    }
+
+    private com.sun.net.httpserver.HttpServer backend;
+
+    /** Faux backend : renvoie la méthode, le corps et l'en-tête Authorization reçus, et pose un cookie. */
+    private java.net.URI startBackend() throws Exception {
+        backend = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        backend.createContext("/api/", ex -> {
+            byte[] in = ex.getRequestBody().readAllBytes();
+            String json = "{\"method\":\"" + ex.getRequestMethod() + "\",\"path\":\"" + ex.getRequestURI() + "\",\"auth\":\""
+                    + ex.getRequestHeaders().getFirst("Authorization") + "\",\"body\":" + (in.length == 0 ? "null" : new String(in)) + "}";
+            ex.getResponseHeaders().add("Set-Cookie", "bv_refresh=abc; Path=/api/v1/auth; HttpOnly; SameSite=Strict");
+            ex.getResponseHeaders().add("Content-Type", "application/json");
+            byte[] out = json.getBytes();
+            ex.sendResponseHeaders(ex.getRequestURI().getPath().endsWith("/logout") ? 204 : 200, ex.getRequestURI().getPath().endsWith("/logout") ? -1 : out.length);
+            if (!ex.getRequestURI().getPath().endsWith("/logout")) ex.getResponseBody().write(out);
+            ex.close();
+        });
+        backend.start();
+        return java.net.URI.create("http://127.0.0.1:" + backend.getAddress().getPort());
+    }
+
+    @Test
+    void relaieLApiSurLaMemeOrigine() throws Exception {
+        server.close();
+        server = new LocalAppServer(tmp.resolve("dist"), null, startBackend());
+        server.start();
+        HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(server.origin() + "/api/v1/auth/login?x=1"))
+                .header("Authorization", "Bearer t0k3n").header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"email\":\"a@b.c\"}")).build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, r.statusCode());
+        assertTrue(r.body().contains("\"method\":\"POST\""), r.body());
+        assertTrue(r.body().contains("/api/v1/auth/login?x=1"));
+        assertTrue(r.body().contains("Bearer t0k3n"));
+        assertTrue(r.body().contains("a@b.c"));
+        assertTrue(r.headers().firstValue("Set-Cookie").orElse("").contains("SameSite=Strict"));
+        HttpResponse<String> noContent = http.send(HttpRequest.newBuilder(URI.create(server.origin() + "/api/v1/auth/logout"))
+                .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(204, noContent.statusCode());
+    }
+
+    @Test
+    void backendInjoignable502Normalise() throws Exception {
+        server.close();
+        server = new LocalAppServer(tmp.resolve("dist"), null, URI.create("http://127.0.0.1:1"));
+        server.start();
+        HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(server.origin() + "/api/v1/me")).build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(502, r.statusCode());
+        assertTrue(r.body().contains("BACKEND_UNREACHABLE"));
     }
 
     private HttpResponse<byte[]> get(String path, String... headers) throws Exception {
