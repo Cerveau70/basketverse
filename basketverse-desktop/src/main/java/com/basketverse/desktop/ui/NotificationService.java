@@ -39,21 +39,23 @@ public final class NotificationService implements AutoCloseable {
 
     private final Supplier<Stage> stage;
     private final Consumer<String> onClicked;
-    private final boolean useTray;
+    /** Déterminé au premier affichage : AWT n'est jamais initialisé au démarrage (Chromium en cours de création). */
+    private Boolean useTray;
     private TrayIcon tray;
     private volatile String lastTrayId;
 
     public NotificationService(Supplier<Stage> stage, Consumer<String> onClicked) {
         this.stage = stage;
         this.onClicked = onClicked;
+    }
+
+    private static boolean trayAvailable() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        boolean supported;
         try {
-            supported = !os.contains("mac") && SystemTray.isSupported();
+            return !os.contains("mac") && SystemTray.isSupported();
         } catch (Throwable t) {
-            supported = false;
+            return false;
         }
-        this.useTray = supported;
     }
 
     /** Correspondance niveau du contrat → type de message système. */
@@ -68,6 +70,7 @@ public final class NotificationService implements AutoCloseable {
     /** À appeler sur le fil JavaFX. */
     public String show(String title, String body, String level) {
         String id = UUID.randomUUID().toString();
+        if (useTray == null) useTray = trayAvailable();
         if (useTray && showInTray(id, title, body, level)) return id;
         showToast(id, title, body, level);
         return id;

@@ -4,6 +4,7 @@ import com.basketverse.desktop.bridge.AppPreferences;
 import com.basketverse.desktop.bridge.BridgeAuditLog;
 import com.basketverse.desktop.bridge.BridgeDispatcher;
 import com.basketverse.desktop.bridge.BridgeSchemaValidator;
+import com.basketverse.desktop.cef.BrowserDiagnostics;
 import com.basketverse.desktop.media.FfmpegTools;
 import com.basketverse.desktop.media.VideoImportService;
 import com.basketverse.desktop.ui.NotificationService;
@@ -123,6 +124,8 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         NavigationGuard guard = new NavigationGuard(appOrigin, url -> getHostServices().showDocument(url));
         client.addRequestHandler(guard.requestHandler());
         client.addLifeSpanHandler(guard.lifeSpanHandler());
+        client.addDisplayHandler(BrowserDiagnostics.console(devTools));
+        client.addLoadHandler(BrowserDiagnostics.load());
 
         notifications = new NotificationService(() -> stage, id -> {
             ObjectNode e = event("notify.clicked");

@@ -13,3 +13,4 @@ jcef-bundle/
 coverage/
 *.tsbuildinfo
 basketverse-backend/data/
+basketverse-desktop/desktop.log

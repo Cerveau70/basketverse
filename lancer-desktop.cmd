@@ -9,5 +9,6 @@ echo [BASKETVERSE] 2/3 Build du frontend...
 call npm.cmd run build || (pause & exit /b 1)
 echo [BASKETVERSE] 3/3 Demarrage du conteneur desktop (premier lancement : telechargement de Maven et Chromium)...
 cd /d "%~dp0basketverse-desktop" || exit /b 1
-call mvnw.cmd "-Dbasketverse.devTools=true" javafx:run
+REM Sortie affichee ET copiee dans basketverse-desktop\desktop.log (diagnostic).
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& .\mvnw.cmd '-Dbasketverse.devTools=true' javafx:run 2>&1 | Tee-Object -FilePath desktop.log"
 pause
