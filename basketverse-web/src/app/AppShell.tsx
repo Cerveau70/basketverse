@@ -1,5 +1,6 @@
 import { ChevronRight, LogOut, Moon, PanelLeft, Sun, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { startVideoImport } from '@/native/videoImports';
 import { bridge } from '@/bridge/client';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -34,13 +35,20 @@ export function AppShell() {
   useEffect(
     () =>
       bridge.onEvent((e) => {
+        // Clic sur une notification « vidéo prête » : retour au module vidéo.
+        if (e.type === 'notify.clicked') {
+          navigate('/video');
+          return;
+        }
         if (e.type !== 'system.event' || e.payload.type !== 'shortcut') return;
         const shortcut = String(e.payload.shortcut ?? '');
         if (shortcut.startsWith('navigate:')) {
           const route = shortcut.slice('navigate:'.length);
           if (items.some((i) => i.to === route)) navigate(route);
-        } else if (shortcut === 'import-video' && !location.pathname.startsWith('/prototypes/video')) {
-          navigate('/prototypes/video');
+        } else if (shortcut === 'import-video') {
+          // Fichier › Importer une vidéo (Ctrl+O) : depuis n'importe quel écran, puis ouverture du module vidéo.
+          if (!location.pathname.startsWith('/prototypes/video') && location.pathname !== '/video') navigate('/video');
+          void startVideoImport();
         }
       }),
     [items, navigate, location.pathname],

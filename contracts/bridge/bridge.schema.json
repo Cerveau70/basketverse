@@ -4,112 +4,507 @@
   "title": "Pont React ↔ JavaFX — contrat v1 (cahier des charges §8)",
   "description": "Enveloppe unique, typée et versionnée, validée des deux côtés à partir de ce fichier : Java (BridgeSchemaValidator) et TypeScript (validateurs générés). Seules les commandes de BridgeCommand sont exécutées ; toute autre est rejetée (UNKNOWN_COMMAND) et journalisée (§8.2). Spécification : docs/pont-specification.md.",
   "oneOf": [
-    { "$ref": "#/$defs/CommandMessage" },
-    { "$ref": "#/$defs/ReplyMessage" },
-    { "$ref": "#/$defs/EventMessage" }
+    {
+      "$ref": "#/$defs/CommandMessage"
+    },
+    {
+      "$ref": "#/$defs/ReplyMessage"
+    },
+    {
+      "$ref": "#/$defs/EventMessage"
+    }
   ],
   "$defs": {
-    "Version": { "const": 1 },
+    "Version": {
+      "const": 1
+    },
     "CorrelationId": {
       "type": "string",
       "pattern": "^[A-Za-z0-9-]{8,64}$",
       "description": "Identifiant de corrélation, unique par commande ; repris tel quel dans la réponse."
     },
-
     "CommandMessage": {
       "type": "object",
-      "required": ["v", "id", "kind", "type", "payload"],
+      "required": [
+        "v",
+        "id",
+        "kind",
+        "type",
+        "payload"
+      ],
       "additionalProperties": false,
       "properties": {
-        "v": { "$ref": "#/$defs/Version" },
-        "id": { "$ref": "#/$defs/CorrelationId" },
-        "kind": { "const": "command" },
-        "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 600000 },
-        "type": { "$ref": "#/$defs/BridgeCommand" },
-        "payload": { "type": "object" }
+        "v": {
+          "$ref": "#/$defs/Version"
+        },
+        "id": {
+          "$ref": "#/$defs/CorrelationId"
+        },
+        "kind": {
+          "const": "command"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 600000
+        },
+        "type": {
+          "$ref": "#/$defs/BridgeCommand"
+        },
+        "payload": {
+          "type": "object"
+        }
       },
       "allOf": [
-        { "if": { "properties": { "type": { "const": "file.open" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/FileOpenPayload" } } } },
-        { "if": { "properties": { "type": { "const": "video.import" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/VideoImportPayload" } } } },
-        { "if": { "properties": { "type": { "const": "export.save" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/ExportSavePayload" } } } },
-        { "if": { "properties": { "type": { "const": "notify.show" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/NotifyShowPayload" } } } },
-        { "if": { "properties": { "type": { "const": "prefs.get" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/PrefsGetPayload" } } } },
-        { "if": { "properties": { "type": { "const": "prefs.set" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/PrefsSetPayload" } } } },
-        { "if": { "properties": { "type": { "const": "app.info" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/EmptyPayload" } } } }
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "file.open"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/FileOpenPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "video.import"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/VideoImportPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "export.save"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/ExportSavePayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "notify.show"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/NotifyShowPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "prefs.get"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/PrefsGetPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "prefs.set"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/PrefsSetPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "app.info"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/EmptyPayload"
+              }
+            }
+          }
+        }
       ]
     },
-
     "BridgeCommand": {
       "description": "Liste blanche (§8.1).",
-      "enum": ["file.open", "video.import", "export.save", "notify.show", "prefs.get", "prefs.set", "app.info"]
+      "enum": [
+        "file.open",
+        "video.import",
+        "export.save",
+        "notify.show",
+        "prefs.get",
+        "prefs.set",
+        "app.info"
+      ]
     },
-
     "ReplyMessage": {
       "type": "object",
-      "required": ["v", "id", "kind", "type"],
+      "required": [
+        "v",
+        "id",
+        "kind",
+        "type"
+      ],
       "additionalProperties": false,
       "properties": {
-        "v": { "$ref": "#/$defs/Version" },
-        "id": { "$ref": "#/$defs/CorrelationId" },
-        "kind": { "const": "reply" },
-        "type": { "enum": ["file.selected", "video.imported", "export.done", "notify.shown", "prefs.value", "prefs.changed", "app.info", "bridge.error"] },
-        "payload": { "type": "object" },
-        "error": { "$ref": "#/$defs/BridgeError" }
+        "v": {
+          "$ref": "#/$defs/Version"
+        },
+        "id": {
+          "$ref": "#/$defs/CorrelationId"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "type": {
+          "enum": [
+            "file.selected",
+            "video.imported",
+            "export.done",
+            "notify.shown",
+            "prefs.value",
+            "prefs.changed",
+            "app.info",
+            "bridge.error"
+          ]
+        },
+        "payload": {
+          "type": "object"
+        },
+        "error": {
+          "$ref": "#/$defs/BridgeError"
+        }
       },
       "allOf": [
-        { "if": { "properties": { "type": { "const": "bridge.error" } } }, "then": { "required": ["error"] }, "else": { "required": ["payload"] } },
-        { "if": { "properties": { "type": { "const": "file.selected" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/FileSelected" } } } },
-        { "if": { "properties": { "type": { "const": "video.imported" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/VideoImported" } } } },
-        { "if": { "properties": { "type": { "const": "export.done" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/ExportDone" } } } },
-        { "if": { "properties": { "type": { "const": "notify.shown" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/NotificationRef" } } } },
-        { "if": { "properties": { "type": { "const": "prefs.value" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/PrefValue" } } } },
-        { "if": { "properties": { "type": { "const": "prefs.changed" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/PrefValue" } } } },
-        { "if": { "properties": { "type": { "const": "app.info" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/AppInfo" } } } }
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bridge.error"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "error"
+            ]
+          },
+          "else": {
+            "required": [
+              "payload"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "file.selected"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/FileSelected"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "video.imported"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/VideoImported"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "export.done"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/ExportDone"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "notify.shown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/NotificationRef"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "prefs.value"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/PrefValue"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "prefs.changed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/PrefValue"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "app.info"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/AppInfo"
+              }
+            }
+          }
+        }
       ]
     },
-
     "EventMessage": {
       "type": "object",
-      "required": ["v", "id", "kind", "type", "payload"],
+      "required": [
+        "v",
+        "id",
+        "kind",
+        "type",
+        "payload"
+      ],
       "additionalProperties": false,
       "properties": {
-        "v": { "$ref": "#/$defs/Version" },
-        "id": { "$ref": "#/$defs/CorrelationId" },
-        "kind": { "const": "event" },
-        "type": { "enum": ["system.event", "notify.clicked", "prefs.changed"] },
-        "payload": { "type": "object" }
+        "v": {
+          "$ref": "#/$defs/Version"
+        },
+        "id": {
+          "$ref": "#/$defs/CorrelationId"
+        },
+        "kind": {
+          "const": "event"
+        },
+        "type": {
+          "enum": [
+            "system.event",
+            "notify.clicked",
+            "prefs.changed",
+            "video.progress"
+          ]
+        },
+        "payload": {
+          "type": "object"
+        }
       },
       "allOf": [
-        { "if": { "properties": { "type": { "const": "system.event" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/SystemEvent" } } } },
-        { "if": { "properties": { "type": { "const": "notify.clicked" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/NotificationRef" } } } },
-        { "if": { "properties": { "type": { "const": "prefs.changed" } } }, "then": { "properties": { "payload": { "$ref": "#/$defs/PrefValue" } } } }
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "system.event"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/SystemEvent"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "notify.clicked"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/NotificationRef"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "prefs.changed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/PrefValue"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "video.progress"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/VideoProgress"
+              }
+            }
+          }
+        }
       ]
     },
-
     "BridgeError": {
       "type": "object",
-      "required": ["code", "message"],
+      "required": [
+        "code",
+        "message"
+      ],
       "additionalProperties": false,
       "properties": {
-        "code": { "enum": ["UNKNOWN_COMMAND", "INVALID_PAYLOAD", "UNSUPPORTED_VERSION", "TIMEOUT", "CANCELLED", "IO_ERROR", "INTERNAL"] },
-        "message": { "type": "string", "maxLength": 500 }
+        "code": {
+          "enum": [
+            "UNKNOWN_COMMAND",
+            "INVALID_PAYLOAD",
+            "UNSUPPORTED_VERSION",
+            "TIMEOUT",
+            "CANCELLED",
+            "IO_ERROR",
+            "INTERNAL"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        }
       }
     },
-
-    "EmptyPayload": { "type": "object", "maxProperties": 0 },
-
+    "EmptyPayload": {
+      "type": "object",
+      "maxProperties": 0
+    },
     "FileOpenPayload": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "accept": { "type": "array", "items": { "type": "string", "pattern": "^(\\.[a-z0-9]{1,8}|[a-z]+/[a-z0-9.+*-]+)$" }, "maxItems": 20 },
-        "multiple": { "type": "boolean" }
+        "accept": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(\\.[a-z0-9]{1,8}|[a-z]+/[a-z0-9.+*-]+)$"
+          },
+          "maxItems": 20
+        },
+        "multiple": {
+          "type": "boolean"
+        }
       }
     },
     "FileSelected": {
       "description": "Métadonnées seulement : React ne reçoit jamais de chemin disque (§8.2). handle est un identifiant opaque, url une adresse du serveur local de l'application.",
       "type": "object",
-      "required": ["files"],
+      "required": [
+        "files"
+      ],
       "additionalProperties": false,
       "properties": {
         "files": {
@@ -117,14 +512,35 @@
           "maxItems": 100,
           "items": {
             "type": "object",
-            "required": ["handle", "name", "size", "mime", "url"],
+            "required": [
+              "handle",
+              "name",
+              "size",
+              "mime",
+              "url"
+            ],
             "additionalProperties": false,
             "properties": {
-              "handle": { "type": "string", "maxLength": 200 },
-              "name": { "type": "string", "maxLength": 260 },
-              "size": { "type": "integer", "minimum": 0 },
-              "mime": { "type": "string", "maxLength": 100 },
-              "url": { "type": "string", "maxLength": 2000 }
+              "handle": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 260
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2000
+              }
             }
           }
         }
@@ -132,86 +548,331 @@
     },
     "VideoImportPayload": {
       "type": "object",
-      "required": ["source"],
+      "required": [
+        "source"
+      ],
       "additionalProperties": false,
-      "properties": { "source": { "type": "string", "maxLength": 200, "description": "handle reçu dans file.selected" } }
+      "properties": {
+        "source": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "handle reçu dans file.selected"
+        }
+      }
     },
     "VideoImported": {
       "type": "object",
-      "required": ["id", "metadata"],
+      "required": [
+        "id",
+        "metadata"
+      ],
       "additionalProperties": false,
-      "properties": { "id": { "type": "string", "maxLength": 200 }, "metadata": { "type": "object" } }
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+        },
+        "metadata": {
+          "$ref": "#/$defs/VideoMetadata"
+        }
+      }
     },
     "ExportSavePayload": {
       "type": "object",
-      "required": ["type", "payload", "suggestedName"],
+      "required": [
+        "type",
+        "payload",
+        "suggestedName"
+      ],
       "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["png", "pdf"] },
-        "payload": { "type": "string", "description": "Contenu encodé en base64 (data URL acceptée)", "maxLength": 70000000 },
-        "suggestedName": { "type": "string", "pattern": "^[^/\\\\:*?\"<>|]{1,120}$" }
+        "type": {
+          "enum": [
+            "png",
+            "pdf"
+          ]
+        },
+        "payload": {
+          "type": "string",
+          "description": "Contenu encodé en base64 (data URL acceptée)",
+          "maxLength": 70000000
+        },
+        "suggestedName": {
+          "type": "string",
+          "pattern": "^[^/\\\\:*?\"<>|]{1,120}$"
+        }
       }
     },
     "ExportDone": {
       "type": "object",
-      "required": ["path"],
+      "required": [
+        "path"
+      ],
       "additionalProperties": false,
-      "properties": { "path": { "type": "string", "maxLength": 260, "description": "Nom du fichier écrit (jamais le chemin complet)" } }
+      "properties": {
+        "path": {
+          "type": "string",
+          "maxLength": 260,
+          "description": "Nom du fichier écrit (jamais le chemin complet)"
+        }
+      }
     },
     "NotifyShowPayload": {
       "type": "object",
-      "required": ["title", "body", "level"],
+      "required": [
+        "title",
+        "body",
+        "level"
+      ],
       "additionalProperties": false,
       "properties": {
-        "title": { "type": "string", "maxLength": 120 },
-        "body": { "type": "string", "maxLength": 500 },
-        "level": { "enum": ["info", "success", "warning", "error"] }
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "level": {
+          "enum": [
+            "info",
+            "success",
+            "warning",
+            "error"
+          ]
+        }
       }
     },
     "NotificationRef": {
       "type": "object",
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "additionalProperties": false,
-      "properties": { "id": { "type": "string", "maxLength": 64 } }
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
     },
-    "PrefKey": { "enum": ["theme", "reducedMotion", "sounds", "locale", "lastTeamId"] },
+    "PrefKey": {
+      "enum": [
+        "theme",
+        "reducedMotion",
+        "sounds",
+        "locale",
+        "lastTeamId"
+      ]
+    },
     "PrefsGetPayload": {
       "type": "object",
-      "required": ["key"],
+      "required": [
+        "key"
+      ],
       "additionalProperties": false,
-      "properties": { "key": { "$ref": "#/$defs/PrefKey" } }
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/PrefKey"
+        }
+      }
     },
     "PrefsSetPayload": {
       "type": "object",
-      "required": ["key", "value"],
+      "required": [
+        "key",
+        "value"
+      ],
       "additionalProperties": false,
-      "properties": { "key": { "$ref": "#/$defs/PrefKey" }, "value": { "type": ["string", "boolean", "number", "null"] } }
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/PrefKey"
+        },
+        "value": {
+          "type": [
+            "string",
+            "boolean",
+            "number",
+            "null"
+          ]
+        }
+      }
     },
     "PrefValue": {
       "type": "object",
-      "required": ["key", "value"],
+      "required": [
+        "key",
+        "value"
+      ],
       "additionalProperties": false,
-      "properties": { "key": { "$ref": "#/$defs/PrefKey" }, "value": { "type": ["string", "boolean", "number", "null"] } }
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/PrefKey"
+        },
+        "value": {
+          "type": [
+            "string",
+            "boolean",
+            "number",
+            "null"
+          ]
+        }
+      }
     },
     "AppInfo": {
       "type": "object",
-      "required": ["version", "os", "runtime", "bridgeVersion"],
+      "required": [
+        "version",
+        "os",
+        "runtime",
+        "bridgeVersion"
+      ],
       "additionalProperties": false,
       "properties": {
-        "version": { "type": "string", "maxLength": 40 },
-        "os": { "enum": ["windows", "macos", "linux"] },
-        "runtime": { "enum": ["jcef", "browser"] },
-        "bridgeVersion": { "const": 1 },
-        "chromium": { "type": "string", "maxLength": 40 }
+        "version": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "os": {
+          "enum": [
+            "windows",
+            "macos",
+            "linux"
+          ]
+        },
+        "runtime": {
+          "enum": [
+            "jcef",
+            "browser"
+          ]
+        },
+        "bridgeVersion": {
+          "const": 1
+        },
+        "chromium": {
+          "type": "string",
+          "maxLength": 40
+        }
       }
     },
     "SystemEvent": {
       "type": "object",
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["shortcut", "suspend", "resume", "close-requested"] },
-        "shortcut": { "type": "string", "pattern": "^[a-z-]+(:/[a-z0-9/-]*)?$", "maxLength": 80 }
+        "type": {
+          "enum": [
+            "shortcut",
+            "suspend",
+            "resume",
+            "close-requested"
+          ]
+        },
+        "shortcut": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+(:/[a-z0-9/-]*)?$",
+          "maxLength": 80
+        }
+      }
+    },
+    "VideoMetadata": {
+      "description": "Métadonnées d'une vidéo importée. url n'est présente que lorsque status vaut ready ; transcoded indique une conversion en WebM (VP9 + Opus) parce que le Chromium embarqué ne lit pas le codec d'origine (H.264 notamment).",
+      "type": "object",
+      "required": [
+        "name",
+        "sizeBytes",
+        "status",
+        "transcoded"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "processing",
+            "ready",
+            "failed"
+          ]
+        },
+        "transcoded": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "fps": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "videoCodec": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "audioCodec": {
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    },
+    "VideoProgress": {
+      "description": "Avancement de l'import (conversion). Le dernier événement porte status ready (avec metadata) ou failed (avec message).",
+      "type": "object",
+      "required": [
+        "id",
+        "status",
+        "progress"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+        },
+        "status": {
+          "enum": [
+            "processing",
+            "ready",
+            "failed"
+          ]
+        },
+        "progress": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/VideoMetadata"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        }
       }
     }
   }

@@ -4,6 +4,9 @@ import com.basketverse.desktop.bridge.AppPreferences;
 import com.basketverse.desktop.bridge.BridgeAuditLog;
 import com.basketverse.desktop.bridge.BridgeDispatcher;
 import com.basketverse.desktop.bridge.BridgeSchemaValidator;
+import com.basketverse.desktop.media.FfmpegTools;
+import com.basketverse.desktop.media.VideoImportService;
+import com.basketverse.desktop.ui.NotificationService;
 import com.basketverse.desktop.bridge.NativeCommands;
 import com.basketverse.desktop.cef.BridgeRouter;
 import com.basketverse.desktop.cef.CefBootstrap;
@@ -62,6 +65,8 @@ public final class BasketverseApp extends Application implements AppMenus.Action
     private final BridgeAuditLog bridgeAudit = new BridgeAuditLog(
             Path.of(System.getProperty("user.home"), ".basketverse", "logs"));
     private final BridgeSchemaValidator bridgeSchema = BridgeSchemaValidator.fromClasspath();
+    private NotificationService notifications;
+    private VideoImportService videos;
     private final Preferences windowPrefs = Preferences.userRoot().node("basketverse/window");
 
     private ThemeService theme;
@@ -119,7 +124,19 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         client.addRequestHandler(guard.requestHandler());
         client.addLifeSpanHandler(guard.lifeSpanHandler());
 
-        NativeCommands commands = new NativeCommands(() -> stage, server, VERSION, CefBootstrap.chromiumVersion(cefApp), prefs);
+        notifications = new NotificationService(() -> stage, id -> {
+            ObjectNode e = event("notify.clicked");
+            e.putObject("payload").put("id", id);
+            emitEvent(e);
+        });
+        videos = new VideoImportService(server, Path.of(System.getProperty("user.home"), ".basketverse", "media"),
+                FfmpegTools::locate, payload -> Platform.runLater(() -> {
+                    ObjectNode e = event("video.progress");
+                    e.set("payload", payload);
+                    emitEvent(e);
+                }));
+        NativeCommands commands = new NativeCommands(() -> stage, server, VERSION, CefBootstrap.chromiumVersion(cefApp), prefs,
+                videos::importVideo, notifications::show);
         BridgeDispatcher dispatcher = new BridgeDispatcher(commands.handlers(),
                 url -> url != null && !url.startsWith("devtools://") && guard.isAllowed(url), bridgeAudit, bridgeSchema);
         client.addMessageRouter(BridgeRouter.create(dispatcher));
@@ -146,6 +163,8 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         stage.setMinHeight(WindowState.MIN_HEIGHT);
         icons(stage);
         restoreWindow();
+        // Mise en veille de l'interface quand la fenêtre est réduite : React met la vidéo en pause.
+        stage.iconifiedProperty().addListener((o, was, now) -> emitSystemEvent(now ? "suspend" : "resume", null));
         stage.setOnCloseRequest(e -> {
             saveWindow();
             emitSystemEvent("close-requested", null);
@@ -322,6 +341,8 @@ public final class BasketverseApp extends Application implements AppMenus.Action
 
     @Override
     public void stop() {
+        if (videos != null) videos.close();
+        if (notifications != null) notifications.close();
         if (browser != null) browser.close(true);
         if (client != null) client.dispose();
         if (cefApp != null) cefApp.dispose();

@@ -49,3 +49,30 @@
     -fx-text-fill: -color-danger-fg;
     -fx-wrap-text: true;
 }
+
+/* Notification (repli quand la zone de notification du système est indisponible) */
+.bv-toast {
+    -fx-background-color: -color-bg-overlay;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-border-default transparent transparent -color-accent-emphasis;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-radius: 10;
+    -fx-padding: 12 16 12 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 18, 0, 0, 6);
+    -fx-cursor: hand;
+}
+
+.bv-toast--success { -fx-border-color: -color-border-default transparent transparent -color-success-emphasis; }
+.bv-toast--warning { -fx-border-color: -color-border-default transparent transparent -color-warning-emphasis; }
+.bv-toast--error { -fx-border-color: -color-border-default transparent transparent -color-danger-emphasis; }
+
+.bv-toast__title {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.bv-toast__body {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}

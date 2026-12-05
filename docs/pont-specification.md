@@ -1,6 +1,6 @@
 # Spécification du pont React ↔ JavaFX — contrat v1
 
-Projet BASKETVERSE · livrable n° 3 du cahier des charges (§15) · version du contrat : **1** · mise à jour le 5 décembre 2026
+Projet BASKETVERSE · livrable n° 3 du cahier des charges (§15) · version du contrat : **1** · mise à jour le 5 décembre 2026 (phase 5 : import vidéo, événement `video.progress`)
 
 Ce document décrit le pont entre le frontend React et le conteneur JavaFX. La référence exécutable est le schéma `contracts/bridge/bridge.schema.json` : en cas d'écart, c'est le schéma qui fait foi.
 
@@ -15,7 +15,7 @@ Ce document décrit le pont entre le frontend React et le conteneur JavaFX. La r
 | Java (JavaFX) | `BridgeSchemaValidator` lit `bridge.schema.json`, copié dans le classpath par Maven | Validateur générique. Il refuse de démarrer si le schéma contient un mot-clé qu'il ne sait pas appliquer. |
 | TypeScript (React) | `src/bridge/validate.ts` | Code généré par `npm run gen:bridge` (Ajv, sans `eval`). La CI échoue si ce code n'est pas à jour. |
 
-- **Jeux d'essai partagés** : `contracts/bridge/fixtures.json` contient 32 messages valides et invalides, avec le code d'erreur attendu pour chacun. Ils sont exécutés à l'identique par JUnit (`BridgeContractTest`) et par Vitest (`contract.test.ts`).
+- **Jeux d'essai partagés** : `contracts/bridge/fixtures.json` contient 40 messages valides et invalides, avec le code d'erreur attendu pour chacun. Ils sont exécutés à l'identique par JUnit (`BridgeContractTest`) et par Vitest (`contract.test.ts`).
 
 ## 2. Transport
 
@@ -50,7 +50,7 @@ Le client détecte l'environnement au démarrage : présence de `window.cefQuery
 | Commande (React → JavaFX) | Charge utile | Réponse (JavaFX → React) |
 | --- | --- | --- |
 | `file.open` | `{ accept?: string[] (extensions ou types MIME), multiple?: boolean }` | `file.selected { files: [{ handle, name, size, mime, url }] }` |
-| `video.import` | `{ source: handle }` | `video.imported { id, metadata }` |
+| `video.import` | `{ source: handle }` | `video.imported { id, metadata: VideoMetadata }` (voir §4.1) |
 | `export.save` | `{ type: "png" \| "pdf", payload: base64, suggestedName }` | `export.done { path: nom du fichier }` |
 | `notify.show` | `{ title ≤ 120, body ≤ 500, level: info \| success \| warning \| error }` | `notify.shown { id }` |
 | `prefs.get` | `{ key }` | `prefs.value { key, value }` |
@@ -62,6 +62,32 @@ Le client détecte l'environnement au démarrage : présence de `window.cefQuery
 | `system.event` | `{ type: shortcut \| suspend \| resume \| close-requested, shortcut? }` | Menus, raccourcis clavier, fermeture de la fenêtre |
 | `prefs.changed` | `{ key, value }` | Réglage modifié par un menu natif (thème, animations) |
 | `notify.clicked` | `{ id }` | Clic sur une notification |
+| `video.progress` | `{ id, status, progress 0..1, metadata?, message? }` | Avancement de la conversion d'une vidéo importée |
+
+### 4.1 Import vidéo
+
+`VideoMetadata` = `{ name, sizeBytes, status: processing | ready | failed, transcoded, url?, durationMs?, width?, height?, fps?, videoCodec?, audioCodec? }`. `url` n'est présente que lorsque `status` vaut `ready`.
+
+1. React appelle `file.open`, puis `video.import` avec le `handle` reçu.
+2. JavaFX contrôle le fichier : 8 Go au plus, signature MP4/MOV ou WebM/Matroska, analyse par ffprobe, présence d'une piste vidéo.
+3. **Vidéo lisible par le Chromium embarqué** (VP8, VP9 ou AV1, avec Opus, Vorbis ou sans son) : la réponse porte `status: ready` et l'`url` du fichier d'origine.
+4. **Sinon** (H.264, H.265, AAC… : codecs propriétaires absents de Chromium) : la réponse porte `status: processing` et `transcoded: true`. JavaFX convertit en WebM VP9 + Opus, réduit à 1920 px de large au plus, avec une image-clé par seconde. L'avancement arrive par `video.progress`, puis un dernier événement `ready` (avec `metadata.url`) ou `failed` (avec `message`).
+5. Dans le navigateur, l'adaptateur de repli ne convertit pas : la vidéo doit être lisible telle quelle (Chrome et Edge lisent MP4/H.264 et WebM), sinon `INVALID_PAYLOAD`.
+
+Un événement `video.progress` peut arriver avant la réponse `video.imported` : le client le garde jusqu'à la réponse.
+
+### 4.2 Raccourcis relayés (`system.event`, type `shortcut`)
+
+| Raccourci | Valeur de `shortcut` |
+| --- | --- |
+| Ctrl+O | `import-video` |
+| Ctrl+E / Ctrl+Maj+E | `export-png` / `export-pdf` |
+| Ctrl+K / Ctrl+J / Ctrl+L | `video-play-pause` / `video-prev-frame` / `video-next-frame` |
+| Ctrl+Maj+J / Ctrl+Maj+K | `video-slower` / `video-faster` |
+| Ctrl+0 | `video-reset-zoom` |
+| Ctrl+1 à Ctrl+9, Ctrl+, | `navigate:/route` (destination acceptée seulement si visible pour le rôle) |
+
+Les types `suspend` et `resume` sont envoyés quand la fenêtre est réduite puis restaurée ; `close-requested` à la fermeture.
 
 Clés de préférence autorisées : `theme`, `reducedMotion`, `sounds`, `locale`, `lastTeamId`. Une valeur est toujours un scalaire (texte, booléen, nombre ou `null`).
 

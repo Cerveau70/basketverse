@@ -99,6 +99,11 @@ public final class LocalAppServer implements AutoCloseable {
         return token != null && media.containsKey(token);
     }
 
+    /** Fichier associé à un identifiant de média (jamais transmis à React). */
+    public Optional<Path> mediaPath(String token) {
+        return token == null ? Optional.empty() : Optional.ofNullable(media.get(token));
+    }
+
     public String mediaUrl(String token) {
         return origin() + "/local-media/" + token;
     }
@@ -295,6 +300,8 @@ public final class LocalAppServer implements AutoCloseable {
         if (n.endsWith(".woff2")) return "font/woff2";
         if (n.endsWith(".mp4") || n.endsWith(".m4v")) return "video/mp4";
         if (n.endsWith(".webm")) return "video/webm";
+        if (n.endsWith(".mov")) return "video/quicktime";
+        if (n.endsWith(".mkv")) return "video/x-matroska";
         if (n.endsWith(".mp3")) return "audio/mpeg";
         if (n.endsWith(".wav")) return "audio/wav";
         if (n.endsWith(".pdf")) return "application/pdf";

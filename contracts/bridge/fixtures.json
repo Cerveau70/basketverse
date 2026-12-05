@@ -461,6 +461,147 @@
     "payload": {}
    },
    "valid": false
+  },
+  {
+   "name": "réponse import vidéo en cours",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "video.imported",
+    "payload": {
+     "id": "4f1c2b3a-0000-4000-8000-000000000001",
+     "metadata": {
+      "name": "match.mp4",
+      "sizeBytes": 10,
+      "status": "processing",
+      "transcoded": true,
+      "durationMs": 1000
+     }
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "réponse import avec chemin disque",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "video.imported",
+    "payload": {
+     "id": "4f1c2b3a-0000-4000-8000-000000000001",
+     "metadata": {
+      "name": "a",
+      "sizeBytes": 1,
+      "status": "ready",
+      "transcoded": false,
+      "path": "C:\\secret"
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "progression de conversion",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "video.progress",
+    "payload": {
+     "id": "4f1c2b3a-0000-4000-8000-000000000001",
+     "status": "processing",
+     "progress": 0.42
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "conversion terminée",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "video.progress",
+    "payload": {
+     "id": "4f1c2b3a-0000-4000-8000-000000000001",
+     "status": "ready",
+     "progress": 1,
+     "metadata": {
+      "name": "match.mp4",
+      "sizeBytes": 1048576,
+      "status": "ready",
+      "transcoded": true,
+      "url": "http://127.0.0.1:5000/local-media/x",
+      "durationMs": 5400000,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97,
+      "videoCodec": "vp9",
+      "audioCodec": "opus"
+     }
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "conversion en échec",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "video.progress",
+    "payload": {
+     "id": "4f1c2b3a-0000-4000-8000-000000000001",
+     "status": "failed",
+     "progress": 0.3,
+     "message": "Format non pris en charge"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "progression hors bornes",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "video.progress",
+    "payload": {
+     "id": "4f1c2b3a-0000-4000-8000-000000000001",
+     "status": "processing",
+     "progress": 1.5
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "raccourci export",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "system.event",
+    "payload": {
+     "type": "shortcut",
+     "shortcut": "export-pdf"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "mise en veille",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "system.event",
+    "payload": {
+     "type": "suspend"
+    }
+   },
+   "valid": true
   }
  ]
 }

@@ -51,15 +51,29 @@ public final class AppMenus {
         Menu file = new Menu("Fichier", null,
                 item("Importer une vidéo…", "Shortcut+O", () -> a.shortcut("import-video")),
                 new SeparatorMenuItem(),
+                item("Exporter en image (PNG)…", "Shortcut+E", () -> a.shortcut("export-png")),
+                item("Exporter en PDF…", "Shortcut+Shift+E", () -> a.shortcut("export-pdf")),
+                new SeparatorMenuItem(),
                 item("Quitter", "Shortcut+Q", a::quit));
 
         darkTheme.setOnAction(e -> a.setDarkTheme(darkTheme.isSelected()));
         darkTheme.setAccelerator(KeyCombination.keyCombination("Shortcut+Shift+L"));
         reducedMotion.setOnAction(e -> a.setReducedMotion(reducedMotion.isSelected()));
         Menu view = new Menu("Affichage", null, darkTheme, reducedMotion, new SeparatorMenuItem(),
-                item("Plein écran", "F11", a::toggleFullScreen),
-                item("Plan général (vidéo)", "Shortcut+0", () -> a.shortcut("video-reset-zoom")));
+                item("Plein écran", "F11", a::toggleFullScreen));
         if (devTools) view.getItems().addAll(new SeparatorMenuItem(), item("Recharger l'interface", "Shortcut+R", a::reload));
+
+        // Lecteur vidéo : J / K / L (image précédente, lecture, image suivante) avec Ctrl, pour ne pas
+        // gêner la saisie de texte ; relayés à React qui les applique au lecteur affiché (§12).
+        Menu video = new Menu("Vidéo", null,
+                item("Lecture / pause", "Shortcut+K", () -> a.shortcut("video-play-pause")),
+                item("Image précédente", "Shortcut+J", () -> a.shortcut("video-prev-frame")),
+                item("Image suivante", "Shortcut+L", () -> a.shortcut("video-next-frame")),
+                new SeparatorMenuItem(),
+                item("Ralentir", "Shortcut+Shift+J", () -> a.shortcut("video-slower")),
+                item("Accélérer", "Shortcut+Shift+K", () -> a.shortcut("video-faster")),
+                new SeparatorMenuItem(),
+                item("Plan général", "Shortcut+0", () -> a.shortcut("video-reset-zoom")));
 
         Menu go = new Menu("Aller à");
         for (Destination d : DESTINATIONS) go.getItems().add(item(d.label(), d.accelerator(), () -> a.shortcut("navigate:" + d.route())));
@@ -69,7 +83,7 @@ public final class AppMenus {
         Menu help = new Menu("Aide", null, tour, new SeparatorMenuItem(),
                 item("Ouvrir le dossier des journaux", null, a::openLogs), item("À propos de BASKETVERSE", null, a::about));
 
-        bar = new MenuBar(file, view, go, help);
+        bar = new MenuBar(file, view, video, go, help);
         bar.setUseSystemMenuBar(true); // barre de menus native sous macOS
     }
 

@@ -19,6 +19,12 @@
         <jackson.version>2.18.2</jackson.version>
         <atlantafx.version>2.1.0</atlantafx.version>
         <jna.version>5.18.1</jna.version>
+        <!-- FFmpeg embarqué (build LGPL de bytedeco, FFmpeg 8.0.1) : conversion des vidéos H.264 en WebM
+             lisible par le Chromium embarqué, qui n'inclut pas les codecs propriétaires (F-VID-01). -->
+        <javacpp.version>1.5.13</javacpp.version>
+        <ffmpeg.version>8.0.1-${javacpp.version}</ffmpeg.version>
+        <!-- Remplacé par le profil du système courant ; seuls les binaires de cette plateforme sont téléchargés. -->
+        <javacpp.platform>linux-x86_64</javacpp.platform>
         <junit.version>5.11.4</junit.version>
         <main.class>com.basketverse.desktop.Launcher</main.class>
     </properties>
@@ -58,7 +64,47 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.bytedeco</groupId>
+            <artifactId>ffmpeg</artifactId>
+            <version>${ffmpeg.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bytedeco</groupId>
+            <artifactId>ffmpeg</artifactId>
+            <version>${ffmpeg.version}</version>
+            <classifier>${javacpp.platform}</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.bytedeco</groupId>
+            <artifactId>javacpp</artifactId>
+            <version>${javacpp.version}</version>
+            <classifier>${javacpp.platform}</classifier>
+        </dependency>
     </dependencies>
+
+    <profiles>
+        <profile>
+            <id>plateforme-windows</id>
+            <activation><os><family>windows</family></os></activation>
+            <properties><javacpp.platform>windows-x86_64</javacpp.platform></properties>
+        </profile>
+        <profile>
+            <id>plateforme-macos-arm</id>
+            <activation><os><family>mac</family><arch>aarch64</arch></os></activation>
+            <properties><javacpp.platform>macosx-arm64</javacpp.platform></properties>
+        </profile>
+        <profile>
+            <id>plateforme-macos-intel</id>
+            <activation><os><family>mac</family><arch>x86_64</arch></os></activation>
+            <properties><javacpp.platform>macosx-x86_64</javacpp.platform></properties>
+        </profile>
+        <profile>
+            <id>plateforme-linux-arm</id>
+            <activation><os><family>unix</family><name>Linux</name><arch>aarch64</arch></os></activation>
+            <properties><javacpp.platform>linux-arm64</javacpp.platform></properties>
+        </profile>
+    </profiles>
 
     <build>
         <resources>

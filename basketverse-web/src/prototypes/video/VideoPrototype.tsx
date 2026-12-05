@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Overlay, OverlayDocument } from '../../engine/overlay';
 import { renderOverlays } from '../../engine/renderOverlays';
 import type { Interpolation } from '../../engine/timeline';
@@ -7,6 +7,9 @@ import {
   type Rect, type Viewport,
 } from '../../engine/viewport';
 import { bridge } from '../../bridge/client';
+import { BridgeError } from '../../bridge/protocol';
+import { exportCanvasPng, exportPdf } from '../../native/exports';
+import { selectedReadyVideo, startVideoImport, useVideoImports } from '../../native/videoImports';
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2] as const;
 const DEMO_SRC = { mp4: './demo/demo.mp4', webm: './demo/demo.webm', overlays: './demo/demo-overlays.json' };
@@ -33,7 +36,7 @@ type Gesture =
  *  - surimpressions dessinées sur canvas dans le même référentiel que la vidéo ;
  *  - zoom (molette, rectangle, pincement) et panoramique sans interrompre la lecture.
  */
-export function VideoPrototype() {
+export function VideoPrototype({ title = 'Vidéo annotée — synchronisation et zoom', showImport = true }: { title?: string; showImport?: boolean } = {}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -49,7 +52,18 @@ export function VideoPrototype() {
   const gestureRef = useRef<Gesture>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
 
-  const [source, setSource] = useState<{ mp4?: string; webm?: string; name: string }>({ ...DEMO_SRC, name: 'Démo synthétique' });
+  // Source : la vidéo importée sélectionnée (prête), sinon la démo synthétique du J0.
+  const imported = useVideoImports(selectedReadyVideo);
+  const importState = { busy: useVideoImports((s) => s.busy), error: useVideoImports((s) => s.error) };
+  const pending = useVideoImports((s) => s.items.find((i) => i.id === s.selectedId && i.metadata.status === 'processing') ?? null);
+  const source = useMemo<{ src?: string; mp4?: string; webm?: string; name: string; fps?: number }>(
+    () =>
+      imported?.metadata.url
+        ? { src: imported.metadata.url, name: imported.metadata.name, ...(imported.metadata.fps ? { fps: imported.metadata.fps } : {}) }
+        : { ...DEMO_SRC, name: 'Démo synthétique' },
+    [imported?.metadata.url, imported?.metadata.name, imported?.metadata.fps],
+  );
+  const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [rate, setRate] = useState(1);
   const [interp, setInterp] = useState<Interpolation>('smooth');
   const [rectMode, setRectMode] = useState(false);
@@ -62,6 +76,7 @@ export function VideoPrototype() {
   useEffect(() => {
     if (source.name !== 'Démo synthétique') {
       overlaysRef.current = [];
+      fpsRef.current = source.fps ?? 30;
       return;
     }
     let cancelled = false;
@@ -345,24 +360,59 @@ export function VideoPrototype() {
   useEffect(
     () =>
       bridge.onEvent((e) => {
-        if (e.type !== 'system.event' || e.payload.type !== 'shortcut') return;
-        if (e.payload.shortcut === 'video-reset-zoom') resetView();
-        if (e.payload.shortcut === 'import-video') void importVideoRef.current();
+        if (e.type !== 'system.event') return;
+        // Fenêtre réduite : la lecture s'arrête (événement « suspend » envoyé par JavaFX).
+        if (e.payload.type === 'suspend') videoRef.current?.pause();
+        if (e.payload.type !== 'shortcut') return;
+        const actions: Record<string, () => void> = {
+          'video-reset-zoom': resetView,
+          'video-play-pause': togglePlay,
+          'video-prev-frame': () => stepFrame(-1),
+          'video-next-frame': () => stepFrame(1),
+          'video-slower': () => setRate((r) => SPEEDS[Math.max(0, SPEEDS.indexOf(r as (typeof SPEEDS)[number]) - 1)] ?? r),
+          'video-faster': () => setRate((r) => SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(r as (typeof SPEEDS)[number]) + 1)] ?? r),
+          'export-png': () => void exportsRef.current.png(),
+          'export-pdf': () => void exportsRef.current.pdf(),
+        };
+        actions[e.payload.shortcut ?? '']?.();
       }),
-    [resetView],
+    [resetView, togglePlay, stepFrame],
   );
 
-  const importVideo = async () => {
-    // Passe par le pont : boîte de dialogue native en desktop, input fichier en navigateur (§8.2).
-    const files = await bridge.openFile({ accept: ['video/mp4', 'video/webm', '.mp4', '.webm'], multiple: false });
-    const f = files[0];
-    if (!f) return;
-    resetView();
-    setSource({ mp4: f.url, name: f.name });
+  // ---- Exports (F-VID-10 : capture d'image ; fiche PDF) ----
+  const runExport = async (kind: 'png' | 'pdf') => {
+    const canvas = canvasRef.current;
+    const video = videoRef.current;
+    if (!canvas || !video) return;
+    video.pause();
+    const base = source.name.replace(/\.[a-z0-9]+$/i, '');
+    const at = fmt(frameTimeRef.current ?? video.currentTime).replace(':', 'm').replace('.', 's');
+    try {
+      const saved =
+        kind === 'png'
+          ? await exportCanvasPng(canvas, `${base} - ${at}`)
+          : await exportPdf(
+              {
+                title: 'Fiche d\'analyse vidéo',
+                subtitle: source.name,
+                pages: [{
+                  title: `${base} — ${fmt(frameTimeRef.current ?? video.currentTime)}`,
+                  details: [
+                    `Vidéo : ${source.name}`,
+                    `Position : ${fmt(frameTimeRef.current ?? video.currentTime)} (image ${hud.frame}) · zoom ${vpRef.current.scale.toFixed(2)}×`,
+                  ],
+                  image: canvas,
+                }],
+              },
+              `${base} - fiche ${at}`,
+            );
+      setExportMsg(saved ? `Enregistré : ${saved}` : null);
+    } catch (e) {
+      setExportMsg(e instanceof BridgeError ? `Export impossible : ${e.message}` : 'Export impossible');
+    }
   };
-
-  const importVideoRef = useRef(importVideo);
-  importVideoRef.current = importVideo;
+  const exportsRef = useRef({ png: () => runExport('png'), pdf: () => runExport('pdf') });
+  exportsRef.current = { png: () => runExport('png'), pdf: () => runExport('pdf') };
 
   const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
 
@@ -370,11 +420,25 @@ export function VideoPrototype() {
     <section className="proto" aria-label="Prototype vidéo annotée">
       <header className="proto__head">
         <div>
-          <h2>Vidéo annotée — synchronisation et zoom</h2>
+          <h2>{title}</h2>
           <p className="muted">Source : {source.name}. Molette ou pincement pour zoomer, glisser pour déplacer, Maj + glisser pour zoomer sur une zone, double-clic pour revenir au plan général.</p>
         </div>
-        <button type="button" className="btn" onClick={() => void importVideo()}>Importer une vidéo…</button>
+        <div className="proto__actions">
+          {showImport && (
+            <button type="button" className="btn" disabled={importState.busy} onClick={() => void startVideoImport()}>
+              {importState.busy ? 'Analyse…' : 'Importer une vidéo…'}
+            </button>
+          )}
+          <button type="button" className="btn" onClick={() => void runExport('png')}>Capture PNG</button>
+          <button type="button" className="btn" onClick={() => void runExport('pdf')}>Fiche PDF</button>
+        </div>
       </header>
+
+      {(importState.error || pending || exportMsg) && (
+        <p className="proto__status" role="status">
+          {importState.error ?? (pending ? `Conversion de « ${pending.metadata.name} » : ${Math.round(pending.progress * 100)} %` : exportMsg)}
+        </p>
+      )}
 
       <div
         ref={stageRef}
@@ -389,7 +453,7 @@ export function VideoPrototype() {
         onPointerCancel={onPointerUp}
         onDoubleClick={resetView}
       >
-        <video ref={videoRef} key={source.mp4 ?? source.webm} className="stage__video" muted playsInline preload="auto" loop crossOrigin="anonymous">
+        <video ref={videoRef} key={source.src ?? source.mp4 ?? source.webm} className="stage__video" muted playsInline preload="auto" loop crossOrigin="anonymous" {...(source.src ? { src: source.src } : {})}>
           {source.webm && <source src={source.webm} type="video/webm" />}
           {source.mp4 && <source src={source.mp4} type="video/mp4" />}
         </video>

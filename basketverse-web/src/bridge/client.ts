@@ -1,6 +1,6 @@
 import {
   BRIDGE_VERSION, BridgeError,
-  type BridgeCommand, type CommandMessage, type CommandPayloads, type CommandReplies, type EventMessage, type PrefValue, type ReplyMessage, type SelectedFile,
+  type BridgeCommand, type CommandMessage, type CommandPayloads, type CommandReplies, type EventMessage, type PrefValue, type VideoMetadata, type ReplyMessage, type SelectedFile,
 } from './protocol';
 import { assertCommand, eventError, isValidEvent, isValidReply, replyError, sanitizeType } from './validate';
 
@@ -90,12 +90,17 @@ class BrowserTransport implements Transport {
     assertCommand(msg);
     const handlers: { [K in BridgeCommand]: (p: CommandPayloads[K]) => Promise<CommandReplies[K]> } = {
       'file.open': (p) => pickFiles(p),
-      'video.import': async (p) => ({ id: p.source, metadata: {} }),
+      'video.import': (p) => importBrowserVideo(p.source),
       'export.save': async (p) => {
+        // Téléchargement HTTP (§8.2) : Blob plutôt qu'URL data:, sans limite de taille du navigateur.
+        const base64 = p.payload.startsWith('data:') ? p.payload.slice(p.payload.indexOf(',') + 1) : p.payload;
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: p.type === 'pdf' ? 'application/pdf' : 'image/png' }));
         const a = document.createElement('a');
-        a.href = p.payload.startsWith('data:') ? p.payload : `data:application/octet-stream;base64,${p.payload}`;
+        a.href = url;
         a.download = `${p.suggestedName}.${p.type}`;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
         return { path: a.download };
       },
       'notify.show': async (p) => {
@@ -130,6 +135,39 @@ function detectOs(): 'windows' | 'macos' | 'linux' {
   return 'linux';
 }
 
+/** Fichiers choisis par l'input du navigateur, retrouvés par leur identifiant (URL blob). */
+const browserFiles = new Map<string, File>();
+
+/**
+ * Import vidéo dans le navigateur : pas de conversion possible, la vidéo doit être lisible telle quelle
+ * (Chrome et Edge lisent MP4/H.264 et WebM). Les métadonnées sont lues par un élément vidéo hors écran.
+ */
+async function importBrowserVideo(source: string): Promise<{ id: string; metadata: VideoMetadata }> {
+  const file = browserFiles.get(source);
+  if (!file) throw new BridgeError('INVALID_PAYLOAD', 'Source inconnue');
+  const probe = document.createElement('video');
+  probe.preload = 'metadata';
+  probe.muted = true;
+  const ok = await new Promise<boolean>((resolve) => {
+    probe.addEventListener('loadedmetadata', () => resolve(true), { once: true });
+    probe.addEventListener('error', () => resolve(false), { once: true });
+    probe.src = source;
+  });
+  if (!ok) throw new BridgeError('INVALID_PAYLOAD', 'Format vidéo non lisible par ce navigateur (MP4/H.264 ou WebM attendu)');
+  const metadata: VideoMetadata = {
+    name: file.name,
+    sizeBytes: file.size,
+    status: 'ready',
+    transcoded: false,
+    url: source,
+    durationMs: Number.isFinite(probe.duration) ? Math.round(probe.duration * 1000) : 0,
+    width: probe.videoWidth,
+    height: probe.videoHeight,
+  };
+  probe.removeAttribute('src');
+  return { id: newId(), metadata };
+}
+
 function pickFiles(p: CommandPayloads['file.open']): Promise<{ files: SelectedFile[] }> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
@@ -139,6 +177,7 @@ function pickFiles(p: CommandPayloads['file.open']): Promise<{ files: SelectedFi
     input.addEventListener('change', () => {
       const files = [...(input.files ?? [])].map((f) => {
         const url = URL.createObjectURL(f);
+        browserFiles.set(url, f);
         return { handle: url, name: f.name, size: f.size, mime: f.type, url };
       });
       resolve({ files });

@@ -77,3 +77,7 @@ select { background: var(--bv-surface-2); color: var(--bv-text); border: 1px sol
 .r07__table th, .r07__table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--bv-border); }
 .r07__table tr.ok td:last-child { color: var(--bv-success); }
 .r07__table tr.ko td:last-child { color: var(--bv-danger); font-weight: 600; }
+
+/* Import et exports (phase 5) */
+.proto__actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.proto__status { margin: 0 0 10px; padding: 8px 12px; border-radius: var(--bv-radius, 10px); background: var(--bv-surface-2, rgba(255,255,255,0.05)); font-size: 13px; }

@@ -18,14 +18,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
- * Implémentations natives des commandes de la liste blanche.
- * Phase 0 : file.open, export.save, prefs, app.info opérationnels ; video.import et
- * notify.show minimaux (complétés en phase 5).
+ * Implémentations natives des commandes de la liste blanche (phase 5, « fonctions natives ») :
+ * boîtes de dialogue de fichiers, import vidéo avec conversion, exports PNG/PDF, notifications
+ * système, préférences et informations de l'application.
  */
 public final class NativeCommands {
 
@@ -37,9 +36,27 @@ public final class NativeCommands {
     private final String appVersion;
     private final String chromiumVersion;
     private final AppPreferences prefs;
+    private final VideoImport videos;
+    private final Notifier notifier;
+    private final java.util.prefs.Preferences folders = java.util.prefs.Preferences.userRoot().node("basketverse/folders");
 
-    public NativeCommands(Supplier<Window> owner, LocalAppServer server, String appVersion, String chromiumVersion, AppPreferences prefs) {
+    /** Import vidéo (voir com.basketverse.desktop.media.VideoImportService). */
+    @FunctionalInterface
+    public interface VideoImport {
+        CompletableFuture<JsonNode> importVideo(String handle);
+    }
+
+    /** Affiche une notification système et renvoie son identifiant. */
+    @FunctionalInterface
+    public interface Notifier {
+        String show(String title, String body, String level);
+    }
+
+    public NativeCommands(Supplier<Window> owner, LocalAppServer server, String appVersion, String chromiumVersion,
+                          AppPreferences prefs, VideoImport videos, Notifier notifier) {
         this.prefs = prefs;
+        this.videos = videos;
+        this.notifier = notifier;
         this.owner = owner;
         this.server = server;
         this.appVersion = appVersion;
@@ -83,12 +100,14 @@ public final class NativeCommands {
         return onFx(() -> {
             FileChooser chooser = new FileChooser();
             chooser.setTitle("Choisir un fichier");
+            initialFolder(chooser, "open");
             List<String> globs = accept.stream().filter(a -> a.startsWith(".")).map(a -> "*" + a).toList();
             if (!globs.isEmpty()) chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fichiers acceptés", globs));
             List<File> files = multiple ? chooser.showOpenMultipleDialog(owner.get()) : single(chooser.showOpenDialog(owner.get()));
             ObjectNode out = json.createObjectNode();
             ArrayNode arr = out.putArray("files");
             if (files != null) {
+                if (!files.isEmpty()) remember("open", files.get(0));
                 for (File f : files) {
                     String handle = server.registerMedia(f.toPath());
                     ObjectNode n = arr.addObject();
@@ -108,10 +127,7 @@ public final class NativeCommands {
         if (!server.hasMedia(handle)) {
             return CompletableFuture.failedFuture(new BridgeDispatcher.BridgeException("INVALID_PAYLOAD", "Source inconnue"));
         }
-        ObjectNode n = json.createObjectNode();
-        n.put("id", handle);
-        n.putObject("metadata").put("url", server.mediaUrl(handle));
-        return CompletableFuture.completedFuture(n);
+        return videos.importVideo(handle);
     }
 
     private CompletableFuture<JsonNode> exportSave(JsonNode p) {
@@ -135,10 +151,14 @@ public final class NativeCommands {
         return onFx(() -> {
             FileChooser chooser = new FileChooser();
             chooser.setTitle("Enregistrer l'export");
+            initialFolder(chooser, "export");
             chooser.setInitialFileName(name + "." + type);
             chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(type.toUpperCase(Locale.ROOT), "*." + type));
             File target = chooser.showSaveDialog(owner.get());
             if (target == null) throw new BridgeDispatcher.BridgeException("CANCELLED", "Export annulé");
+            remember("export", target);
+            String fileName = target.getName();
+            if (!fileName.toLowerCase(Locale.ROOT).endsWith("." + type)) target = new File(target.getParentFile(), fileName + "." + type);
             return target.toPath();
         }).thenApply(path -> {
             try {
@@ -153,12 +173,22 @@ public final class NativeCommands {
     }
 
     private CompletableFuture<JsonNode> notifyShow(JsonNode p) {
-        // Phase 5 : notification système. Phase 0 : journalisation seulement.
-        System.getLogger("basketverse.notify").log(System.Logger.Level.INFO,
-                "[{0}] {1} — {2}", p.path("level").asText(), p.path("title").asText(), p.path("body").asText());
-        ObjectNode n = json.createObjectNode();
-        n.put("id", UUID.randomUUID().toString());
-        return CompletableFuture.completedFuture(n);
+        return onFx(() -> {
+            ObjectNode n = json.createObjectNode();
+            n.put("id", notifier.show(p.path("title").asText(), p.path("body").asText(), p.path("level").asText("info")));
+            return n;
+        });
+    }
+
+    /** Dernier dossier utilisé, par usage (ouverture ou export) : retrouvé d'une session à l'autre. */
+    private void initialFolder(FileChooser chooser, String usage) {
+        String dir = folders.get(usage, null);
+        if (dir != null && new File(dir).isDirectory()) chooser.setInitialDirectory(new File(dir));
+    }
+
+    private void remember(String usage, File file) {
+        File dir = file.getParentFile();
+        if (dir != null) folders.put(usage, dir.getAbsolutePath());
     }
 
     private CompletableFuture<JsonNode> prefsGet(JsonNode p) {

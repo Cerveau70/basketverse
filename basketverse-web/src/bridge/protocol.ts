@@ -22,6 +22,31 @@ export interface CommandPayloads {
   'app.info': Record<string, never>;
 }
 
+/** Métadonnées d'une vidéo importée (url présente seulement quand status vaut « ready »). */
+export interface VideoMetadata {
+  name: string;
+  sizeBytes: number;
+  status: 'processing' | 'ready' | 'failed';
+  /** Vrai si JavaFX a converti la vidéo en WebM (VP9 + Opus), le Chromium embarqué ne lisant pas le H.264. */
+  transcoded: boolean;
+  url?: string;
+  durationMs?: number;
+  width?: number;
+  height?: number;
+  fps?: number;
+  videoCodec?: string;
+  audioCodec?: string;
+}
+
+export interface VideoProgress {
+  id: string;
+  status: VideoMetadata['status'];
+  /** 0 à 1 */
+  progress: number;
+  metadata?: VideoMetadata;
+  message?: string;
+}
+
 export interface SelectedFile {
   /** Identifiant opaque émis par JavaFX, ou URL blob: en navigateur. */
   handle: string;
@@ -34,7 +59,7 @@ export interface SelectedFile {
 
 export interface CommandReplies {
   'file.open': { files: SelectedFile[] };
-  'video.import': { id: string; metadata: Record<string, unknown> };
+  'video.import': { id: string; metadata: VideoMetadata };
   'export.save': { path: string };
   'notify.show': { id: string };
   'prefs.get': { key: PrefKey; value: PrefValue };
@@ -94,7 +119,8 @@ interface EventBase<T extends string, P> {
 export type EventMessage =
   | EventBase<'system.event', SystemEvent>
   | EventBase<'notify.clicked', { id: string }>
-  | EventBase<'prefs.changed', { key: PrefKey; value: PrefValue }>;
+  | EventBase<'prefs.changed', { key: PrefKey; value: PrefValue }>
+  | EventBase<'video.progress', VideoProgress>;
 
 export function isBridgeCommand(x: string): x is BridgeCommand {
   return (BRIDGE_COMMANDS as readonly string[]).includes(x);
