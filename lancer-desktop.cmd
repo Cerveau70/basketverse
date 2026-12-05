@@ -10,5 +10,5 @@ call npm.cmd run build || (pause & exit /b 1)
 echo [BASKETVERSE] 3/3 Demarrage du conteneur desktop (premier lancement : telechargement de Maven et Chromium)...
 cd /d "%~dp0basketverse-desktop" || exit /b 1
 REM Sortie affichee ET copiee dans basketverse-desktop\desktop.log (diagnostic).
-powershell -NoProfile -ExecutionPolicy Bypass -Command "& .\mvnw.cmd '-Dbasketverse.devTools=true' javafx:run 2>&1 | Tee-Object -FilePath desktop.log"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "cmd /c 'mvnw.cmd -Dbasketverse.devTools=true javafx:run 2>&1' | Tee-Object -FilePath desktop.log"
 pause

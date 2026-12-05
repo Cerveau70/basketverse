@@ -8,6 +8,7 @@ import com.basketverse.desktop.cef.BrowserDiagnostics;
 import com.basketverse.desktop.media.FfmpegTools;
 import com.basketverse.desktop.media.VideoImportService;
 import com.basketverse.desktop.ui.NotificationService;
+import com.basketverse.desktop.ui.SingleInstance;
 import com.basketverse.desktop.bridge.NativeCommands;
 import com.basketverse.desktop.cef.BridgeRouter;
 import com.basketverse.desktop.cef.CefBootstrap;
@@ -45,6 +46,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.prefs.Preferences;
 
@@ -67,6 +69,7 @@ public final class BasketverseApp extends Application implements AppMenus.Action
             Path.of(System.getProperty("user.home"), ".basketverse", "logs"));
     private final BridgeSchemaValidator bridgeSchema = BridgeSchemaValidator.fromClasspath();
     private NotificationService notifications;
+    private SingleInstance instanceLock;
     private VideoImportService videos;
     private final Preferences windowPrefs = Preferences.userRoot().node("basketverse/window");
 
@@ -84,6 +87,19 @@ public final class BasketverseApp extends Application implements AppMenus.Action
     public void start(Stage primary) throws Exception {
         this.stage = primary;
         devTools = Boolean.getBoolean("basketverse.devTools");
+
+        // Une seule instance : une deuxième fenêtre n'obtiendrait pas le profil Chromium et resterait blanche.
+        Optional<SingleInstance> lock = SingleInstance.acquire(Path.of(System.getProperty("user.home"), ".basketverse", "basketverse.lock"));
+        if (lock.isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION,
+                    "BASKETVERSE est déjà ouvert. Utilisez la fenêtre existante, ou fermez-la avant de relancer l'application.");
+            alert.setHeaderText("Application déjà ouverte");
+            alert.setTitle("BASKETVERSE");
+            alert.showAndWait();
+            Platform.exit();
+            return;
+        }
+        instanceLock = lock.get();
 
         theme = new ThemeService(DesignTokens.load(), Font.getFamilies());
         theme.apply(ThemeService.Mode.parse(prefs.getString("theme", "dark")));
