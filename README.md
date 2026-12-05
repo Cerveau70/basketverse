@@ -51,7 +51,7 @@ Mesure de synchronisation : `python3 basketverse-web/scripts/sync_check.py http:
 | Phase 0 — Cadrage et prototypes (S1–S2) | Livrée — J0 validé sous Windows ; macOS et Linux à faire (`docs/phase0-note-faisabilite.md`) |
 | Phase 1 — Fondations (S2–S5) | Livrée — en attente de validation des maquettes par le référent (`docs/phase1-fondations.md`) |
 | Phase 3 — Conteneur JavaFX + JCEF (S6–S8) | Livrée — validée sous Windows (`docs/phase3-conteneur-desktop.md`) |
-| Phase 4 — Pont sécurisé | Livrée — R-07 validée en navigateur et contre le répartiteur Java ; essai desktop Windows à faire (`docs/phase4-pont-securise.md`, spécification `docs/pont-specification.md`) |
+| Phase 4 — Pont sécurisé | Livrée — R-07 validée en navigateur et dans l'application desktop sous Windows (`docs/phase4-pont-securise.md`, spécification `docs/pont-specification.md`) |
 | Phase 2 — Landing immersive et tableau de bord (S6–S9) | À démarrer |
 
 ## Conventions

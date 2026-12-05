@@ -38,7 +38,7 @@ Recette intégrée : *Prototypes J0 › Pont › Lancer la recette R-07*. Elle e
 | --- | --- | --- |
 | Navigateur, adaptateur de repli (Chromium) | **11/11** | 9 rejets dans la console |
 | Client React ↔ répartiteur Java réel (cefQuery simulé) | **11/11** | 9 lignes `REJECTED` dans `bridge-2026-12-05.log` |
-| Application desktop sous Windows | à exécuter sur le poste de test | `bridge-AAAA-MM-JJ.log` |
+| Application desktop sous Windows (JCEF, Chromium 146.0.7680.179), 5 décembre 2026 | **11/11** | `bridge-2026-12-05.log` |
 
 Procédure desktop :
 
