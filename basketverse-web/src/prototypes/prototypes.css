@@ -68,3 +68,12 @@ select { background: var(--bv-surface-2); color: var(--bv-text); border: 1px sol
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Recette R-07 */
+.r07 { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.r07 strong.ok { color: var(--bv-success); }
+.r07 strong.ko { color: var(--bv-danger); }
+.r07__table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.r07__table th, .r07__table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--bv-border); }
+.r07__table tr.ok td:last-child { color: var(--bv-success); }
+.r07__table tr.ko td:last-child { color: var(--bv-danger); font-weight: 600; }

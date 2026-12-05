@@ -63,7 +63,8 @@ public final class NativeCommands {
         n.put("version", appVersion);
         n.put("os", currentOs());
         n.put("runtime", "jcef");
-        n.put("chromium", chromiumVersion);
+        n.put("bridgeVersion", BridgeDispatcher.VERSION);
+        if (chromiumVersion != null && chromiumVersion.matches("[0-9.]{1,40}")) n.put("chromium", chromiumVersion);
         return n;
     }
 

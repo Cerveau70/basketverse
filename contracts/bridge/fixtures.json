@@ -1,0 +1,466 @@
+{
+ "$comment": "Jeux d'essai du contrat du pont, exécutés à l'identique par basketverse-desktop (Java) et basketverse-web (TypeScript). expectedError : code attendu du répartiteur Java pour une commande.",
+ "cases": [
+  {
+   "name": "app.info",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "app.info",
+    "payload": {}
+   },
+   "valid": true
+  },
+  {
+   "name": "file.open vidéo",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "file.open",
+    "payload": {
+     "accept": [
+      "video/mp4",
+      ".webm"
+     ],
+     "multiple": false
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "prefs.set thème",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "prefs.set",
+    "payload": {
+     "key": "theme",
+     "value": "light"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "prefs.get",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "prefs.get",
+    "payload": {
+     "key": "reducedMotion"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "notify.show",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "notify.show",
+    "payload": {
+     "title": "BASKETVERSE",
+     "body": "Export terminé",
+     "level": "success"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "export.save pdf",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "export.save",
+    "payload": {
+     "type": "pdf",
+     "payload": "JVBERi0=",
+     "suggestedName": "Horns - étape 1"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "délai personnalisé",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "app.info",
+    "payload": {},
+    "timeoutMs": 5000
+   },
+   "valid": true
+  },
+  {
+   "name": "commande non déclarée",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "fs.readAny",
+    "payload": {
+     "path": "/etc/passwd"
+    }
+   },
+   "valid": false,
+   "expectedError": "UNKNOWN_COMMAND"
+  },
+  {
+   "name": "commande shell",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "shell.exec",
+    "payload": {
+     "cmd": "calc"
+    }
+   },
+   "valid": false,
+   "expectedError": "UNKNOWN_COMMAND"
+  },
+  {
+   "name": "version 2",
+   "message": {
+    "v": 2,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "app.info",
+    "payload": {}
+   },
+   "valid": false,
+   "expectedError": "UNSUPPORTED_VERSION"
+  },
+  {
+   "name": "identifiant trop court",
+   "message": {
+    "v": 1,
+    "id": "x",
+    "kind": "command",
+    "type": "app.info",
+    "payload": {}
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "champ inattendu dans l'enveloppe",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "app.info",
+    "payload": {},
+    "admin": true
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "app.info avec charge utile",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "app.info",
+    "payload": {
+     "x": 1
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "préférence inconnue",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "prefs.get",
+    "payload": {
+     "key": "../../etc"
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "préférence objet",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "prefs.set",
+    "payload": {
+     "key": "theme",
+     "value": {
+      "a": 1
+     }
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "accept avec chemin",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "file.open",
+    "payload": {
+     "accept": [
+      "C:\\\\Windows"
+     ]
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "export nom avec chemin",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "export.save",
+    "payload": {
+     "type": "pdf",
+     "payload": "x",
+     "suggestedName": "../../evil"
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "export type exe",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "export.save",
+    "payload": {
+     "type": "exe",
+     "payload": "x",
+     "suggestedName": "a"
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "notification niveau inconnu",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "notify.show",
+    "payload": {
+     "title": "a",
+     "body": "b",
+     "level": "panic"
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "titre trop long",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "notify.show",
+    "payload": {
+     "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "body": "b",
+     "level": "info"
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "délai hors bornes",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "app.info",
+    "payload": {},
+    "timeoutMs": 10
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "payload absent",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "app.info"
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "réponse app.info",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "app.info",
+    "payload": {
+     "version": "0.1.0",
+     "os": "windows",
+     "runtime": "jcef",
+     "bridgeVersion": 1,
+     "chromium": "146.0.7680.179"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "réponse fichier",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "file.selected",
+    "payload": {
+     "files": [
+      {
+       "handle": "4f1c2b3a-0000-4000-8000-000000000001",
+       "name": "match.mp4",
+       "size": 123,
+       "mime": "video/mp4",
+       "url": "http://127.0.0.1:5000/local-media/x"
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "réponse erreur",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "bridge.error",
+    "error": {
+     "code": "UNKNOWN_COMMAND",
+     "message": "Commande non déclarée"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "réponse avec chemin disque",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "file.selected",
+    "payload": {
+     "files": [
+      {
+       "handle": "h",
+       "name": "a",
+       "size": 1,
+       "mime": "m",
+       "url": "u",
+       "path": "C:\\\\secret"
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "réponse erreur sans erreur",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "bridge.error"
+   },
+   "valid": false
+  },
+  {
+   "name": "réponse app.info incomplète",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "app.info",
+    "payload": {
+     "version": "0.1.0"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "événement raccourci",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "system.event",
+    "payload": {
+     "type": "shortcut",
+     "shortcut": "navigate:/effectif"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "événement thème",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "prefs.changed",
+    "payload": {
+     "key": "theme",
+     "value": "dark"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "événement raccourci injecté",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "system.event",
+    "payload": {
+     "type": "shortcut",
+     "shortcut": "navigate:javascript:alert(1)"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "événement inconnu",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "event",
+    "type": "fs.changed",
+    "payload": {}
+   },
+   "valid": false
+  }
+ ]
+}

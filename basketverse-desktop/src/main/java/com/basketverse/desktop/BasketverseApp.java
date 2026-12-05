@@ -3,6 +3,7 @@ package com.basketverse.desktop;
 import com.basketverse.desktop.bridge.AppPreferences;
 import com.basketverse.desktop.bridge.BridgeAuditLog;
 import com.basketverse.desktop.bridge.BridgeDispatcher;
+import com.basketverse.desktop.bridge.BridgeSchemaValidator;
 import com.basketverse.desktop.bridge.NativeCommands;
 import com.basketverse.desktop.cef.BridgeRouter;
 import com.basketverse.desktop.cef.CefBootstrap;
@@ -57,6 +58,10 @@ public final class BasketverseApp extends Application implements AppMenus.Action
 
     private final ObjectMapper json = new ObjectMapper();
     private final AppPreferences prefs = AppPreferences.user();
+    /** Journal du pont : ~/.basketverse/logs/bridge-AAAA-MM-JJ.log (R-07). */
+    private final BridgeAuditLog bridgeAudit = new BridgeAuditLog(
+            Path.of(System.getProperty("user.home"), ".basketverse", "logs"));
+    private final BridgeSchemaValidator bridgeSchema = BridgeSchemaValidator.fromClasspath();
     private final Preferences windowPrefs = Preferences.userRoot().node("basketverse/window");
 
     private ThemeService theme;
@@ -116,7 +121,7 @@ public final class BasketverseApp extends Application implements AppMenus.Action
 
         NativeCommands commands = new NativeCommands(() -> stage, server, VERSION, CefBootstrap.chromiumVersion(cefApp), prefs);
         BridgeDispatcher dispatcher = new BridgeDispatcher(commands.handlers(),
-                url -> url != null && !url.startsWith("devtools://") && guard.isAllowed(url), new BridgeAuditLog());
+                url -> url != null && !url.startsWith("devtools://") && guard.isAllowed(url), bridgeAudit, bridgeSchema);
         client.addMessageRouter(BridgeRouter.create(dispatcher));
 
         browser = new FxOsrBrowser(client, appOrigin + "/", null);
@@ -163,7 +168,7 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         ObjectNode payload = e.putObject("payload");
         payload.put("key", key);
         payload.set("value", value);
-        BridgeRouter.emit(browser, e.toString());
+        emitEvent(e);
     }
 
     @Override
@@ -198,6 +203,16 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         saveWindow();
         stage.close();
         Platform.exit();
+    }
+
+    @Override
+    public void openLogs() {
+        try {
+            Files.createDirectories(bridgeAudit.directory());
+            getHostServices().showDocument(bridgeAudit.directory().toUri().toString());
+        } catch (Exception e) {
+            System.getLogger("basketverse").log(System.Logger.Level.WARNING, "Dossier des journaux inaccessible", e);
+        }
     }
 
     @Override
@@ -280,6 +295,18 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         ObjectNode payload = e.putObject("payload");
         payload.put("type", type);
         if (shortcut != null) payload.put("shortcut", shortcut);
+        emitEvent(e);
+    }
+
+    /** Tout événement vers React est validé contre le contrat avant envoi ; un événement hors contrat est bloqué et journalisé. */
+    private void emitEvent(ObjectNode e) {
+        if (browser == null) return;
+        List<String> invalid = bridgeSchema.validate(e, "#/$defs/EventMessage");
+        if (!invalid.isEmpty()) {
+            bridgeAudit.internalError(e.path("id").asText(), e.path("type").asText(),
+                    new IllegalStateException("Événement hors contrat : " + invalid));
+            return;
+        }
         BridgeRouter.emit(browser, e.toString());
     }
 

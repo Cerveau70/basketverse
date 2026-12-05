@@ -38,6 +38,8 @@ public final class AppMenus {
         void toggleFullScreen();
         void reload();
         void about();
+        /** Ouvre le dossier des journaux (vérification du rejet journalisé, R-07). */
+        void openLogs();
         void quit();
     }
 
@@ -64,7 +66,8 @@ public final class AppMenus {
 
         MenuItem tour = new MenuItem("Visite guidée (phase 7)");
         tour.setDisable(true);
-        Menu help = new Menu("Aide", null, tour, new SeparatorMenuItem(), item("À propos de BASKETVERSE", null, a::about));
+        Menu help = new Menu("Aide", null, tour, new SeparatorMenuItem(),
+                item("Ouvrir le dossier des journaux", null, a::openLogs), item("À propos de BASKETVERSE", null, a::about));
 
         bar = new MenuBar(file, view, go, help);
         bar.setUseSystemMenuBar(true); // barre de menus native sous macOS

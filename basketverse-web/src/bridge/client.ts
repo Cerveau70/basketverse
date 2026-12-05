@@ -1,7 +1,8 @@
 import {
-  BRIDGE_VERSION, BridgeError, isBridgeCommand,
-  type BridgeCommand, type CommandMessage, type CommandPayloads, type CommandReplies, type EventMessage, type ReplyMessage, type SelectedFile,
+  BRIDGE_VERSION, BridgeError,
+  type BridgeCommand, type CommandMessage, type CommandPayloads, type CommandReplies, type EventMessage, type PrefValue, type ReplyMessage, type SelectedFile,
 } from './protocol';
+import { assertCommand, eventError, isValidEvent, isValidReply, replyError, sanitizeType } from './validate';
 
 /** Fonction injectée par le CefMessageRouter de JCEF côté Java. */
 interface CefQuery {
@@ -37,7 +38,10 @@ function withTimeout<T>(p: Promise<T>, ms: number, type: string): Promise<T> {
   });
 }
 
-/** Transport desktop : JSON via cefQuery, validé et filtré par liste blanche côté Java. */
+/**
+ * Transport desktop : JSON via cefQuery. Java revalide tout (origine, liste blanche, schéma) ;
+ * ici, chaque réponse est elle-même validée contre le contrat avant d'être utilisée.
+ */
 class JcefTransport implements Transport {
   readonly runtime = 'jcef' as const;
   constructor(private readonly query: CefQuery) {}
@@ -56,6 +60,10 @@ class JcefTransport implements Transport {
             return;
           }
           if (reply.v !== BRIDGE_VERSION) return reject(new BridgeError('UNSUPPORTED_VERSION', `Version ${String(reply.v)}`));
+          if (!isValidReply(reply)) {
+            console.warn(`[bridge] réponse hors contrat ignorée type=${sanitizeType(reply.type)} motif=${replyError()}`);
+            return reject(new BridgeError('INTERNAL', 'Réponse du pont non conforme au contrat'));
+          }
           if (reply.id !== msg.id) return reject(new BridgeError('INTERNAL', 'Identifiant de corrélation inattendu'));
           if (reply.error) return reject(new BridgeError(reply.error.code, reply.error.message));
           resolve(reply.payload as CommandReplies[C]);
@@ -78,11 +86,8 @@ class BrowserTransport implements Transport {
   readonly runtime = 'browser' as const;
 
   async send<C extends BridgeCommand>(msg: CommandMessage<C>): Promise<CommandReplies[C]> {
-    // Même règle que côté JavaFX : liste blanche, rejet et journalisation (§8.2, R-07).
-    if (!isBridgeCommand(msg.type)) {
-      console.warn(`[bridge] commande rejetée (UNKNOWN_COMMAND) id=${msg.id} type=${String(msg.type).replace(/[^\w.-]/g, '_').slice(0, 64)}`);
-      throw new BridgeError('UNKNOWN_COMMAND', `Commande non déclarée : ${String(msg.type)}`);
-    }
+    // Mêmes règles que côté JavaFX : version, liste blanche, schéma ; rejet et journalisation (§8.2, R-07).
+    assertCommand(msg);
     const handlers: { [K in BridgeCommand]: (p: CommandPayloads[K]) => Promise<CommandReplies[K]> } = {
       'file.open': (p) => pickFiles(p),
       'video.import': async (p) => ({ id: p.source, metadata: {} }),
@@ -98,10 +103,12 @@ class BrowserTransport implements Transport {
         return { id: newId() };
       },
       'prefs.get': async (p) => {
-        let value: unknown = null;
+        let value: PrefValue = null;
         try {
           const raw = localStorage.getItem(`bv.pref.${p.key}`);
-          value = raw === null ? null : (JSON.parse(raw) as unknown);
+          const parsed: unknown = raw === null ? null : JSON.parse(raw);
+          // Même contrainte que le schéma : valeur scalaire uniquement.
+          if (parsed === null || ['string', 'boolean', 'number'].includes(typeof parsed)) value = parsed as PrefValue;
         } catch { /* stockage indisponible : valeur par défaut */ }
         return { key: p.key, value };
       },
@@ -109,7 +116,7 @@ class BrowserTransport implements Transport {
         try { localStorage.setItem(`bv.pref.${p.key}`, JSON.stringify(p.value)); } catch { /* ignoré */ }
         return { key: p.key, value: p.value };
       },
-      'app.info': async () => ({ version: __APP_VERSION__, os: detectOs(), runtime: 'browser' as const }),
+      'app.info': async () => ({ version: __APP_VERSION__, os: detectOs(), runtime: 'browser' as const, bridgeVersion: BRIDGE_VERSION }),
     };
     const handler = handlers[msg.type] as (p: CommandPayloads[C]) => Promise<CommandReplies[C]>;
     return handler(msg.payload);
@@ -150,9 +157,12 @@ class BridgeClient {
     if (typeof window !== 'undefined') {
       window.__bvBridgeEvent = (json: string) => {
         try {
-          const e = JSON.parse(json) as EventMessage;
-          if (e.v !== BRIDGE_VERSION || e.kind !== 'event') return;
-          this.listeners.forEach((l) => l(e));
+          const e: unknown = JSON.parse(json);
+          if (!isValidEvent(e)) {
+            console.warn(`[bridge] événement hors contrat ignoré motif=${eventError()}`);
+            return;
+          }
+          this.listeners.forEach((l) => l(e as EventMessage));
         } catch (err) {
           console.warn('[bridge] événement rejeté', err);
         }
@@ -164,16 +174,26 @@ class BridgeClient {
     return this.transport.runtime;
   }
 
-  /** Envoie une commande de la liste blanche ; toute autre est refusée avant même d'atteindre Java. */
+  /**
+   * Envoie une commande de la liste blanche. Elle est validée contre le schéma avant l'envoi :
+   * une commande non conforme est refusée ici, avant même d'atteindre Java (qui la refuserait aussi).
+   */
   call<C extends BridgeCommand>(type: C, payload: CommandPayloads[C], timeoutMs = DEFAULT_TIMEOUT_MS): Promise<CommandReplies[C]> {
-    if (!isBridgeCommand(type)) return Promise.reject(new BridgeError('UNKNOWN_COMMAND', `Commande non déclarée : ${String(type)}`));
     const msg: CommandMessage<C> = { v: BRIDGE_VERSION, id: newId(), kind: 'command', type, timeoutMs, payload };
+    try {
+      assertCommand(msg);
+    } catch (e) {
+      return Promise.reject(e instanceof Error ? e : new Error(String(e)));
+    }
     return withTimeout(this.transport.send(msg), timeoutMs, type);
   }
 
-  /** Accès brut réservé aux tests de sécurité (R-07) : envoie un type arbitraire sans filtre client. */
-  rawForSecurityTest(type: string, payload: unknown): Promise<unknown> {
-    const msg = { v: BRIDGE_VERSION, id: newId(), kind: 'command', type, payload } as unknown as CommandMessage;
+  /**
+   * Accès brut réservé aux tests de sécurité (R-07) : envoie un message sans validation client, pour
+   * vérifier que JavaFX le refuse de lui-même. En navigateur, l'adaptateur de repli applique les mêmes règles.
+   */
+  rawForSecurityTest(type: string, payload: unknown, envelope: Record<string, unknown> = {}): Promise<unknown> {
+    const msg = { v: BRIDGE_VERSION, id: newId(), kind: 'command', type, payload, ...envelope } as unknown as CommandMessage;
     return withTimeout(this.transport.send(msg), 5000, type);
   }
 

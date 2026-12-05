@@ -19,6 +19,8 @@ jobs:
           cache: npm
           cache-dependency-path: basketverse-web/package-lock.json
       - run: npm ci
+      # Les validateurs du pont doivent correspondre au schéma partagé (§8.2)
+      - run: npm run check:bridge
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

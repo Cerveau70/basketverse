@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -22,6 +23,8 @@ import java.util.regex.Pattern;
  *   <li>enveloppe validée (version, identifiant de corrélation, type, charge utile) ;</li>
  *   <li>origine vérifiée : seule l'origine du frontend de l'application est acceptée ;</li>
  *   <li>liste blanche : toute commande absente est rejetée et journalisée ;</li>
+ *   <li>commande validée par le schéma partagé (contracts/bridge/bridge.schema.json) ;</li>
+ *   <li>réponse validée elle aussi avant envoi : rien d'autre que le contrat ne sort vers React ;</li>
  *   <li>délai d'expiration et erreurs normalisées.</li>
  * </ul>
  *
@@ -37,7 +40,7 @@ public final class BridgeDispatcher {
     private static final Pattern ID = Pattern.compile("^[A-Za-z0-9-]{8,64}$");
     private static final long DEFAULT_TIMEOUT_MS = 15_000;
     private static final long MAX_TIMEOUT_MS = 600_000;
-    private static final int MAX_MESSAGE_CHARS = 60 * 1024 * 1024;
+    private static final int MAX_MESSAGE_CHARS = 72 * 1024 * 1024;
 
     /** Traitement d'une commande ; reçoit la charge utile validée et renvoie la réponse. */
     @FunctionalInterface
@@ -63,8 +66,14 @@ public final class BridgeDispatcher {
     private final Map<String, Handler> handlers;
     private final Predicate<String> trustedOrigin;
     private final BridgeAuditLog audit;
+    private final BridgeSchemaValidator schema;
 
     public BridgeDispatcher(Map<String, Handler> handlers, Predicate<String> trustedOrigin, BridgeAuditLog audit) {
+        this(handlers, trustedOrigin, audit, BridgeSchemaValidator.fromClasspath());
+    }
+
+    public BridgeDispatcher(Map<String, Handler> handlers, Predicate<String> trustedOrigin, BridgeAuditLog audit,
+                            BridgeSchemaValidator schema) {
         for (String type : handlers.keySet()) {
             if (!WHITELIST.contains(type)) {
                 throw new IllegalArgumentException("Gestionnaire hors liste blanche : " + type);
@@ -73,6 +82,7 @@ public final class BridgeDispatcher {
         this.handlers = Map.copyOf(handlers);
         this.trustedOrigin = Objects.requireNonNull(trustedOrigin);
         this.audit = Objects.requireNonNull(audit);
+        this.schema = Objects.requireNonNull(schema);
     }
 
     /**
@@ -108,6 +118,10 @@ public final class BridgeDispatcher {
             }
             JsonNode payload = msg.get("payload");
             if (payload == null || !payload.isObject()) throw new BridgeException("INVALID_PAYLOAD", "payload doit être un objet");
+            List<String> violations = schema.validate(msg, "#/$defs/CommandMessage");
+            if (!violations.isEmpty()) {
+                throw new BridgeException("INVALID_PAYLOAD", "Message non conforme au contrat : " + violations.get(0));
+            }
 
             long timeout = Math.min(MAX_TIMEOUT_MS, Math.max(100, msg.path("timeoutMs").asLong(DEFAULT_TIMEOUT_MS)));
             final String fId = id;
@@ -116,7 +130,16 @@ public final class BridgeDispatcher {
             return handlers.get(type).handle(payload)
                     .orTimeout(timeout, TimeUnit.MILLISECONDS)
                     .handle((result, error) -> {
-                        if (error == null) return Reply.ok(success(fId, fType, result));
+                        if (error == null) {
+                            ObjectNode reply = successNode(fId, fType, result);
+                            List<String> invalid = schema.validate(reply, "#/$defs/ReplyMessage");
+                            if (!invalid.isEmpty()) {
+                                // Défaut de l'application, jamais de la page : on bloque la réponse plutôt que de la laisser fuir.
+                                audit.internalError(fId, fType, new IllegalStateException("Réponse hors contrat : " + invalid));
+                                return failure(fId, fType, "INTERNAL", "Erreur interne");
+                            }
+                            return Reply.ok(reply.toString());
+                        }
                         Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
                         if (cause instanceof TimeoutException) return failure(fId, fType, "TIMEOUT", "Délai dépassé");
                         if (cause instanceof BridgeException be) return failure(fId, fType, be.code(), be.getMessage());
@@ -139,10 +162,10 @@ public final class BridgeDispatcher {
         return Reply.error(reply.toString());
     }
 
-    private String success(String id, String type, JsonNode payload) {
+    private ObjectNode successNode(String id, String type, JsonNode payload) {
         ObjectNode reply = envelope(id, replyType(type));
         reply.set("payload", payload == null ? JsonNodeFactory.instance.objectNode() : payload);
-        return reply.toString();
+        return reply;
     }
 
     private ObjectNode envelope(String id, String type) {

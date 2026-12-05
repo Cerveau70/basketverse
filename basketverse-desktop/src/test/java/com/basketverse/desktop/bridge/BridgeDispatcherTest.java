@@ -19,7 +19,8 @@ class BridgeDispatcherTest {
     private final ObjectMapper json = new ObjectMapper();
     private final BridgeAuditLog audit = new BridgeAuditLog();
     private final BridgeDispatcher dispatcher = new BridgeDispatcher(
-            Map.of("app.info", p -> CompletableFuture.completedFuture(json.createObjectNode().put("version", "test")),
+            Map.of("app.info", p -> CompletableFuture.completedFuture(json.createObjectNode()
+                            .put("version", "test").put("os", "linux").put("runtime", "jcef").put("bridgeVersion", 1)),
                    "prefs.get", p -> new CompletableFuture<>()), // ne répond jamais → délai
             url -> url.startsWith(ORIGIN + "/"), audit);
 
@@ -84,6 +85,18 @@ class BridgeDispatcherTest {
     void typeMalveillantAssainiDansLeJournal() throws Exception {
         send(cmd("x\\ninjected", "{}"), ORIGIN + "/");
         assertFalse(audit.recentRejections().stream().anyMatch(x -> x.type().contains("\n")));
+    }
+
+    @Test
+    void reponseHorsContratBloquee() throws Exception {
+        // Un gestionnaire défectueux qui laisserait fuir un chemin disque : la réponse ne sort pas.
+        BridgeAuditLog log = new BridgeAuditLog();
+        BridgeDispatcher d = new BridgeDispatcher(Map.of("app.info", p -> CompletableFuture.completedFuture(
+                json.createObjectNode().put("version", "x").put("path", "C:\\Users\\secret"))), u -> true, log);
+        BridgeDispatcher.Reply r = d.dispatch(cmd("app.info", "{}"), ORIGIN + "/").get();
+        assertFalse(r.ok());
+        assertEquals("INTERNAL", json.readTree(r.json()).at("/error/code").asText());
+        assertFalse(r.json().contains("secret"));
     }
 
     @Test

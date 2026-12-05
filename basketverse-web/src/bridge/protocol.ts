@@ -9,6 +9,8 @@ export const BRIDGE_COMMANDS = ['file.open', 'video.import', 'export.save', 'not
 export type BridgeCommand = (typeof BRIDGE_COMMANDS)[number];
 
 export type PrefKey = 'theme' | 'reducedMotion' | 'sounds' | 'locale' | 'lastTeamId';
+/** Valeur scalaire uniquement (le schéma refuse objets et tableaux). */
+export type PrefValue = string | boolean | number | null;
 
 export interface CommandPayloads {
   'file.open': { accept?: string[]; multiple?: boolean };
@@ -16,7 +18,7 @@ export interface CommandPayloads {
   'export.save': { type: 'png' | 'pdf'; payload: string; suggestedName: string };
   'notify.show': { title: string; body: string; level: 'info' | 'success' | 'warning' | 'error' };
   'prefs.get': { key: PrefKey };
-  'prefs.set': { key: PrefKey; value: unknown };
+  'prefs.set': { key: PrefKey; value: PrefValue };
   'app.info': Record<string, never>;
 }
 
@@ -35,9 +37,17 @@ export interface CommandReplies {
   'video.import': { id: string; metadata: Record<string, unknown> };
   'export.save': { path: string };
   'notify.show': { id: string };
-  'prefs.get': { key: PrefKey; value: unknown };
-  'prefs.set': { key: PrefKey; value: unknown };
-  'app.info': { version: string; os: 'windows' | 'macos' | 'linux'; runtime: 'jcef' | 'browser'; chromium?: string };
+  'prefs.get': { key: PrefKey; value: PrefValue };
+  'prefs.set': { key: PrefKey; value: PrefValue };
+  'app.info': AppInfo;
+}
+
+export interface AppInfo {
+  version: string;
+  os: 'windows' | 'macos' | 'linux';
+  runtime: 'jcef' | 'browser';
+  bridgeVersion: typeof BRIDGE_VERSION;
+  chromium?: string;
 }
 
 export type BridgeErrorCode = 'UNKNOWN_COMMAND' | 'INVALID_PAYLOAD' | 'UNSUPPORTED_VERSION' | 'TIMEOUT' | 'CANCELLED' | 'IO_ERROR' | 'INTERNAL';
@@ -67,13 +77,24 @@ export interface ReplyMessage {
   error?: { code: BridgeErrorCode; message: string };
 }
 
-export interface EventMessage {
+export interface SystemEvent {
+  type: 'shortcut' | 'suspend' | 'resume' | 'close-requested';
+  shortcut?: string;
+}
+
+interface EventBase<T extends string, P> {
   v: typeof BRIDGE_VERSION;
   id: string;
   kind: 'event';
-  type: 'system.event' | 'notify.clicked' | 'prefs.changed';
-  payload: Record<string, unknown>;
+  type: T;
+  payload: P;
 }
+
+/** Événements JavaFX → React, validés contre le schéma avant d'être distribués. */
+export type EventMessage =
+  | EventBase<'system.event', SystemEvent>
+  | EventBase<'notify.clicked', { id: string }>
+  | EventBase<'prefs.changed', { key: PrefKey; value: PrefValue }>;
 
 export function isBridgeCommand(x: string): x is BridgeCommand {
   return (BRIDGE_COMMANDS as readonly string[]).includes(x);
