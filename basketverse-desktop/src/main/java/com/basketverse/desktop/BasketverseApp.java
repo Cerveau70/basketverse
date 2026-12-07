@@ -31,6 +31,8 @@ import javafx.application.Platform;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
@@ -89,20 +91,30 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         devTools = Boolean.getBoolean("basketverse.devTools");
 
         // Une seule instance : une deuxième fenêtre n'obtiendrait pas le profil Chromium et resterait blanche.
-        Optional<SingleInstance> lock = SingleInstance.acquire(Path.of(System.getProperty("user.home"), ".basketverse", "basketverse.lock"));
+        Path lockFile = Path.of(System.getProperty("user.home"), ".basketverse", "basketverse.lock");
+        Optional<SingleInstance> lock = SingleInstance.acquire(lockFile);
         if (lock.isEmpty()) {
             System.getLogger("basketverse").log(System.Logger.Level.WARNING,
-                    "BASKETVERSE est déjà ouvert : fermez l'autre fenêtre (ou ses processus java.exe / jcef_helper.exe) puis relancez.");
-            Alert alert = new Alert(Alert.AlertType.INFORMATION,
-                    "BASKETVERSE est déjà ouvert. Utilisez la fenêtre existante, ou fermez-la avant de relancer l'application.");
+                    "BASKETVERSE est déjà ouvert (processus " + SingleInstance.holder(lockFile) + ").");
+            ButtonType replace = new ButtonType("Fermer l'autre et ouvrir celle-ci", ButtonBar.ButtonData.OK_DONE);
+            ButtonType cancel = new ButtonType("Annuler", ButtonBar.ButtonData.CANCEL_CLOSE);
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Une autre fenêtre BASKETVERSE est ouverte, ou une session précédente ne s'est pas terminée correctement.\n\n"
+                            + "Vous pouvez la fermer et ouvrir celle-ci (les modifications non enregistrées de l'autre fenêtre seront perdues).",
+                    replace, cancel);
             alert.setHeaderText("Application déjà ouverte");
             alert.setTitle("BASKETVERSE");
             // Au premier plan : sinon le message peut rester caché derrière la fenêtre déjà ouverte.
             alert.initModality(javafx.stage.Modality.APPLICATION_MODAL);
             alert.setOnShown(e -> ((Stage) alert.getDialogPane().getScene().getWindow()).setAlwaysOnTop(true));
-            alert.showAndWait();
-            Platform.exit();
-            return;
+            if (alert.showAndWait().orElse(cancel) == replace) {
+                lock = SingleInstance.takeOver(lockFile, Path.of(System.getProperty("user.home"), ".basketverse", "jcef-bundle"),
+                        java.time.Duration.ofSeconds(10));
+            }
+            if (lock.isEmpty()) {
+                Platform.exit();
+                return;
+            }
         }
         instanceLock = lock.get();
 

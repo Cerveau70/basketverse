@@ -17,6 +17,8 @@ class SingleInstanceTest {
         Optional<SingleInstance> first = SingleInstance.acquire(lock);
         assertTrue(first.isPresent());
         assertFalse(SingleInstance.acquire(lock).isPresent());
+        // Le détenteur est ce processus : il n'est pas signalé comme « autre instance ».
+        assertTrue(SingleInstance.holder(lock).isEmpty());
         first.get().close();
         Optional<SingleInstance> again = SingleInstance.acquire(lock);
         assertTrue(again.isPresent());
