@@ -91,10 +91,15 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         // Une seule instance : une deuxième fenêtre n'obtiendrait pas le profil Chromium et resterait blanche.
         Optional<SingleInstance> lock = SingleInstance.acquire(Path.of(System.getProperty("user.home"), ".basketverse", "basketverse.lock"));
         if (lock.isEmpty()) {
+            System.getLogger("basketverse").log(System.Logger.Level.WARNING,
+                    "BASKETVERSE est déjà ouvert : fermez l'autre fenêtre (ou ses processus java.exe / jcef_helper.exe) puis relancez.");
             Alert alert = new Alert(Alert.AlertType.INFORMATION,
                     "BASKETVERSE est déjà ouvert. Utilisez la fenêtre existante, ou fermez-la avant de relancer l'application.");
             alert.setHeaderText("Application déjà ouverte");
             alert.setTitle("BASKETVERSE");
+            // Au premier plan : sinon le message peut rester caché derrière la fenêtre déjà ouverte.
+            alert.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+            alert.setOnShown(e -> ((Stage) alert.getDialogPane().getScene().getWindow()).setAlwaysOnTop(true));
             alert.showAndWait();
             Platform.exit();
             return;
