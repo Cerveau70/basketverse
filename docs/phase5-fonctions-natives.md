@@ -64,7 +64,19 @@ FFmpeg est embarqué par Maven (`org.bytedeco:ffmpeg` 8.0.1-1.5.13, **build LGPL
 4. **Fichier › Exporter en image (PNG)** puis **Exporter en PDF** : ouvrir les deux fichiers.
 5. Réduire la fenêtre pendant une conversion : une notification Windows doit annoncer la fin. Un clic sur la notification ramène l'application.
 
-## 6. Points ouverts
+## 6. Incident corrigé : fenêtre blanche (code 21)
+
+Après la mise à jour, la fenêtre restait blanche avec `ContentMainRun failed with exit code 21` : Chromium refusait un profil déjà utilisé. Sans `root_cache_path`, CEF partage le dossier `AppData\Local\CEF\User Data` avec les autres applications CEF du poste et avec d'éventuels processus orphelins. Corrections :
+
+- profil propre à BASKETVERSE (`~/.basketverse/cef-profile`) ;
+- arrêt des processus Chromium orphelins de BASKETVERSE au démarrage ;
+- une seule instance de l'application ;
+- échec de Chromium affiché sur l'écran d'accueil ;
+- erreurs JavaScript et de chargement copiées dans le journal, et sortie de `lancer-desktop.cmd` copiée dans `basketverse-desktop\desktop.log`.
+
+**Validé sous Windows le 7 décembre 2026** : l'application s'affiche et la recette R-07 donne encore 11/11.
+
+## 7. Points ouverts
 
 - Les vidéos importées ne sont pas encore enregistrées sur le serveur : c'est la phase 6a (streaming par plages, F-VID-01 à 08).
 - L'export de la vidéo annotée (F-VID-10, « Devrait ») est prévu en phase 6b. FFmpeg est désormais disponible pour le réaliser.
