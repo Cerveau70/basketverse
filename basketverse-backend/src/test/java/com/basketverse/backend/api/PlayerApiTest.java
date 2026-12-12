@@ -142,10 +142,10 @@ class PlayerApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.status").value("UNAVAILABLE"))
                 .andExpect(jsonPath("$.squadRole").value("SUBSTITUTE"))
                 .andExpect(jsonPath("$.currentUnavailability.reason").value("INJURY"));
-        // Tableau de bord : 13 joueurs dont 2 indisponibles (le n° 14, blessé, et le nouveau)
+        // Tableau de bord : 19 joueurs dont 4 indisponibles (les 3 blessés de l'effectif et le nouveau)
         mvc.perform(get("/api/v1/teams/" + teamId + "/dashboard").header("Authorization", bearer(coach)))
-                .andExpect(jsonPath("$.roster.total").value(13))
-                .andExpect(jsonPath("$.roster.unavailable").value(2))
+                .andExpect(jsonPath("$.roster.total").value(19))
+                .andExpect(jsonPath("$.roster.unavailable").value(4))
                 .andExpect(jsonPath("$.roster.unavailablePlayers[*].jerseyNumber").value(hasItem(99)));
 
         // Fin de l'absence hier : le joueur redevient disponible

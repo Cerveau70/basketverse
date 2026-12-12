@@ -17,6 +17,9 @@ import { Label } from '@/components/ui/label';
 import { useSportProfile } from '@/sport/useSportProfile';
 import { formError } from '../roster/PlayerFormDialog';
 import { frDay, iso, minutes, mondayOf, parseIso, trainingApi, type BlockInput, type ExerciseView, type ProgramView, type SessionInput, type SessionView } from './trainingApi';
+import { DrillCourt } from './DrillCourt';
+import { SessionProfile } from './SessionProfile';
+import { KIND_STYLE, LOAD_LABEL, loadLevel, phaseMeta, sessionGaps, sessionLoad } from './sessionPlan';
 
 const textarea = 'min-h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring';
 const select = 'flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring';
@@ -109,6 +112,8 @@ export function SessionEditorPage() {
     }
   };
 
+  const phasePlan = profile.sessionPhases.map((p) => ({ phaseCode: p.code, label: p.label, minutes: draft.blocks.filter((b) => b.phaseCode === p.code).reduce((s, b) => s + (Number(b.durationMin) || 0), 0) }));
+
   return (
     <>
       <PageHeader
@@ -117,6 +122,16 @@ export function SessionEditorPage() {
           {!editable && <Badge variant="secondary" className="ml-2">Consultation</Badge>}</>}
         actions={<Button asChild variant="ghost" size="sm"><Link to={`/entrainements?semaine=${iso(mondayOf(parseIso(draft.date)))}`}><ArrowLeft />Calendrier</Link></Button>}
       />
+
+      <section data-theme="dark" aria-label="Profil de la séance" className="mb-4 grid gap-4 rounded-xl bg-[#071226] p-5 text-white sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
+        <div className="min-w-52">
+          <p className="text-xs font-bold uppercase tracking-widest text-white/75">Profil de la séance</p>
+          <p className="text-3xl font-black">{minutes(phasePlan.reduce((s, p) => s + p.minutes, 0))}</p>
+          <p className="text-sm text-white/85">{LOAD_LABEL[loadLevel(sessionLoad(phasePlan))]}</p>
+          {sessionGaps(phasePlan).map((g) => <p key={g} className="text-sm text-[#ffb3bd]">{g}</p>)}
+        </div>
+        <SessionProfile phases={phasePlan} labels className="h-24" />
+      </section>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid content-start gap-3">
@@ -127,7 +142,7 @@ export function SessionEditorPage() {
             return (
               <Card key={phase.code}>
                 <CardHeader className="flex flex-row items-center gap-3 space-y-0 py-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold text-primary">{pi + 1}</span>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold text-white" style={{ background: KIND_STYLE[phaseMeta(phase.code).kind].color }}>{pi + 1}</span>
                   <CardTitle className="flex-1 text-base">{phase.label}</CardTitle>
                   {total > 0 && <span className="font-mono text-sm tabular-nums text-muted-foreground">{minutes(total)}</span>}
                   {editable && <Button size="sm" variant="outline" onClick={() => setAdding(phase.code)}><Plus />Ajouter</Button>}
@@ -135,7 +150,8 @@ export function SessionEditorPage() {
                 {blocks.length > 0 && (
                   <CardContent className="grid gap-2 pt-0">
                     {blocks.map((b) => (
-                      <div key={b.key} className="grid gap-2 rounded-md border p-2 sm:grid-cols-[minmax(0,1fr)_6rem_auto] sm:items-start">
+                      <div key={b.key} data-play-card className="grid gap-3 rounded-md border p-2 sm:grid-cols-[8rem_minmax(0,1fr)_6rem_auto] sm:items-start">
+                        <DrillCourt exercise={exercises.find((x) => x.id === b.exerciseId) ?? { skills: b.phaseCode === 'game_situations' ? ['passing'] : [] }} sportCode={team.sport.code} className="rounded max-sm:hidden" />
                         <div className="grid gap-1">
                           {b.exerciseId ? (
                             <p className="font-medium">{exerciseName(b.exerciseId)}</p>
@@ -177,7 +193,7 @@ export function SessionEditorPage() {
               <p className="text-xs text-muted-foreground">{view && !dirty ? 'Calculée par le serveur' : 'Aperçu : recalculée par le serveur à l\'enregistrement'}</p>
             </div>
             <div className="grid gap-1.5"><Label htmlFor="se-title">Titre *</Label><Input id="se-title" maxLength={120} disabled={!editable} value={draft.title} onChange={(e) => set('title', e.target.value)} /></div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2">
               <div className="grid gap-1.5"><Label htmlFor="se-date">Date *</Label><Input id="se-date" type="date" disabled={!editable} value={draft.date} onChange={(e) => set('date', e.target.value)} /></div>
               <div className="grid gap-1.5"><Label htmlFor="se-time">Heure</Label><Input id="se-time" type="time" disabled={!editable} value={draft.startTime ?? ''} onChange={(e) => set('startTime', e.target.value)} /></div>
             </div>

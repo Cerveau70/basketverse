@@ -20,8 +20,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * Photos officielles des joueurs et logo de l'équipe de démonstration, téléchargés au démarrage dans le stockage local
@@ -77,12 +81,19 @@ public class DemoMediaSeeder implements ApplicationRunner {
         for (Player p : players.findByTeamIdAndDeletedAtIsNullOrderByJerseyNumberAsc(team.getId())) {
             if (p.getJerseyNumber() != null && p.getPhotoPath() == null) byNumber.put(p.getJerseyNumber(), p);
         }
-        for (DemoTeamData.PlayerInfo info : data.players()) {
-            Player p = info.number() == null ? null : byNumber.get(info.number());
-            if (p == null || info.headshot() == null) continue;
-            byte[] photo = download(resized(info.headshot(), 520, 380));
+        // Téléchargements en parallèle (quelques secondes au total), enregistrements un par un
+        Map<UUID, Future<byte[]>> photos = new LinkedHashMap<>();
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (DemoTeamData.PlayerInfo info : data.players()) {
+                Player p = info.number() == null ? null : byNumber.get(info.number());
+                if (p == null || info.headshot() == null) continue;
+                photos.put(p.getId(), pool.submit(() -> download(resized(info.headshot(), 520, 380))));
+            }
+        }
+        for (Map.Entry<UUID, Future<byte[]>> entry : photos.entrySet()) {
+            byte[] photo = entry.getValue().resultNow();
             if (photo == null) continue;
-            UUID id = p.getId();
+            UUID id = entry.getKey();
             tx.executeWithoutResult(s -> players.findById(id).ifPresent(pl -> {
                 FileStorage.StoredImage img = storage.saveImage("photos", photo);
                 pl.setPhoto(img.path(), img.contentType());
@@ -101,7 +112,7 @@ public class DemoMediaSeeder implements ApplicationRunner {
 
     private byte[] download(String url) {
         try {
-            HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(15)).header("User-Agent", "basketverse-dev").GET().build();
+            HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(15)).header("User-Agent", "java-http-client").GET().build();
             HttpResponse<byte[]> res = http.send(req, HttpResponse.BodyHandlers.ofByteArray());
             byte[] body = res.body();
             if (res.statusCode() != 200 || body.length == 0 || body.length > FileStorage.MAX_IMAGE_BYTES) return null;

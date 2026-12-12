@@ -88,7 +88,7 @@ public class DemoLearningSeeder implements ApplicationRunner {
                 "Au poste haut, le défenseur central doit choisir entre le ballon et la raquette.");
         q(qs, "Que provoque une passe rapide ?", List.of("Un glissement de toute la zone", "Une faute", "Un changement de défense"), 0,
                 "Chaque passe oblige la zone à glisser : plus elle est rapide, plus les défenseurs arrivent tard.");
-        Content q = service.createContent(team, Content.Kind.QUIZ, "Quiz — attaque de zone", quiz, null);
+        Content q = service.createContent(team, Content.Kind.QUIZ, "Quiz : attaque de zone", quiz, null);
         steps.add(new PathStep.Content(null, q, null, null, 0));
 
         LearningPath p = new LearningPath(team, null, service.now());

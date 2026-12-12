@@ -91,7 +91,7 @@ function ExerciseStep({ body }: { body: ContentBody }) {
         <Dumbbell className="size-5 text-primary" />
         <h3 className="text-lg font-semibold">{ex.name}</h3>
         <Badge variant="secondary"><Clock className="size-3" />{ex.durationMin} min</Badge>
-        {(ex.playersMin || ex.playersMax) && <Badge variant="outline"><Users className="size-3" />{ex.playersMin ?? '?'}–{ex.playersMax ?? '?'} joueurs</Badge>}
+        {(ex.playersMin || ex.playersMax) && <Badge variant="outline"><Users className="size-3" />{ex.playersMin ?? '?'} à {ex.playersMax ?? '?'} joueurs</Badge>}
         <Badge variant="outline">Difficulté {ex.difficulty}/5</Badge>
       </div>
       {ex.objective && <p><span className="font-medium">Objectif : </span>{ex.objective}</p>}
@@ -149,7 +149,7 @@ function QuizStep({ step, onSubmit }: { step: PlayStep; onSubmit?: ((answers: nu
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {result && (
         <p role="status" className={cn('rounded-md px-3 py-2 text-sm font-medium', result.passed ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive')}>
-          {result.score}/{result.total} bonne{result.score > 1 ? 's' : ''} réponse{result.score > 1 ? 's' : ''} — {result.passed ? 'étape validée' : 'il faut 70 % pour valider : réessayez'}
+          {result.score}/{result.total} bonne{result.score > 1 ? 's' : ''} réponse{result.score > 1 ? 's' : ''} : {result.passed ? 'étape validée' : 'il faut 70 % pour valider : réessayez'}
         </p>
       )}
       {onSubmit ? (

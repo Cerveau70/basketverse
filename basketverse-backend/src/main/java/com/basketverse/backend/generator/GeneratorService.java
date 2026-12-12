@@ -222,7 +222,7 @@ public class GeneratorService {
         question(qs, "Sur quelle échelle les compétences sont-elles notées ?",
                 List.of("de 0 à 100", "de " + r.path("min").asInt() + " à " + r.path("max").asInt(), "de A à E"), 1,
                 "L'échelle vient du profil du sport.");
-        Content q = learning.createContent(team, Content.Kind.QUIZ, "Quiz — premiers repères", quiz, userId);
+        Content q = learning.createContent(team, Content.Kind.QUIZ, "Quiz : premiers repères", quiz, userId);
 
         LearningPath p = new LearningPath(team, userId, now);
         p.apply(new LearningPath.Header("Premiers pas en " + name.toLowerCase(), "Parcours de découverte généré à partir du profil du sport.",

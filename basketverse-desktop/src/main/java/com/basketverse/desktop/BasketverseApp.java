@@ -119,7 +119,7 @@ public final class BasketverseApp extends Application implements AppMenus.Action
         instanceLock = lock.get();
 
         theme = new ThemeService(DesignTokens.load(), Font.getFamilies());
-        theme.apply(ThemeService.Mode.parse(prefs.getString("theme", "dark")));
+        theme.apply(ThemeService.Mode.parse(prefs.getString("theme", "light")));
 
         SplashScreen splash = new SplashScreen(theme, VERSION);
         icons(splash.stage());

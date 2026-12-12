@@ -15,12 +15,14 @@ import { cn } from '@/lib/utils';
 import { PlayerProgress } from './progress/PlayerProgress';
 import { ProgressLines } from './progress/ProgressCharts';
 import { fr1, frDate, progressApi, signed, type TeamProgress } from './progress/progressApi';
+import { PlayerPhoto } from './roster/PlayerPhoto';
 import { useRoster } from './useRoster';
 
 function TeamOverview({ teamId }: { teamId: string }) {
   const [data, setData] = useState<TeamProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { players } = useRoster(teamId);
   useEffect(() => {
     progressApi.team(teamId).then(setData).catch((e) => setError(describeError(e)));
   }, [teamId]);
@@ -41,7 +43,7 @@ function TeamOverview({ teamId }: { teamId: string }) {
               {data.players.map((p) => (
                 <tr key={p.playerId} className="cursor-pointer hover:bg-muted/60" onClick={() => navigate(`/suivi/${p.playerId}`)}>
                   <td className="py-2 font-mono tabular-nums text-primary">{p.jerseyNumber ?? ''}</td>
-                  <td className="py-2"><Link to={`/suivi/${p.playerId}`} className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>{p.firstName} {p.lastName}</Link></td>
+                  <td className="py-1.5"><Link to={`/suivi/${p.playerId}`} className="flex items-center gap-2.5 font-semibold hover:underline" onClick={(e) => e.stopPropagation()}><PlayerPhoto playerId={p.playerId} hasPhoto={players?.find((x) => x.id === p.playerId)?.hasPhoto ?? false} name={`${p.firstName} ${p.lastName}`} number={p.jerseyNumber} className="size-9" />{p.firstName} {p.lastName}</Link></td>
                   <td className="py-2 text-muted-foreground">{frDate(p.lastEvaluation)}</td>
                   <td className="py-2 text-right font-mono tabular-nums">{fr1(p.overall)}</td>
                   <td className={cn('py-2 text-right tabular-nums', (p.overallDelta ?? 0) > 0 ? 'text-success' : (p.overallDelta ?? 0) < 0 ? 'text-destructive' : 'text-muted-foreground')}>{signed(p.overallDelta)}</td>

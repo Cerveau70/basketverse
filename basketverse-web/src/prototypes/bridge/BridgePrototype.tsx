@@ -26,10 +26,10 @@ export function BridgePrototype() {
   const tryUnknown = async () => {
     try {
       await bridge.rawForSecurityTest('fs.readAny', { path: '/etc/passwd' });
-      push('fs.readAny a été accepté — ANOMALIE', false);
+      push('fs.readAny a été accepté : ANOMALIE', false);
     } catch (e) {
       const code = e instanceof BridgeError ? e.code : 'ERREUR';
-      push(`fs.readAny refusé (${code}) — attendu`, true);
+      push(`fs.readAny refusé (${code}) : attendu`, true);
     }
   };
 
@@ -66,7 +66,7 @@ export function BridgePrototype() {
       <header className="proto__head">
         <div>
           <h2>Pont React ↔ JavaFX</h2>
-          <p className="muted">Contrat v1 — <code>contracts/bridge/bridge.schema.json</code></p>
+          <p className="muted">Contrat v1 · <code>contracts/bridge/bridge.schema.json</code></p>
         </div>
       </header>
       <dl className="facts">

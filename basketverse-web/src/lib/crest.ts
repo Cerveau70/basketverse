@@ -39,13 +39,13 @@ export interface CrestSpec {
   monogram: string;
 }
 
-/** Palette noir / blanc / orange : fonds sombres, accent orange ou blanc. */
-const PRIMARIES = ['#141416', '#1b1b1f', '#0f172a', '#1f1208', '#16181d'];
-const SECONDARIES = ['#ff7a00', '#ff8f26', '#f5f5f5', '#ffb366'];
+/** Palette bleu / blanc / rouge : fonds bleus ou rouges, contour et monogramme blancs. */
+const PRIMARIES = ['#17408b', '#0a1a38', '#c9082a', '#1d428a', '#8a0a22'];
+const SECONDARIES = ['#ffffff', '#f4f7fc', '#dfe7f5', '#ffffff'];
 const SHAPES: CrestShape[] = ['shield', 'round', 'hex'];
 const EMBLEMS: CrestEmblem[] = ['ball', 'star', 'hoop', 'flame'];
 
-/** Blason stable d'une équipe ; `accent` (couleur de l'application générée) remplace l'orange. */
+/** Blason stable d'une équipe ; `accent` (couleur de l'application générée) remplace le blanc. */
 export function crestFor(teamName: string, accent?: string | null): CrestSpec {
   const h = hash(teamName.toLocaleLowerCase('fr-FR'));
   return {
@@ -72,7 +72,7 @@ const HAIRS: HairStyle[] = ['short', 'buzz', 'afro', 'braids'];
 
 export interface AvatarSpec { skin: string; hair: HairStyle; jersey: string; ink: string }
 
-export function avatarFor(playerId: string, jersey = '#ff7a00'): AvatarSpec {
+export function avatarFor(playerId: string, jersey = '#17408b'): AvatarSpec {
   const h = hash(playerId);
   return { skin: SKINS[h % SKINS.length]!, hair: HAIRS[(h >>> 4) % HAIRS.length]!, jersey, ink: inkFor(jersey) };
 }

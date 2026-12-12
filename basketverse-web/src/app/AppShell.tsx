@@ -13,6 +13,8 @@ import { useCurrentTeam, useSession } from '@/auth/session';
 import { useIdentity } from '@/auth/useIdentity';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { TeamCrest } from '@/components/sport/TeamCrest';
+import { inkFor } from '@/lib/crest';
+import { useTeamLogo } from '@/components/sport/useTeamLogo';
 import { cn } from '@/lib/utils';
 import { usePreferences } from '@/theme/preferences';
 import { CRUMBS, navLabel, visibleNav } from './navigation';
@@ -40,16 +42,19 @@ export function AppShell() {
 
   const items = visibleNav({ can, admin: !!user?.admin, modules: team?.app?.modules });
   const accent = team?.app?.accentColor;
+  const logoUrl = useTeamLogo(team);
 
-  // Application générée : sa couleur d'accent remplace l'orange, fenêtres et menus compris (F-GEN-04)
+  // Application générée : sa couleur d'accent remplace le bleu, fenêtres et menus compris (F-GEN-04)
   useEffect(() => {
     if (!accent) return;
-    const root = document.documentElement.style;
-    root.setProperty('--primary', accent);
-    root.setProperty('--ring', accent);
+    const root = document.documentElement;
+    root.style.setProperty('--app-accent', accent);
+    root.style.setProperty('--app-accent-ink', inkFor(accent));
+    root.dataset.appAccent = '';
     return () => {
-      root.removeProperty('--primary');
-      root.removeProperty('--ring');
+      root.style.removeProperty('--app-accent');
+      root.style.removeProperty('--app-accent-ink');
+      delete root.dataset.appAccent;
     };
   }, [accent]);
 
@@ -87,11 +92,11 @@ export function AppShell() {
       </a>
 
       {/* Barre latérale persistante (§12) */}
-      <aside className={cn('flex shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200', collapsed ? 'w-16' : 'w-64')} aria-label="Navigation principale">
+      <aside data-theme="dark" className={cn('flex shrink-0 flex-col border-r bg-sidebar text-foreground transition-[width] duration-200', collapsed ? 'w-16' : 'w-64')} aria-label="Navigation principale">
         <div className={cn('flex h-14 items-center gap-2 border-b', collapsed ? 'justify-center px-1' : 'px-3')}>
           {/* Application générée : son blason ; sinon l'emblème BASKETVERSE */}
           {team?.app
-            ? <TeamCrest name={team.app.name} accent={accent} className="size-8" />
+            ? <TeamCrest name={team.app.name} accent={accent} logoUrl={logoUrl} className="size-8" />
             : <BrandLogo decorative className={collapsed ? 'h-8' : 'h-11'} />}
           {!collapsed && (team?.app
             ? <span className="min-w-0 truncate font-extrabold tracking-[0.04em]" title={`Application générée par BASKETVERSE · ${team.sport.name}`}>{team.app.name}</span>
@@ -101,14 +106,17 @@ export function AppShell() {
         {!collapsed && teams.length > 0 && (
           <div className="border-b p-3" data-tour="team">
             <label htmlFor="team-select" className="mb-1 block text-xs text-muted-foreground">Équipe</label>
+            <div className="flex items-center gap-2">
+            {team && !team.app && <TeamCrest name={team.name} logoUrl={logoUrl} className="size-9" />}
             <select
               id="team-select"
               value={team?.id ?? ''}
               onChange={(e) => selectTeam(e.target.value)}
-              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+              className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm"
             >
               {teams.map((t) => <option key={t.id} value={t.id}>{t.name}{t.category ? ` · ${t.category}` : ''}</option>)}
             </select>
+            </div>
             <p className="mt-1.5 text-xs text-primary">{me.role}</p>
           </div>
         )}
@@ -126,8 +134,8 @@ export function AppShell() {
                     onClick={() => playSound('tap')}
                     className={({ isActive }) =>
                       cn(
-                        'flex h-9 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
-                        isActive && 'bg-primary/10 font-medium text-primary hover:bg-primary/15 hover:text-primary',
+                        'relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
+                        isActive && 'bg-nba-blue font-semibold text-white hover:bg-nba-blue hover:text-white before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-full before:bg-nba-red',
                         collapsed && 'justify-center px-0',
                       )
                     }
@@ -153,7 +161,7 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+        <header data-theme="dark" className="relative flex h-14 shrink-0 items-center gap-3 bg-nba-blue px-4 text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-nba-red [--muted-foreground:#cfdaf0] [--accent:#2a57ab]">
           <Button variant="ghost" size="icon" onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'} aria-expanded={!collapsed}>
             <PanelLeft />
           </Button>
@@ -161,10 +169,10 @@ export function AppShell() {
           {/* Fil d'Ariane (§12) */}
           <nav aria-label="Fil d'Ariane" className="min-w-0 flex-1">
             <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <li><Link to="/" className="hover:text-foreground">{team?.name ?? 'BASKETVERSE'}</Link></li>
+              <li className="hidden sm:block"><Link to="/" className="hover:text-foreground">{team?.name ?? 'BASKETVERSE'}</Link></li>
               {segments.map((seg, i) => (
-                <li key={seg + i} className="flex items-center gap-1.5">
-                  <ChevronRight className="size-3.5" aria-hidden="true" />
+                <li key={seg + i} className={cn('flex items-center gap-1.5', i < segments.length - 1 && 'max-sm:hidden')}>
+                  <ChevronRight className="size-3.5 max-sm:hidden" aria-hidden="true" />
                   {i === segments.length - 1
                     ? <span aria-current="page" className="text-foreground">{crumb(seg, i)}</span>
                     : <Link to={`/${segments.slice(0, i + 1).join('/')}`} className="hover:text-foreground">{crumb(seg, i)}</Link>}
@@ -191,7 +199,7 @@ export function AppShell() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button data-tour="account" className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 text-left focus-visible:outline-2 focus-visible:outline-ring cursor-pointer hover:bg-accent md:pr-3" aria-label={`Menu du compte : ${me.name}, ${me.role}`}>
-                <Avatar className="ring-2 ring-primary/60"><AvatarFallback className="bg-primary/15 font-bold text-primary">{me.initials}</AvatarFallback></Avatar>
+                <Avatar className="ring-2 ring-nba-red"><AvatarFallback className="bg-white font-bold text-nba-blue">{me.initials}</AvatarFallback></Avatar>
                 <span className="hidden min-w-0 leading-tight md:block" aria-hidden="true">
                   <span className="block max-w-40 truncate text-sm font-medium">{me.name}</span>
                   <span className="block max-w-40 truncate text-xs text-muted-foreground">{me.role}</span>
@@ -212,7 +220,7 @@ export function AppShell() {
           </DropdownMenu>
         </header>
 
-        <main id="contenu" className="min-h-0 flex-1 overflow-y-auto p-6" tabIndex={-1}>
+        <main id="contenu" className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-6" tabIndex={-1}>
           {/* Transition entre modules (Motion, F-IMM-01) ; supprimée en mode réduit ou dégradé (F-IMM-05). */}
           <motion.div
             key={location.pathname.split('/')[1] ?? ''}

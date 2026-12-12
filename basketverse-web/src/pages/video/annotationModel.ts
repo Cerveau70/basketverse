@@ -29,7 +29,7 @@ export interface AnnotationDoc {
   captions: Caption[];
 }
 
-export const PALETTE = ['#ff7a00', '#0ea5e9', '#facc15', '#16a34a', '#dc2626', '#a855f7', '#ffffff'];
+export const PALETTE = ['#5b9bff', '#f0445c', '#facc15', '#16a34a', '#ff7a00', '#a855f7', '#ffffff'];
 
 /** Style par défaut selon le type de tracé (F-VID-04). */
 export const KIND_STYLE: Record<OverlayKind, OverlayStyle> = { movement: 'arrow', pass: 'dashed', dribble: 'arrow', run: 'dashed' };

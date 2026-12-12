@@ -2,7 +2,7 @@
  * Lecture d'un parcours d'auto-entraînement (F-GEN-03, F-GEN-07) : étapes multimédia dans l'ordre,
  * temps passé envoyé régulièrement, validation des étapes et quiz corrigés par le serveur.
  */
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock, Loader2, Target } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Loader2, Target } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { describeError } from '@/api/client';
@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { formatDuration, KIND_LABELS, learningApi, type PlayView, type StepProgress } from './learningApi';
+import { JourneyArc } from './JourneyArc';
+import { STAGE } from './stages';
 import { StepContent } from './StepContent';
 
 /** Fréquence d'envoi du temps passé (le serveur plafonne chaque envoi). */
@@ -101,32 +103,36 @@ export function PathPlayerPage() {
 
   return (
     <>
-      <PageHeader title={view.title} description={view.description ?? undefined}
-        actions={<Button asChild variant="ghost" size="sm"><Link to="/parcours"><ArrowLeft />Parcours</Link></Button>} />
+      <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/parcours"><ArrowLeft />Parcours</Link></Button>
+      <section data-theme="dark" aria-label={view.title} className="mb-5 grid overflow-hidden rounded-xl bg-[#071226] text-white shadow-lg lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div className="flex flex-col justify-center gap-3 p-5 sm:p-7">
+          <p className="text-xs font-bold uppercase tracking-widest text-white/75">{asPlayer ? 'Parcours d\'auto-entraînement' : 'Aperçu de l\'encadrement'}</p>
+          <h1 className="text-3xl font-black uppercase leading-none tracking-tight sm:text-4xl">{view.title}</h1>
+          {view.description && <p className="text-white/85">{view.description}</p>}
+          {view.objective && <p className="flex gap-2 text-sm font-medium"><Target className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{view.objective}</p>}
+          {asPlayer && (
+            <div className="grid gap-1.5">
+              <div className="h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Progression" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><div className="h-2 rounded-full bg-[#f0445c] transition-[width] duration-700" style={{ width: `${percent}%` }} /></div>
+              <p className="text-sm text-white/85"><b className="text-white">{percent} %</b> · {view.stepsDone} étape{view.stepsDone > 1 ? 's' : ''} sur {view.total} · {formatDuration(view.secondsSpent + local)} de travail</p>
+            </div>
+          )}
+        </div>
+        <div className="flex items-end bg-gradient-to-br from-[#071226] to-nba-blue pt-6"><JourneyArc total={view.total} done={asPlayer ? view.stepsDone : null} current={index} /></div>
+      </section>
 
-      <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <Card className="h-fit min-w-0">
-          <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4">
-            {view.objective && <p className="flex gap-2 text-sm"><Target className="mt-0.5 size-4 shrink-0 text-primary" />{view.objective}</p>}
-            {asPlayer ? (
-              <div className="grid gap-1.5">
-                <div className="flex justify-between text-sm"><span className="font-medium">Progression</span><span className="tabular-nums">{percent} %</span></div>
-                <div className="h-2 rounded-full bg-muted" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="h-2 rounded-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
-                </div>
-                <p className="text-xs text-muted-foreground">{view.stepsDone}/{view.total} étapes · {formatDuration(view.secondsSpent + local)} passées</p>
-              </div>
-            ) : <Badge variant="secondary" className="justify-self-start">Aperçu de l'encadrement</Badge>}
+          <CardContent className="p-3">
             <ol className="space-y-1">
               {view.steps.map((s, i) => {
                 const ok = s.progress?.status === 'DONE';
                 return (
                   <li key={s.id}>
                     <button type="button" onClick={() => setIndex(i)} aria-current={i === index ? 'step' : undefined}
-                      className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm', i === index ? 'bg-primary/10 font-medium text-primary' : 'hover:bg-muted')}>
-                      {ok ? <CheckCircle2 className="size-4 shrink-0 text-green-600" /> : <Circle className="size-4 shrink-0 text-muted-foreground" />}
-                      <span className="min-w-0 flex-1 truncate">{i + 1}. {s.title}</span>
-                      <span className="text-xs text-muted-foreground">{KIND_LABELS[s.kind]}</span>
+                      className={cn('flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors', i === index ? 'bg-primary/10' : 'hover:bg-muted')}>
+                      <span aria-hidden="true" className={cn('grid size-10 shrink-0 place-items-center rounded-full text-white', i === index && 'ring-2 ring-nba-red ring-offset-2 ring-offset-card')} style={{ background: ok ? '#047857' : STAGE[s.kind].color }}>{ok ? <CheckCircle2 className="size-5" /> : <span className="font-black">{i + 1}</span>}</span>
+                      <span className="min-w-0 flex-1"><span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">{STAGE[s.kind].verb}</span><span className={cn('block leading-tight', i === index && 'font-bold')}>{s.title}</span></span>
+                      {ok && <span className="sr-only">Terminée</span>}
                     </button>
                   </li>
                 );
@@ -138,8 +144,8 @@ export function PathPlayerPage() {
         <Card className="min-w-0">
           <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-5 p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">Étape {index + 1}/{view.total} · {KIND_LABELS[step.kind]}</Badge>
-              <h2 className="text-lg font-semibold">{step.title}</h2>
+              <div className="mr-auto"><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Étape {index + 1} sur {view.total} · {STAGE[step.kind].verb} · {KIND_LABELS[step.kind]}</p>
+              <h2 className="text-2xl font-black uppercase leading-tight tracking-tight">{step.title}</h2></div>
               {done && <Badge variant="success"><CheckCircle2 className="size-3" />Terminée</Badge>}
               {step.progress?.quizTotal != null && <Badge variant="secondary">Meilleur score {step.progress.quizScore}/{step.progress.quizTotal} · {step.progress.attempts} essai{step.progress.attempts > 1 ? 's' : ''}</Badge>}
             </div>

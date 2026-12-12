@@ -21,8 +21,8 @@ import { BALL_RADIUS, ballHeight, ballState, toWorld, type BallState } from './s
 import { ballTexture } from './textures';
 import { radioGroup } from '@/lib/radioGroup';
 
-const TEAM = '#ff7a00';
-const OPPONENT = '#1f2937';
+const TEAM = '#17408b';
+const OPPONENT = '#c9082a';
 
 export type CameraPreset = 'tribune' | 'panier' | 'dessus' | 'terrain' | 'ballon';
 const PRESETS: { id: CameraPreset; label: string }[] = [

@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { FieldSpec } from '@/engine/tactic/model';
 import { cn } from '@/lib/utils';
 import { positionLabel, useSportProfile } from '@/sport/useSportProfile';
+import { useTeamLogo } from '@/components/sport/useTeamLogo';
 import { SeasonPanel } from './games/SeasonPanel';
 import { matchApi, type Season } from './games/matchApi';
 import { MatchCard } from './games/MatchCard';
@@ -62,6 +63,7 @@ function DateStrip({ dates, selected, today, onSelect }: { dates: string[]; sele
 
 export function MatchesPage() {
   const { team, can } = useCurrentTeam();
+  const logoUrl = useTeamLogo(team);
   const [games, setGames] = useState<GameView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<{ editing: GameView | null } | null>(null);
@@ -87,7 +89,7 @@ export function MatchesPage() {
   const visible = (games ?? []).filter((g) => day === null || g.date === day);
   const upcoming = visible.filter((g) => !g.past);
   const past = visible.filter((g) => g.past).reverse();
-  const us = { name: team.app?.name ?? team.name, accent: team.app?.accentColor };
+  const us = { name: team.app?.name ?? team.name, accent: team.app?.accentColor, logoUrl };
   const positionOf = (p: PlayerView | undefined) => {
     const main = p?.positions.find((x) => x.main) ?? p?.positions[0];
     return main ? positionLabel(profile, main.code, true) : '—';

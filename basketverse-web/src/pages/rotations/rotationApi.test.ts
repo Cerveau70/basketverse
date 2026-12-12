@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actualForSave, playAsPlanned, slotLabel, stateEnd, substitute } from './rotationApi';
+import { actualForSave, assignPositions, playAsPlanned, seasonTargets, slotLabel, stateEnd, stintsOf, substitute, type RosterPlayer } from './rotationApi';
 
 const plan = [['a', 'b'], ['a', 'b'], ['a', 'c'], ['a', 'c'], ['b', 'c']];
 
@@ -32,5 +32,34 @@ describe('rotations — modifications manuelles', () => {
 
   it('libellé de minute selon le profil', () => {
     expect(slotLabel({ periods: 4, periodMinutes: 10, periodLabel: 'Quart-temps', lineupSize: 5, slots: 40 }, 12)).toBe("Q2 · 3'");
+  });
+});
+
+const player = (id: string, ...positions: string[]): RosterPlayer => ({
+  id, firstName: id, lastName: id, jerseyNumber: null, label: id, positions, mainPosition: positions[0] ?? null, available: true, unavailableReason: null,
+});
+
+describe('rotations — lecture du plan', () => {
+  it('regroupe les minutes consécutives en relais', () => {
+    expect(stintsOf(plan, 'b')).toEqual([{ start: 0, end: 1, length: 2 }, { start: 4, end: 4, length: 1 }]);
+    expect(stintsOf([['a'], null, ['a']], 'a')).toHaveLength(2);
+  });
+
+  it('place chacun à son poste, puis à un poste secondaire', () => {
+    const codes = ['pg', 'sg', 'sf', 'pf', 'c'];
+    const roster = [player('a', 'c'), player('b', 'pg'), player('c', 'pg', 'sg'), player('d', 'pf'), player('e', 'sf')];
+    expect(assignPositions(['a', 'b', 'c', 'd', 'e'], roster, codes)).toEqual(['b', 'c', 'e', 'd', 'a']);
+    expect(assignPositions(['a'], roster, codes)).toEqual([null, null, null, null, 'a']);
+  });
+
+  it('ramène les minutes de la saison à la durée du match', () => {
+    const f = { periods: 4, periodMinutes: 10, periodLabel: 'quart-temps', lineupSize: 5, slots: 40 };
+    const roster = Array.from({ length: 12 }, (_, i) => player(`p${i}`, 'pg'));
+    const t = seasonTargets(roster, (id) => 34 - 2 * Number(id.slice(1)), f);
+    expect(Object.values(t).reduce((a, b) => a + b, 0)).toBe(200);
+    expect(t.p0).toBeGreaterThan(t.p9!);
+    expect(t.p11).toBe(0);
+    expect(Math.max(...Object.values(t))).toBeLessThanOrEqual(36);
+    expect(seasonTargets(roster.slice(0, 3), () => 30, f)).toEqual({});
   });
 });

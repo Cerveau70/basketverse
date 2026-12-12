@@ -15,11 +15,11 @@ import { addDrawing, addElement, nextLabel, removeDrawing, removeElement, update
 
 export const COLORS = {
   floor: '#d9a066',
-  paint: 'rgba(150, 62, 18, 0.28)',
+  paint: 'rgba(23, 64, 139, 0.85)',
   lines: '#ffffff',
   surround: '#2a2018',
-  team: '#ff7a00',
-  opponent: '#1f2937',
+  team: '#17408b',
+  opponent: '#c9082a',
   ink: '#111111',
   ball: '#e0611b',
   cone: '#facc15',

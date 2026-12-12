@@ -77,7 +77,9 @@ class RotationApiTest extends ApiTestSupport {
     @Test
     void matchsEtDroits() throws Exception {
         String games = call("GET", "/api/v1/teams/" + teamId + "/games?scope=upcoming", coach, null, 200);
-        assertEquals(2, ((List<?>) JsonPath.read(games, "$")).size());
+        long expected = com.basketverse.backend.dev.DemoTeamData.load().games().stream()
+                .filter(g -> !g.completed() && !LocalDate.parse(g.dateUtc()).isBefore(LocalDate.now())).count();
+        assertEquals(expected, ((List<?>) JsonPath.read(games, "$")).size());
         assertTrue(JsonPath.<Boolean>read(games, "$[0].hasRotation"));
         String id = newGame();
         // L'adversaire est réutilisé (nom sans tenir compte de la casse)
@@ -93,7 +95,10 @@ class RotationApiTest extends ApiTestSupport {
         call("POST", "/api/v1/games/" + id + "/rotation/proposal", adjoint, Map.of("settings", Map.of()), 403);
         // Dashboard : prochain match réel
         String dash = call("GET", "/api/v1/teams/" + teamId + "/dashboard", coach, null, 200);
-        assertEquals("Étoiles d'Abidjan", JsonPath.read(dash, "$.nextGame.opponent"));
+        String today = LocalDate.now().toString();
+        String next = com.basketverse.backend.dev.DemoTeamData.load().games().stream()
+                .filter(x -> !x.completed() && x.dateUtc().compareTo(today) >= 0).findFirst().orElseThrow().opponent();
+        assertEquals(next, JsonPath.read(dash, "$.nextGame.opponent"));
     }
 
     @Test
@@ -103,17 +108,17 @@ class RotationApiTest extends ApiTestSupport {
         assertEquals(40, (int) JsonPath.read(view, "$.format.slots"));
         assertEquals(5, (int) JsonPath.read(view, "$.format.lineupSize"));
         assertFalse(JsonPath.<Boolean>read(view, "$.saved"));
-        // Le n° 14 est blessé : indisponible avec son motif (F-EFF-04)
-        assertEquals(List.of(false), JsonPath.read(view, "$.players[?(@.jerseyNumber == 14)].available"));
+        // Le n° 7 est blessé : indisponible avec son motif (F-EFF-04)
+        assertEquals(List.of(false), JsonPath.read(view, "$.players[?(@.jerseyNumber == 7)].available"));
 
         Map<String, Object> targets = new LinkedHashMap<>();
-        targets.put(byNumber.get(4), 32);
-        targets.put(byNumber.get(13), 6);
+        targets.put(byNumber.get(30), 32);
+        targets.put(byNumber.get(18), 6);
         Map<String, Object> settings = new LinkedHashMap<>();
-        settings.put("starters", ids(4, 7, 9, 12, 15));
+        settings.put("starters", ids(30, 2, 15, 12, 20));
         settings.put("targetMinutes", targets);
         settings.put("tolerance", 2);
-        settings.put("combinations", List.of(Map.of("type", "TOGETHER", "players", ids(5, 10)), Map.of("type", "APART", "players", ids(4, 6))));
+        settings.put("combinations", List.of(Map.of("type", "TOGETHER", "players", ids(0, 32)), Map.of("type", "APART", "players", ids(30, 3))));
         settings.put("positionRules", List.of(Map.of("position", "c", "min", 1)));
         settings.put("maxStint", 9);
         String proposal = call("POST", "/api/v1/games/" + id + "/rotation/proposal", coach, Map.of("settings", settings), 200);
@@ -121,24 +126,24 @@ class RotationApiTest extends ApiTestSupport {
         assertEquals(40, planned.size());
         for (List<String> l : planned) {
             assertEquals(5, l.size());
-            assertFalse(l.contains(byNumber.get(14)));
-            assertEquals(l.contains(byNumber.get(5)), l.contains(byNumber.get(10)));
-            assertFalse(l.contains(byNumber.get(4)) && l.contains(byNumber.get(6)));
+            assertFalse(l.contains(byNumber.get(7)));
+            assertEquals(l.contains(byNumber.get(0)), l.contains(byNumber.get(32)));
+            assertFalse(l.contains(byNumber.get(30)) && l.contains(byNumber.get(3)));
         }
         assertEquals(List.of(), JsonPath.read(proposal, "$.analysis.violations"));
-        int minutes4 = ((List<Integer>) JsonPath.read(proposal, "$.analysis.players[?(@.playerId == '" + byNumber.get(4) + "')].plannedMinutes")).getFirst();
-        assertTrue(Math.abs(minutes4 - 32) <= 2, "temps de jeu du n° 4 : " + minutes4);
+        int minutes4 = ((List<Integer>) JsonPath.read(proposal, "$.analysis.players[?(@.playerId == '" + byNumber.get(30) + "')].plannedMinutes")).getFirst();
+        assertTrue(Math.abs(minutes4 - 32) <= 2, "temps de jeu du n° 30 : " + minutes4);
 
-        // Enregistrement, puis modification à la main : le n° 13 remplace un joueur à la minute 20
+        // Enregistrement, puis modification à la main : le n° 18 remplace un joueur à la minute 20
         Map<String, Object> body = new LinkedHashMap<>(Map.of("settings", settings, "planned", planned));
         String saved = call("PUT", "/api/v1/games/" + id + "/rotation", coach, body, 200);
         int version = JsonPath.read(saved, "$.version");
         List<List<String>> edited = new ArrayList<>();
         planned.forEach(l -> edited.add(new ArrayList<>(l)));
         List<String> minute20 = edited.get(19);
-        String out = minute20.stream().filter(p -> !p.equals(byNumber.get(15)) && !p.equals(byNumber.get(5)) && !p.equals(byNumber.get(10))).findFirst().orElseThrow();
-        String in = byNumber.values().stream().filter(p -> !minute20.contains(p) && !p.equals(byNumber.get(14)) && !p.equals(byNumber.get(5))
-                && !p.equals(byNumber.get(10)) && !p.equals(byNumber.get(6))).findFirst().orElseThrow();
+        String out = minute20.stream().filter(p -> !p.equals(byNumber.get(20)) && !p.equals(byNumber.get(0)) && !p.equals(byNumber.get(32))).findFirst().orElseThrow();
+        String in = byNumber.values().stream().filter(p -> !minute20.contains(p) && !p.equals(byNumber.get(7)) && !p.equals(byNumber.get(0))
+                && !p.equals(byNumber.get(32)) && !p.equals(byNumber.get(3))).findFirst().orElseThrow();
         minute20.set(minute20.indexOf(out), in);
         body.put("planned", edited);
         body.put("version", version);
@@ -161,7 +166,7 @@ class RotationApiTest extends ApiTestSupport {
         assertNull(((List<Object>) JsonPath.read(played, "$.analysis.planned[?(@.slot > 10)].done")).getFirst());
 
         // Un joueur indisponible ne peut pas figurer dans la rotation (règle serveur)
-        edited.get(30).set(0, byNumber.get(14));
+        edited.get(30).set(0, byNumber.get(7));
         body.put("planned", edited);
         body.put("version", JsonPath.read(played, "$.version"));
         String err = call("PUT", "/api/v1/games/" + id + "/rotation", coach, body, 422);
@@ -172,14 +177,14 @@ class RotationApiTest extends ApiTestSupport {
     void contraintesImpossiblesSignalees() throws Exception {
         String id = newGame();
         Map<String, Object> settings = Map.of(
-                "combinations", List.of(Map.of("type", "TOGETHER", "players", ids(4, 5)), Map.of("type", "APART", "players", ids(4, 5))),
-                "starters", ids(4, 7, 9, 12, 14));
+                "combinations", List.of(Map.of("type", "TOGETHER", "players", ids(30, 0)), Map.of("type", "APART", "players", ids(30, 0))),
+                "starters", ids(30, 2, 15, 12, 7));
         String p = call("POST", "/api/v1/games/" + id + "/rotation/proposal", coach, Map.of("settings", settings), 200);
         assertNull(JsonPath.read(p, "$.planned"));
         List<String> codes = JsonPath.read(p, "$.conflicts[*].code");
         assertTrue(codes.containsAll(List.of("CONTRADICTORY_COMBINATIONS", "STARTER_UNAVAILABLE")), codes.toString());
         // Saisie invalide refusée par le serveur
-        call("POST", "/api/v1/games/" + id + "/rotation/proposal", coach, Map.of("settings", Map.of("starters", ids(4, 7))), 422);
+        call("POST", "/api/v1/games/" + id + "/rotation/proposal", coach, Map.of("settings", Map.of("starters", ids(30, 2))), 422);
         call("POST", "/api/v1/games/" + id + "/rotation/proposal", coach, Map.of("settings", Map.of("positionRules", List.of(Map.of("position", "gardien", "min", 1)))), 422);
     }
 }

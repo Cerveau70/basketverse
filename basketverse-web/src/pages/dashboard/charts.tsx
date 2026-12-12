@@ -24,7 +24,7 @@ export function PositionCoverageChart({ positions, min }: { positions: Positions
     <>
       <div className="h-56">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }} barCategoryGap="28%" title="Joueurs disponibles par poste — flèches gauche et droite pour parcourir les valeurs">
+          <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }} barCategoryGap="28%" title="Joueurs disponibles par poste (flèches gauche et droite pour parcourir les valeurs)">
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="name" {...axis} interval={0} />
             <YAxis allowDecimals={false} {...axis} />
@@ -37,13 +37,13 @@ export function PositionCoverageChart({ positions, min }: { positions: Positions
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>Joueurs disponibles par poste (minimum {min} au poste principal)</caption>
         <thead><tr><th>Poste</th><th>Poste principal</th><th>Polyvalents</th><th>Sous-effectif</th></tr></thead>
         <tbody>
           {positions.map((p) => <tr key={p.code}><td>{p.label}</td><td>{p.main}</td><td>{p.versatile}</td><td>{p.understaffed ? 'oui' : 'non'}</td></tr>)}
         </tbody>
-      </table>
+      </table></div>
     </>
   );
 }
@@ -61,7 +61,7 @@ export function ProgressChart({ points }: { points: { date: string; value: numbe
     <>
       <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }} title="Moyenne des évaluations — flèches gauche et droite pour parcourir les valeurs">
+          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }} title="Moyenne des évaluations (flèches gauche et droite pour parcourir les valeurs)">
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="week" {...axis} />
             <YAxis domain={[lo, hi]} ticks={ticks} tickFormatter={(v: number) => v.toFixed(1).replace('.', ',')} {...axis} />
@@ -72,10 +72,10 @@ export function ProgressChart({ points }: { points: { date: string; value: numbe
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>Moyenne des évaluations</caption>
         <tbody>{data.map((d) => <tr key={d.week}><th>{d.week}</th><td>{d.value}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </>
   );
 }

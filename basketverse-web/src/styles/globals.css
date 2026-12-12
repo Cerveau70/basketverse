@@ -1,73 +1,90 @@
 @import "tailwindcss";
 
 /*
- * Design system BASKETVERSE (§12) — identité noir / blanc / orange basketball.
+ * Design system BASKETVERSE (§12) — identité bleu / blanc / rouge, inspirée des codes de la NBA.
  * Les variables --bv-* sont la source unique : le thème JavaFX (basketverse.css) reprend
- * les mêmes valeurs (NF-10). Thème sombre par défaut, thème clair via [data-theme="light"].
+ * les mêmes valeurs (NF-10). Thème clair par défaut (posé par theme/preferences.ts) ;
+ * data-theme="dark" peut aussi être posé sur un bloc (menu, bandeaux) pour y garder le bleu marine.
  */
+[data-theme="dark"],
 :root {
   --bv-orange-50: #fff4ea;
   --bv-orange-400: #ff8f26;
   --bv-orange-500: #ff7a00;
   --bv-orange-600: #e06a00;
   --bv-orange-700: #a14c00;
+  --bv-blue: #17408b;
+  --bv-red: #c9082a;
 
-  --background: #0b0b0c;
-  --foreground: #f5f5f5;
-  --card: #141416;
-  --card-foreground: #f5f5f5;
-  --popover: #18181b;
-  --popover-foreground: #f5f5f5;
-  --muted: #1c1c1f;
-  --muted-foreground: #a1a1aa;
-  --accent: #232327;
-  --accent-foreground: #f5f5f5;
-  --border: #2a2a2e;
-  --input: #68686f; /* contour des champs ≥ 3:1 (WCAG 1.4.11) */
-  --primary: var(--bv-orange-500);
-  /* Séries de graphiques (identité), validées daltonisme et contraste sur la surface des cartes */
-  --chart-1: #f27200;
-  --chart-2: #0ea5e9;
-  --primary-foreground: #111111;
-  --secondary: #232327;
-  --secondary-foreground: #f5f5f5;
-  --destructive: #f87171;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --ring: var(--bv-orange-500);
+  --background: #071226;
+  --foreground: #f4f7fc;
+  --card: #0d1d3a;
+  --popover: #11244a;
+  --muted: #132749;
+  --accent: #1a3260;
+  --border: #24406f;
+  --input: #6b83ad;
+  --primary: #7db0ff;
+  --success: #3ddc84;
+  --warning: #fbbf24;
+  --destructive: #ff8a90;
+  --sidebar: #0a1a38;
+  --muted-foreground: #a9b8d3;
+  --primary-foreground: #06122a;
+  --card-foreground: #f4f7fc;
+  --popover-foreground: #f4f7fc;
+  --accent-foreground: #f4f7fc;
+  --secondary: #1a3260;
+  --secondary-foreground: #f4f7fc;
+  --ring: #7db0ff;
+  /* Boutons d'action pleins : bleu vif, texte blanc (≥ 4,5:1) */
+  --cta: #1d5fd1;
+  --cta-foreground: #ffffff;
+  /* Séries de graphiques : bleu puis rouge, distinctes aussi en luminosité */
+  --chart-1: #5b9bff;
+  --chart-2: #f0445c;
   --radius: 0.625rem;
-  --sidebar: #0f0f11;
 
   --bv-motion: 1;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --background: #fafafa;
-  --foreground: #0b0b0c;
+  --background: #f3f6fb;
+  --foreground: #0b1a33;
   --card: #ffffff;
-  --card-foreground: #0b0b0c;
   --popover: #ffffff;
-  --popover-foreground: #0b0b0c;
-  --muted: #f1f1f3;
-  --muted-foreground: #52525b;
-  --accent: #f4f4f5;
-  --accent-foreground: #0b0b0c;
-  --border: #e4e4e7;
-  --input: #8a8a93; /* contour des champs ≥ 3:1 (WCAG 1.4.11) */
-  --primary: var(--bv-orange-700); /* ≥ 4,5:1 sur blanc et sur ses fonds teintés à 15 % (NF-07) */
-  --ring: var(--bv-orange-700); /* indicateur de focus ≥ 3:1 sur fond clair (WCAG 1.4.11) */
-  --chart-1: #e06a00; /* graphique, pas du texte : 3:1 suffit (WCAG 1.4.11) */
-  --chart-2: #0284c7;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #0b0b0c;
+  --muted: #e9eef7;
+  --accent: #e3eaf6;
+  --border: #d3dcec;
+  --input: #7886a1;
+  --primary: #17408b;
+  --success: #0f6b32;
+  --warning: #805000;
+  --destructive: #b3082a;
   --sidebar: #ffffff;
-  /* Teintes assombries : contraste AA du texte d'état sur fond clair et sur ses fonds teintés (NF-07) */
-  --success: #137337;
-  --warning: #8c5900;
-  --destructive: #bf1f1f;
+  --muted-foreground: #48587a;
+  --primary-foreground: #ffffff;
+  --card-foreground: #0b1a33;
+  --popover-foreground: #0b1a33;
+  --accent-foreground: #0b1a33;
+  --secondary: #e3eaf6;
+  --secondary-foreground: #0b1a33;
+  --ring: #17408b;
+  --cta: #17408b;
+  --cta-foreground: #ffffff;
+  --chart-1: #17408b;
+  --chart-2: #e0324c;
   color-scheme: light;
+}
+
+/* Application générée : sa couleur reste l'accent, y compris dans les blocs bleu marine (F-GEN-04) */
+[data-app-accent],
+[data-app-accent] [data-theme="dark"] {
+  --primary: var(--app-accent);
+  --ring: var(--app-accent);
+  --cta: var(--app-accent);
+  --cta-foreground: var(--app-accent-ink);
 }
 
 @theme inline {
@@ -93,6 +110,12 @@
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-orange: var(--bv-orange-500);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-nba-blue: var(--bv-blue);
+  --color-nba-red: var(--bv-red);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -146,3 +169,9 @@
 
 @keyframes bv-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .bv-enter { animation: bv-fade-in 220ms ease-out both; }
+
+/* Logo du bandeau : léger flottement ; ballon qui rebondit (chargements, états vides) */
+@keyframes bv-float { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-7px) rotate(1.5deg); } }
+.bv-float { animation: bv-float 5s ease-in-out infinite; }
+@keyframes bv-bounce { 0%, 100% { transform: translateY(0) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 50% { transform: translateY(-110%) scale(1); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } }
+.bv-bounce { animation: bv-bounce 0.9s infinite; }

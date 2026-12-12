@@ -2,11 +2,13 @@
  * Entraînements (F-ENT-01 à 04). Encadrement : calendrier et programmes hebdomadaires, bibliothèque d'exercices,
  * assignations. Joueur : « Mes exercices » (auto-entraînement et suivi de réalisation) et calendrier de l'équipe.
  */
-import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock, Dumbbell, Loader2, Pencil, Plus, Search, Send, Trash2, Users } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock, Dumbbell, Loader2, Pencil, Plus, Search, Send, Trash2, TriangleAlert, Trophy, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { describeError } from '@/api/client';
 import { useCurrentTeam } from '@/auth/session';
+import { CountUp } from '@/components/nba/CountUp';
+import { SectionTitle } from '@/components/nba/SectionTitle';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,7 +19,13 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useSportProfile, type SportProfile } from '@/sport/useSportProfile';
+import { TeamCrest } from '@/components/sport/TeamCrest';
+import { gamesApi, type GameView } from './games/gamesApi';
+import { PlayerPhoto } from './roster/PlayerPhoto';
+import { DrillCourt } from './training/DrillCourt';
 import { ExerciseDialog } from './training/ExerciseDialog';
+import { SessionProfile } from './training/SessionProfile';
+import { KIND_STYLE, LOAD_LABEL, loadLevel, matchAdvice, phaseMeta, sessionGaps, sessionLoad } from './training/sessionPlan';
 import {
   addDays, DIFFICULTY, frDay, frTime, iso, minutes, mondayOf, parseIso, trainingApi,
   type AssignmentView, type ExerciseView, type ProgramView, type SessionView,
@@ -33,7 +41,58 @@ function skillLabels(profile: SportProfile | null, codes: string[]): string[] {
 
 // ---------------------------------------------------------------- Calendrier et programmes (F-ENT-03)
 
-function CalendarTab({ teamId, canWrite }: { teamId: string; canWrite: boolean }) {
+/** Séance détaillée, dans l'ordre du terrain : chaque bloc avec sa phase, sa durée et son schéma. */
+function SessionBoard({ session, exercises, sportCode, games }: { session: SessionView; exercises: ExerciseView[]; sportCode: string; games: GameView[] }) {
+  const load = sessionLoad(session.phases);
+  const advice = matchAdvice(session.date, load, games);
+  const gaps = sessionGaps(session.phases);
+  let clock = 0;
+  return (
+    <section aria-label={`Déroulé de la séance ${session.title}`} className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div data-theme="dark" className="grid gap-4 bg-[#071226] p-5 text-white md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-end">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-white/75">{frDay(session.date, { weekday: 'long', day: 'numeric', month: 'long' })}{session.startTime ? ` · ${frTime(session.startTime)}` : ''}</p>
+          <h2 className="mt-1 text-2xl font-black uppercase leading-none tracking-tight sm:text-3xl">{session.title}</h2>
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/85"><span>{minutes(session.totalMinutes)}</span><span>{LOAD_LABEL[loadLevel(load)]}</span>{session.place && <span>{session.place}</span>}</p>
+          {advice && <p className={cn('mt-3 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold', advice.warn ? 'bg-nba-red' : 'bg-white/10')}>{advice.warn && <TriangleAlert className="size-4" aria-hidden="true" />}{advice.label}</p>}
+          {gaps.length > 0 && <p className="mt-2 text-sm text-[#ffb3bd]">À compléter : {gaps.join(', ').toLowerCase()}.</p>}
+        </div>
+        <SessionProfile phases={session.phases} labels className="h-24" />
+      </div>
+      <ol className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4 p-5">
+        {session.blocks.map((b, i) => {
+          const start = clock;
+          clock += b.durationMin;
+          const ex = exercises.find((e) => e.id === b.exerciseId);
+          const kind = KIND_STYLE[phaseMeta(b.phaseCode).kind];
+          return (
+            <li key={i} data-play-card className="flex flex-col overflow-hidden rounded-lg border">
+              <div className="relative">
+                <DrillCourt exercise={ex ?? { skills: b.phaseCode === 'game_situations' ? ['passing'] : b.phaseCode === 'defensive_drills' ? ['steal'] : [] }} sportCode={sportCode} />
+                <span className="absolute left-2 top-2 rounded bg-[#071226]/90 px-2 py-0.5 text-xs font-bold tabular-nums text-white">{start}′ à {clock}′</span>
+              </div>
+              <span aria-hidden="true" className="h-1" style={{ background: kind.color }} />
+              <div className="p-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{session.phases.find((p) => p.phaseCode === b.phaseCode)?.label ?? b.phaseCode}</p>
+                <p className="font-bold leading-tight">{b.exerciseName ?? b.title}</p>
+                {(b.notes ?? ex?.objective) && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{b.notes ?? ex?.objective}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {[...new Set(session.phases.filter((p) => p.minutes > 0).map((p) => phaseMeta(p.phaseCode).kind))].map((k) => <li key={k} className="flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: KIND_STYLE[k].color }} />{KIND_STYLE[k].label}</li>)}
+          <li>Hauteur : intensité type de la phase</li>
+        </ul>
+        <Button asChild size="sm" variant="outline"><Link to={`/entrainements/seance/${session.id}`}>{session.editable ? <><Pencil />Modifier la séance</> : 'Ouvrir la séance'}</Link></Button>
+      </div>
+    </section>
+  );
+}
+
+function CalendarTab({ teamId, sportCode, canWrite }: { teamId: string; sportCode: string; canWrite: boolean }) {
   const [params, setParams] = useSearchParams();
   const monday = mondayOf(params.get('semaine') ? parseIso(params.get('semaine') as string) : new Date());
   const from = iso(monday);
@@ -43,6 +102,23 @@ function CalendarTab({ teamId, canWrite }: { teamId: string; canWrite: boolean }
   const [error, setError] = useState<string | null>(null);
   const [programDialog, setProgramDialog] = useState<ProgramView | 'new' | null>(null);
   const navigate = useNavigate();
+  const [games, setGames] = useState<GameView[]>([]);
+  const [exercises, setExercises] = useState<ExerciseView[]>([]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [upcoming, setUpcoming] = useState<SessionView | null>(null);
+  const empty = sessions?.length === 0;
+  // Semaine sans séance : la prochaine séance programmée, dans le mois qui suit
+  useEffect(() => {
+    if (!empty) return;
+    let alive = true;
+    trainingApi.sessions(teamId, to, iso(addDays(parseIso(to), 28))).then((l) => alive && setUpcoming([...l].sort((a, b) => a.date.localeCompare(b.date))[0] ?? null)).catch(() => undefined);
+    return () => { alive = false; };
+  }, [empty, teamId, to]);
+  // Matchs et exercices enrichissent la semaine ; leur absence (droits) ne bloque pas le calendrier
+  useEffect(() => {
+    gamesApi.list(teamId).then(setGames).catch(() => setGames([]));
+    trainingApi.exercises(teamId).then(setExercises).catch(() => setExercises([]));
+  }, [teamId]);
 
   const reload = useCallback(() => {
     setSessions(null);
@@ -56,6 +132,10 @@ function CalendarTab({ teamId, canWrite }: { teamId: string; canWrite: boolean }
   const goWeek = (n: number) => setParams((p) => { p.set('semaine', iso(addDays(monday, 7 * n))); return p; });
   const days = Array.from({ length: 7 }, (_, i) => iso(addDays(monday, i)));
   const today = iso(new Date());
+  const weekGames = games.filter((g) => g.date >= from && g.date <= to);
+  const shown = sessions?.find((s) => s.id === picked) ?? sessions?.find((s) => s.date >= today) ?? sessions?.[0] ?? (empty ? upcoming : null);
+  const weekMinutes = (sessions ?? []).reduce((a, s) => a + s.totalMinutes, 0);
+  const weekLoad = (sessions ?? []).reduce((a, s) => a + sessionLoad(s.phases), 0);
 
   return (
     <div className="grid gap-4">
@@ -68,23 +148,21 @@ function CalendarTab({ teamId, canWrite }: { teamId: string; canWrite: boolean }
       </div>
       {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
-      <Card>
-        <CardContent className="flex flex-wrap items-center gap-3 p-4">
-          <CalendarDays className="size-5 text-primary" aria-hidden="true" />
-          {program ? (
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">Programme : {program.name}</p>
-              {program.goals && <p className="text-sm text-muted-foreground">{program.goals}</p>}
-              <p className="text-sm text-muted-foreground">{program.sessionCount} séance{program.sessionCount > 1 ? 's' : ''} · {minutes(program.totalMinutes)} d'entraînement dans la semaine</p>
-            </div>
-          ) : (
-            <p className="flex-1 text-sm text-muted-foreground">Aucun programme pour cette semaine.</p>
-          )}
-          {canWrite && (
-            <Button variant="outline" size="sm" onClick={() => setProgramDialog(program ?? 'new')}>{program ? <><Pencil />Modifier</> : <><Plus />Programme de la semaine</>}</Button>
-          )}
-        </CardContent>
-      </Card>
+      <section data-theme="dark" aria-label="Programme de la semaine" className="relative overflow-hidden rounded-xl bg-[#071226] text-white">
+        <div aria-hidden="true" className="absolute inset-y-0 right-0 w-2/3 bg-gradient-to-l from-nba-blue to-transparent" />
+        <div className="relative flex flex-wrap items-center gap-x-8 gap-y-4 p-5">
+          <div className="min-w-60 flex-1">
+            <p className="text-xs font-bold uppercase tracking-widest text-white/75">Programme de la semaine</p>
+            <p className="mt-1 text-xl font-black uppercase leading-tight tracking-tight">{program ? program.name : 'Aucun programme'}</p>
+            {program?.goals && <p className="mt-1 text-sm text-white/85">{program.goals}</p>}
+          </div>
+          {([['Séances', sessions?.length ?? 0], ['Minutes', weekMinutes], ['Charge', weekLoad], ['Matchs', weekGames.length]] as const).map(([label, v]) => (
+            <p key={label} className="text-center" title={label === 'Charge' ? 'Minutes pondérées par l\'intensité type de chaque phase' : undefined}><span className="block text-3xl font-black leading-none"><CountUp value={v} /></span><span className="text-[11px] font-bold uppercase tracking-wider text-white/75">{label}</span></p>
+          ))}
+          {canWrite && <Button size="sm" className="bg-white text-nba-blue hover:bg-white/90" onClick={() => setProgramDialog(program ?? 'new')}>{program ? <><Pencil />Modifier</> : <><Plus />Programme</>}</Button>}
+        </div>
+        <div aria-hidden="true" className="relative flex h-1"><span className="flex-1 bg-nba-blue" /><span className="flex-1 bg-white" /><span className="flex-1 bg-nba-red" /></div>
+      </section>
 
       {sessions === null ? (
         <Card className="grid h-40 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label="Chargement" /></Card>
@@ -93,26 +171,37 @@ function CalendarTab({ teamId, canWrite }: { teamId: string; canWrite: boolean }
           {days.map((d) => {
             const list = sessions.filter((s) => s.date === d);
             return (
-              <li key={d} className={cn('min-h-28 rounded-lg border p-2', d === today && 'border-primary')}>
-                <p className={cn('mb-2 text-xs font-medium capitalize', d === today ? 'text-primary' : 'text-muted-foreground')}>{frDay(d, { weekday: 'short', day: 'numeric' })}</p>
+              <li key={d} className={cn('flex min-h-40 flex-col rounded-lg border bg-card p-2', d === today && 'border-2 border-nba-red')}>
+                <p className="mb-2 flex items-baseline justify-between"><span className="text-xs font-bold uppercase text-muted-foreground">{d === today ? 'Aujourd\'hui' : frDay(d, { weekday: 'short' })}</span><span className="text-xl font-black leading-none">{Number(d.slice(8))}</span></p>
                 <ul className="grid gap-1.5">
+                  {weekGames.filter((g) => g.date === d).map((g) => (
+                    <li key={g.id}>
+                      <Link to={`/matchs/${g.id}`} className="block rounded-md bg-nba-red p-2 text-xs text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                        <span className="mb-1 flex items-center gap-1 font-bold"><Trophy className="size-3 shrink-0" aria-hidden="true" />{g.startTime ? frTime(g.startTime) : 'Match'}</span>
+                        <span className="flex items-center gap-1.5"><TeamCrest name={g.opponent.name} className="size-6" /><span className="min-w-0 font-semibold leading-tight">{g.home ? 'vs' : '@'} {g.opponent.name}</span></span>
+                      </Link>
+                    </li>
+                  ))}
                   {list.map((s) => (
                     <li key={s.id}>
-                      <Link to={`/entrainements/seance/${s.id}`} className="block rounded-md bg-primary/10 p-2 text-xs outline-none hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-ring">
-                        <span className="block font-semibold">{s.title}</span>
-                        <span className="block text-muted-foreground">{frTime(s.startTime)}{s.startTime ? ' · ' : ''}{minutes(s.totalMinutes)}</span>
-                      </Link>
+                      <button type="button" aria-pressed={shown?.id === s.id} onClick={() => setPicked(s.id)} className={cn('block w-full rounded-md border p-2 text-left text-xs transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-ring', shown?.id === s.id ? 'border-primary bg-primary/10' : 'bg-background')}>
+                        <span className="block font-bold leading-tight">{s.title}</span>
+                        <span className="mb-1.5 block text-muted-foreground">{frTime(s.startTime)}{s.startTime ? ' · ' : ''}{minutes(s.totalMinutes)}</span>
+                        <SessionProfile phases={s.phases} className="h-7" />
+                      </button>
                     </li>
                   ))}
                 </ul>
                 {canWrite && list.length === 0 && (
-                  <Link to={`/entrainements/seance/nouvelle?date=${d}`} className="mt-1 hidden text-xs text-muted-foreground hover:text-primary md:block">+ séance</Link>
+                  <Link to={`/entrainements/seance/nouvelle?date=${d}`} className="mt-auto rounded-md border border-dashed py-1.5 text-center text-xs text-muted-foreground hover:border-primary hover:text-primary">Ajouter une séance</Link>
                 )}
               </li>
             );
           })}
         </ol>
       )}
+      {shown && empty && <SectionTitle className="mb-0 mt-2">Prochaine séance</SectionTitle>}
+      {shown && <SessionBoard session={shown} exercises={exercises} sportCode={sportCode} games={games} />}
 
       {programDialog && (
         <ProgramDialog teamId={teamId} weekStart={from} program={programDialog === 'new' ? null : programDialog}
@@ -159,12 +248,43 @@ function ProgramDialog({ teamId, weekStart, program, onClose, onSaved }: { teamI
 
 // ---------------------------------------------------------------- Bibliothèque d'exercices (F-ENT-02, F-ENT-03)
 
-function ExercisesTab({ teamId, profile, canWrite }: { teamId: string; profile: SportProfile; canWrite: boolean }) {
+const LEVEL = ({ n }: { n: number }) => <span className="flex items-center gap-1.5" title={`Difficulté : ${DIFFICULTY[n] ?? n}`}><span className="flex gap-0.5" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <span key={i} className={cn('h-3 w-1.5 -skew-x-12 rounded-[1px]', i <= n ? 'bg-nba-red' : 'bg-muted-foreground/25')} />)}</span>{DIFFICULTY[n]}</span>;
+
+/** Fiche de l'exercice, telle qu'on l'explique au bord du terrain. */
+function ExerciseSheet({ exercise: e, profile, sportCode, onClose }: { exercise: ExerciseView; profile: SportProfile; sportCode: string; onClose: () => void }) {
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[92dvh] max-w-4xl overflow-y-auto">
+        <DialogTitle className="text-2xl font-black uppercase tracking-tight">{e.name}</DialogTitle>
+        <DialogDescription>{e.objective ?? 'Exercice de la bibliothèque'}</DialogDescription>
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <div className="grid content-start gap-2">
+            <DrillCourt exercise={e} sportCode={sportCode} playing className="rounded-lg" />
+            <p className="text-xs text-muted-foreground">{e.tacticSystemId ? 'Système relié à l\'exercice.' : 'Schéma type de la compétence travaillée. Reliez un système du tableau tactique pour montrer le vôtre.'} Trait plein : déplacement, zigzag : dribble, pointillé : passe ou tir.</p>
+            <p className="flex flex-wrap gap-3 text-sm">
+              {e.tacticSystemId && <Link className="font-semibold text-primary hover:underline" to={`/tactique/${e.tacticSystemId}`}>Ouvrir le schéma</Link>}
+              {e.mediaId && <Link className="font-semibold text-primary hover:underline" to={`/video/${e.mediaId}`}>Voir la vidéo</Link>}
+            </p>
+          </div>
+          <div className="grid content-start gap-4 text-sm">
+            <p className="flex flex-wrap gap-x-4 gap-y-2"><span className="flex items-center gap-1.5 font-semibold"><Clock className="size-4" aria-hidden="true" />{e.durationMin} min</span>{(e.playersMin || e.playersMax) && <span className="flex items-center gap-1.5 font-semibold"><Users className="size-4" aria-hidden="true" />{e.playersMin ?? '?'} à {e.playersMax ?? '?'}</span>}<LEVEL n={e.difficulty} /></p>
+            {([['Déroulement', e.description], ['Consignes', e.instructions]] as const).map(([k, v]) => v && <div key={k}><h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{k}</h3><p className="mt-1 whitespace-pre-line">{v}</p></div>)}
+            {e.successCriteria && <div className="rounded-lg bg-nba-blue p-3 text-white"><h3 className="text-xs font-bold uppercase tracking-wider text-white/85">Réussi si</h3><p className="mt-1 font-medium">{e.successCriteria}</p></div>}
+            <div className="flex flex-wrap gap-1">{skillLabels(profile, e.skills).map((s) => <Badge key={s} variant="secondary">{s}</Badge>)}</div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ExercisesTab({ teamId, sportCode, profile, canWrite }: { teamId: string; sportCode: string; profile: SportProfile; canWrite: boolean }) {
   const [list, setList] = useState<ExerciseView[] | null>(null);
   const [query, setQuery] = useState('');
   const [skill, setSkill] = useState('');
   const [editing, setEditing] = useState<ExerciseView | 'new' | null>(null);
   const [assigning, setAssigning] = useState<ExerciseView | null>(null);
+  const [opened, setOpened] = useState<ExerciseView | null>(null);
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
 
   const reload = useCallback(() => { void trainingApi.exercises(teamId).then(setList).catch((e) => setMessage({ error: true, text: describeError(e) })); }, [teamId]);
@@ -189,25 +309,25 @@ function ExercisesTab({ teamId, profile, canWrite }: { teamId: string; profile: 
       </div>
       {message && <p role={message.error ? 'alert' : 'status'} className={cn('rounded-md px-3 py-2 text-sm', message.error ? 'bg-destructive/10 text-destructive' : 'bg-muted')}>{message.text}</p>}
       {list === null ? <Card className="grid h-40 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label="Chargement" /></Card> : (
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((e) => (
             <li key={e.id}>
-              <Card className="h-full">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">{e.name}</CardTitle>
+              <Card data-play-card className="relative flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl motion-reduce:hover:translate-y-0">
+                <button type="button" aria-label={`Ouvrir ${e.name}`} onClick={() => setOpened(e)} className="absolute inset-0 z-[1] rounded-xl focus-visible:outline-2 focus-visible:outline-ring" />
+                <DrillCourt exercise={e} sportCode={sportCode} />
+                <CardHeader className="pb-2 pt-4">
+                  <CardTitle className="text-lg font-black uppercase leading-tight tracking-tight">{e.name}</CardTitle>
                   {e.objective && <CardDescription>{e.objective}</CardDescription>}
                 </CardHeader>
-                <CardContent className="grid gap-2 text-sm">
-                  <p className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
+                <CardContent className="grid flex-1 content-between gap-3 text-sm">
+                  <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
                     <span className="flex items-center gap-1"><Clock className="size-3.5" />{e.durationMin} min</span>
-                    {(e.playersMin || e.playersMax) && <span className="flex items-center gap-1"><Users className="size-3.5" />{e.playersMin ?? '?'}–{e.playersMax ?? '?'} joueurs</span>}
-                    <span>{DIFFICULTY[e.difficulty]}</span>
-                    {e.tacticSystemId && <Link className="text-primary hover:underline" to={`/tactique/${e.tacticSystemId}`}>Schéma</Link>}
-                    {e.mediaId && <Link className="text-primary hover:underline" to={`/video/${e.mediaId}`}>Vidéo</Link>}
+                    {(e.playersMin || e.playersMax) && <span className="flex items-center gap-1"><Users className="size-3.5" />{e.playersMin ?? '?'} à {e.playersMax ?? '?'} joueurs</span>}
+                    <LEVEL n={e.difficulty} />
                   </p>
                   <div className="flex flex-wrap gap-1">{skillLabels(profile, e.skills).map((s) => <Badge key={s} variant="secondary">{s}</Badge>)}</div>
                   {canWrite && (
-                    <div className="mt-1 flex gap-1">
+                    <div className="relative z-[2] mt-1 flex gap-1">
                       <Button size="sm" variant="outline" onClick={() => setAssigning(e)}><Send />Assigner</Button>
                       <Button size="icon" variant="ghost" aria-label={`Modifier ${e.name}`} onClick={() => setEditing(e)}><Pencil /></Button>
                       <Button size="icon" variant="ghost" className="text-destructive" aria-label={`Supprimer ${e.name}`}
@@ -221,6 +341,7 @@ function ExercisesTab({ teamId, profile, canWrite }: { teamId: string; profile: 
           {shown.length === 0 && <li className="text-sm text-muted-foreground">Aucun exercice ne correspond.</li>}
         </ul>
       )}
+      {opened && <ExerciseSheet exercise={opened} profile={profile} sportCode={sportCode} onClose={() => setOpened(null)} />}
       <ExerciseDialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} teamId={teamId} profile={profile}
         exercise={editing === 'new' ? null : editing} onSaved={(e) => { setMessage({ error: false, text: `« ${e.name} » enregistré.` }); reload(); }} />
       {assigning && <AssignDialog teamId={teamId} exercise={assigning} onClose={() => setAssigning(null)}
@@ -283,13 +404,15 @@ function AssignDialog({ teamId, exercise, onClose, onDone }: { teamId: string; e
 
 function AssignmentsTab({ teamId }: { teamId: string }) {
   const [list, setList] = useState<AssignmentView[] | null>(null);
+  const { players } = useRoster(teamId);
   const reload = useCallback(() => { void trainingApi.assignments(teamId).then(setList); }, [teamId]);
   useEffect(reload, [reload]);
   if (!list) return <Card className="grid h-40 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label="Chargement" /></Card>;
   const todo = list.filter((a) => a.status === 'ASSIGNED');
   const done = list.filter((a) => a.status === 'DONE');
   const row = (a: AssignmentView) => (
-    <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm">
+    <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 text-sm">
+      <PlayerPhoto playerId={a.playerId} hasPhoto={players?.find((p) => p.id === a.playerId)?.hasPhoto ?? false} name={a.playerName} className="size-11 ring-2 ring-border" />
       {a.status === 'DONE' ? <CheckCircle2 className="size-5 text-success" aria-label="Réalisé" /> : <Circle className={cn('size-5', a.overdue ? 'text-destructive' : 'text-muted-foreground')} aria-label={a.overdue ? 'En retard' : 'À faire'} />}
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{a.exercise.name}</span>
@@ -302,8 +425,8 @@ function AssignmentsTab({ teamId }: { teamId: string }) {
   );
   return (
     <div className="grid gap-4">
-      <section className="grid gap-2"><h2 className="font-semibold">À réaliser ({todo.length})</h2><ul className="grid gap-2">{todo.map(row)}</ul></section>
-      <section className="grid gap-2"><h2 className="font-semibold">Réalisés ({done.length})</h2><ul className="grid gap-2">{done.map(row)}</ul></section>
+      <section className="grid gap-2"><SectionTitle>À réaliser ({todo.length})</SectionTitle><ul className="grid gap-2">{todo.map(row)}</ul></section>
+      <section className="grid gap-2"><SectionTitle>Réalisés ({done.length})</SectionTitle><ul className="grid gap-2">{done.map(row)}</ul></section>
       {list.length === 0 && <p className="text-sm text-muted-foreground">Aucun exercice assigné. Assignez-en depuis la bibliothèque.</p>}
     </div>
   );
@@ -334,7 +457,9 @@ function MyExercises({ teamId, profile }: { teamId: string; profile: SportProfil
         const e = a.exercise;
         const done = a.status === 'DONE';
         return (
-          <Card key={a.id} className={cn(done && 'opacity-80')}>
+          <Card key={a.id} data-play-card className={cn('overflow-hidden md:grid md:grid-cols-[18rem_minmax(0,1fr)]', done && 'opacity-80')}>
+            <DrillCourt exercise={e} sportCode={profile?.code} className="md:h-full" />
+            <div>
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-center gap-2">
                 <CardTitle className="text-base">{e.name}</CardTitle>
@@ -366,6 +491,7 @@ function MyExercises({ teamId, profile }: { teamId: string; profile: SportProfil
                   : <Button size="sm" onClick={() => void mark(a, true)}><CheckCircle2 />J'ai réalisé cet exercice</Button>}
               </div>
             </CardContent>
+            </div>
           </Card>
         );
       })}
@@ -404,8 +530,8 @@ export function TrainingPage() {
             </>
           )}
         </TabsList>
-        <TabsContent value="calendrier"><CalendarTab teamId={team.id} canWrite={canWrite} /></TabsContent>
-        {staff && profile && <TabsContent value="exercices"><ExercisesTab teamId={team.id} profile={profile} canWrite={canWrite} /></TabsContent>}
+        <TabsContent value="calendrier"><CalendarTab teamId={team.id} sportCode={team.sport.code} canWrite={canWrite} /></TabsContent>
+        {staff && profile && <TabsContent value="exercices"><ExercisesTab teamId={team.id} sportCode={team.sport.code} profile={profile} canWrite={canWrite} /></TabsContent>}
         {staff && <TabsContent value="assignations"><AssignmentsTab teamId={team.id} /></TabsContent>}
         {!staff && <TabsContent value="mes-exercices"><MyExercises teamId={team.id} profile={profile} /></TabsContent>}
       </Tabs>

@@ -17,6 +17,10 @@ import { commit, createHistory, redo, undo, type History } from '@/engine/tactic
 import { exportCanvasPng, exportPdf } from '@/native/exports';
 import { ExportVideoDialog } from './ExportVideoDialog';
 import { AnnotatedPlayer, type PlayerController } from './AnnotatedPlayer';
+import { cn } from '@/lib/utils';
+import { useRoster } from '../useRoster';
+import { clipsOf } from './gameTags';
+import { GameTagPanel, GameTracks } from './GameTagPanel';
 import { AnnotationPanel } from './AnnotationPanel';
 import { CommentaryPanel } from './CommentaryPanel';
 import {
@@ -50,9 +54,14 @@ export function VideoAnalysisPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [discard, setDiscard] = useState<(() => void) | null>(null);
   const player = useRef<PlayerController | null>(null);
-  const [tab, setTab] = useState<'overlays' | 'sound'>('overlays');
+  const [tab, setTab] = useState<'actions' | 'overlays' | 'sound'>('actions');
   const [commentarySrc, setCommentarySrc] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+
+  const { players } = useRoster(video?.teamId);
+  // Lecture enchaînée des actions choisies
+  const [reel, setReel] = useState<{ clips: ReturnType<typeof clipsOf>; i: number } | null>(null);
+  const duration = (video?.durationMs ?? 0) / 1000;
 
   const editable = video?.editable ?? false;
   const fps = video?.fps ?? DEFAULT_FPS;
@@ -117,6 +126,27 @@ export function VideoAnalysisPage() {
     apply((d) => placeKeyframe(d, selectedId, x, y, t, 0.5 / fps));
   }, [apply, selectedId, fps]);
 
+  const onTag = useCallback((label: string, color: string) => apply((d) => addMarker(d, player.current?.time() ?? 0, label, color)), [apply]);
+
+  useEffect(() => {
+    const clip = reel?.clips[reel.i];
+    if (!reel || !clip) return;
+    player.current?.seek(clip.from);
+    player.current?.play();
+    const started = performance.now();
+    const id = setInterval(() => {
+      // Le saut vers la séquence suivante n'est pas instantané : on laisse la vidéo s'y placer
+      if (performance.now() - started < 500 || (player.current?.time() ?? 0) < clip.to) return;
+      if (reel.i + 1 < reel.clips.length) setReel({ clips: reel.clips, i: reel.i + 1 });
+      else {
+        player.current?.pause();
+        setReel(null);
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [reel]);
+  const seekTo = (t: number) => { setReel(null); player.current?.seek(t); };
+
   const save = useCallback(async () => {
     if (!editable) return;
     const issues = problems(doc);
@@ -179,7 +209,7 @@ export function VideoAnalysisPage() {
         : await exportPdf({
           title: 'Fiche d\'analyse vidéo', subtitle: video.title,
           pages: [{
-            title: `${doc.title} — ${formatTime(t)}`,
+            title: `${doc.title} · ${formatTime(t)}`,
             details: [
               `Vidéo : ${video.title} · image ${c.frame()} · zoom ${c.viewport().scale.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}×`,
               ...doc.markers.slice(0, 6).map((m) => `Marqueur ${formatTime(m.t)} : ${m.label}`),
@@ -225,7 +255,7 @@ export function VideoAnalysisPage() {
             guarded(() => open(a));
           }}>
             {current.id === null && <option value="">{doc.title} (nouvelle)</option>}
-            {annotations.map((a) => <option key={a.id} value={a.id}>{a.title} — {a.overlays.length} surimpression{a.overlays.length > 1 ? 's' : ''}</option>)}
+            {annotations.map((a) => <option key={a.id} value={a.id}>{a.title} · {a.overlays.length} surimpression{a.overlays.length > 1 ? 's' : ''}</option>)}
           </select>
         </label>
         {editable && (
@@ -235,6 +265,7 @@ export function VideoAnalysisPage() {
             <Button variant="outline" size="sm" onClick={() => guarded(() => open(null))}><Plus />Nouvelle</Button>
           </>
         )}
+        {tab === 'overlays' && (
         <label className="flex items-center gap-1.5 text-sm text-muted-foreground" title="Repli prévu au §17 si la courbe lissée s'écarte du mouvement">
           Interpolation
           <select className={select} value={doc.interpolation} disabled={!editable} onChange={(e) => apply((d) => ({ ...d, interpolation: e.target.value as AnnotationDoc['interpolation'] }))}>
@@ -242,6 +273,7 @@ export function VideoAnalysisPage() {
             <option value="linear">Linéaire</option>
           </select>
         </label>
+        )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {editable && (
             <>
@@ -272,8 +304,8 @@ export function VideoAnalysisPage() {
         </p>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div data-theme="dark" className="h-fit min-w-0 rounded-xl border border-white/10 bg-[#071226] p-3 text-foreground shadow-lg">
           {src ? (
             <AnnotatedPlayer src={src} fps={fps} overlays={overlays} interpolation={doc.interpolation} markers={doc.markers}
               selectedId={selectedId} placing={editable && placing && selectedId !== null} onPlace={onPlace} onTime={setNow}
@@ -290,17 +322,19 @@ export function VideoAnalysisPage() {
           ) : (
             <Card className="grid aspect-video place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label="Chargement de la vidéo" /></Card>
           )}
+          {src && <GameTracks markers={doc.markers} duration={duration} now={now} onSeek={seekTo} />}
         </div>
         <Card className="p-4 xl:max-h-[calc(100dvh-14rem)] xl:overflow-y-auto">
-          <div className="mb-4 grid grid-cols-2 gap-1 rounded-md bg-muted p-1 text-sm" role="tablist" aria-label="Édition">
-            <button type="button" role="tab" aria-selected={tab === 'overlays'} onClick={() => setTab('overlays')}
-              className={tab === 'overlays' ? 'rounded bg-background px-2 py-1 font-medium shadow-sm' : 'rounded px-2 py-1 text-muted-foreground'}>Surimpressions</button>
-            <button type="button" role="tab" aria-selected={tab === 'sound'} onClick={() => setTab('sound')}
-              className={tab === 'sound' ? 'rounded bg-background px-2 py-1 font-medium shadow-sm' : 'rounded px-2 py-1 text-muted-foreground'}>
-              Son et sous-titres{doc.captions.length > 0 || doc.commentary.mediaId ? ' •' : ''}
-            </button>
+          <div className="mb-4 grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 text-xs font-semibold" role="tablist" aria-label="Édition">
+            {([['actions', `Actions${doc.markers.length ? ` (${doc.markers.length})` : ''}`], ['overlays', 'Dessins'], ['sound', `Son${doc.captions.length > 0 || doc.commentary.mediaId ? ' •' : ''}`]] as const).map(([v, l]) => (
+              <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={cn('rounded-md px-2 py-2 transition-colors', tab === v ? 'bg-cta text-cta-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{l}</button>
+            ))}
           </div>
-          {tab === 'sound' ? (
+          {tab === 'actions' ? (
+            <GameTagPanel markers={doc.markers} players={players ?? []} editable={editable && src !== null} now={now} reelIndex={reel ? reel.clips[reel.i]?.index ?? null : null}
+              onTag={onTag} onRemove={(i) => apply((d) => removeMarker(d, i))} onSeek={seekTo}
+              onReel={(ev) => { const clips = clipsOf(ev, duration); if (clips.length) setReel({ clips, i: 0 }); }} onStopReel={() => { setReel(null); player.current?.pause(); }} />
+          ) : tab === 'sound' ? (
             <CommentaryPanel teamId={video.teamId} doc={doc} editable={editable} now={now}
               onCommentary={(c) => apply((d) => ({ ...d, commentary: c }), 'commentary')}
               onAddCaption={(text) => apply((d) => addCaption(d, player.current?.time() ?? now, text))}

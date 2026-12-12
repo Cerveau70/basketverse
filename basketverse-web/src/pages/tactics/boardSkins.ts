@@ -35,16 +35,16 @@ export interface SkinPalette {
 
 export const SKINS: Record<BoardSkin, SkinPalette> = {
   whiteboard: {
-    floor: '#fbfbf9', surround: '#eceae4', lines: '#1a1a1a', paint: 'rgba(249, 115, 22, 0.10)', ink: '#151515',
-    team: '#f97316', opponent: '#1f2228', rim: '#3b1a05', shadow: 0.3,
+    floor: '#fbfbf9', surround: '#eceae4', lines: '#1a1a1a', paint: 'rgba(23, 64, 139, 0.12)', ink: '#151515',
+    team: '#17408b', opponent: '#c9082a', rim: '#0a1a38', shadow: 0.3,
   },
   chalkboard: {
     floor: '#1f2a26', surround: '#18201d', lines: 'rgba(240, 240, 232, 0.85)', paint: 'rgba(255, 255, 255, 0.06)', ink: '#f2f2ea',
-    team: '#f97316', opponent: '#e8e8e8', rim: '#0b0b0c', shadow: 0.45,
+    team: '#3f7be0', opponent: '#e0324c', rim: '#ffffff', shadow: 0.45,
   },
   parquet: {
-    floor: '#d9a066', surround: '#2a2018', lines: '#ffffff', paint: 'rgba(150, 62, 18, 0.28)', ink: '#111111',
-    team: '#f97316', opponent: '#1f2937', rim: '#111111', shadow: 0.3,
+    floor: '#d9a066', surround: '#2a2018', lines: '#ffffff', paint: 'rgba(23, 64, 139, 0.85)', ink: '#111111',
+    team: '#17408b', opponent: '#c9082a', rim: '#ffffff', shadow: 0.3,
   },
 };
 

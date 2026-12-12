@@ -2,11 +2,12 @@
  * Module vidéo — bibliothèque de l'équipe (F-VID-01). Import : choix du fichier par le pont (conversion WebM
  * dans l'application desktop si besoin), puis envoi au serveur avec le consentement des joueurs filmés (§17).
  */
-import { CheckCircle2, CircleAlert, Clapperboard, FileVideo, Loader2, Pencil, Trash2, Upload } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { CheckCircle2, CircleAlert, FileVideo, Loader2, Pencil, Trash2, Upload } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { describeError } from '@/api/client';
 import { useCurrentTeam } from '@/auth/session';
+import { PlayDiagram } from '@/components/nba/PlayDiagram';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { markUploaded, startVideoImport, useVideoImports, type VideoImportItem } from '@/native/videoImports';
+import { useField } from './library/PlayPreview';
+import { drillSteps } from './training/sessionPlan';
+import { VideoThumb } from './video/VideoThumb';
 import { formatBytes, formatTime, videoApi, type Usage, type VideoView } from './video/videoApi';
 
 function UploadDialog({ item, teamId, onClose, onDone }: { item: VideoImportItem; teamId: string; onClose: () => void; onDone: (v: VideoView) => void }) {
@@ -125,6 +129,8 @@ export function VideoPage() {
   const [renaming, setRenaming] = useState<VideoView | null>(null);
   const [deleting, setDeleting] = useState<VideoView | null>(null);
   const canWrite = can('MEDIA_WRITE');
+  const field = useField(team?.sport.code);
+  const intro = useMemo(() => drillSteps(['three_point']), []);
 
   const reload = useCallback(async () => {
     if (!team) return;
@@ -152,7 +158,7 @@ export function VideoPage() {
     <>
       <PageHeader
         title="Analyse vidéo"
-        description="Vidéos de l'équipe : surimpressions synchronisées, zoom pendant la lecture, annotations image par image"
+        description="Taguez les actions du match, enchaînez les séquences et dessinez sur l'image"
         actions={canWrite && (
           <Button onClick={() => void importVideo()} disabled={busy}>
             {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Upload />}Importer une vidéo
@@ -173,45 +179,50 @@ export function VideoPage() {
       )}
 
       {usage && (
-        <p className="mb-3 text-sm text-muted-foreground">
-          Espace vidéo de l'équipe : {formatBytes(usage.usedBytes)} sur {formatBytes(usage.quotaBytes)} · {formatBytes(usage.maxFileBytes)} au plus par fichier
-        </p>
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span>Espace vidéo : {formatBytes(usage.usedBytes)} sur {formatBytes(usage.quotaBytes)}</span>
+          <span aria-hidden="true" className="h-1.5 w-40 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-chart-1" style={{ width: `${Math.max(1, Math.min(100, (usage.usedBytes / Math.max(1, usage.quotaBytes)) * 100))}%` }} /></span>
+          <span>{formatBytes(usage.maxFileBytes)} au plus par fichier</span>
+        </div>
       )}
 
       {videos === null ? (
         <Card className="grid h-40 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label="Chargement" /></Card>
       ) : videos.length === 0 ? (
-        <Card className="grid place-items-center gap-2 p-10 text-center">
-          <Clapperboard className="size-8 text-muted-foreground" aria-hidden="true" />
-          <p className="font-medium">Aucune vidéo pour l'instant.</p>
-          <p className="text-sm text-muted-foreground">{canWrite ? 'Importez une vidéo de match ou d\'entraînement pour l\'annoter.' : 'Les vidéos partagées par l\'encadrement apparaîtront ici.'}</p>
-        </Card>
+        <section data-theme="dark" className="grid overflow-hidden rounded-xl bg-[#071226] text-white shadow-lg lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="flex flex-col items-start justify-center gap-4 p-6 sm:p-8">
+            <h2 className="text-3xl font-black uppercase leading-none tracking-tight sm:text-4xl">Aucune vidéo pour l'instant</h2>
+            <p className="text-white/85">{canWrite ? 'Importez un match ou une séance : vous taguez les actions pendant la lecture, puis vous enchaînez les séquences avec l\'équipe.' : 'Les vidéos partagées par l\'encadrement apparaîtront ici.'}</p>
+            {canWrite && (
+              <>
+                <ol className="grid gap-2 text-sm">{['Importer la vidéo, au format MP4 ou WebM', 'Taguer tirs, rebonds et interceptions, par joueur', 'Revoir les séquences filtrées et dessiner dessus'].map((x, i) => <li key={x} className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-nba-blue text-sm font-black">{i + 1}</span>{x}</li>)}</ol>
+                <Button className="bg-nba-red text-white hover:bg-nba-red/90" onClick={() => void importVideo()} disabled={busy}><Upload />Importer une vidéo</Button>
+              </>
+            )}
+          </div>
+          {field && <PlayDiagram steps={intro} field={field} mode="HALF" playing className="h-full" />}
+        </section>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {videos.map((v) => (
             <li key={v.id}>
-              <Card className="h-full transition-colors hover:border-primary/60">
-                <CardContent className="grid gap-2 p-4">
-                  <Link to={`/video/${v.id}`} className="flex items-start gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-md bg-primary/15 text-primary"><Clapperboard className="size-5" /></span>
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{v.title}</span>
-                      <span className="block text-xs text-muted-foreground">
-                        {v.durationMs ? formatTime(v.durationMs / 1000, false) : '—'}{v.width ? ` · ${v.width}×${v.height}` : ''} · {formatBytes(v.sizeBytes)} · {v.contentType === 'video/webm' ? 'WebM' : 'MP4'}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">Ajoutée le {new Date(v.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              <Card className="group relative h-full overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl motion-reduce:hover:translate-y-0">
+                <Link to={`/video/${v.id}`} className="block rounded-t-xl focus-visible:outline-2 focus-visible:outline-ring">
+                  <VideoThumb video={v} />
+                  <span className="block px-4 pt-3">
+                    <span className="block truncate text-lg font-black uppercase tracking-tight">{v.title}</span>
+                    <span className="block text-xs text-muted-foreground">Ajoutée le {new Date(v.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}{v.height ? ` · ${v.height}p` : ''} · {formatBytes(v.sizeBytes)}</span>
+                  </span>
+                </Link>
+                <div className="flex min-h-13 items-center gap-2 px-4 pb-3 pt-2">
+                  <Badge variant={v.annotationCount ? 'default' : 'secondary'}>{v.annotationCount ? `${v.annotationCount} analyse${v.annotationCount > 1 ? 's' : ''}` : 'À analyser'}</Badge>
+                  {v.editable && (
+                    <span className="ml-auto flex gap-1">
+                      <Button variant="ghost" size="icon" aria-label={`Renommer ${v.title}`} onClick={() => setRenaming(v)}><Pencil /></Button>
+                      <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Supprimer ${v.title}`} onClick={() => setDeleting(v)}><Trash2 /></Button>
                     </span>
-                  </Link>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={v.annotationCount ? 'default' : 'secondary'}>{v.annotationCount} annotation{v.annotationCount > 1 ? 's' : ''}</Badge>
-                    {v.editable && (
-                      <span className="ml-auto flex gap-1">
-                        <Button variant="ghost" size="icon" aria-label={`Renommer ${v.title}`} onClick={() => setRenaming(v)}><Pencil /></Button>
-                        <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Supprimer ${v.title}`} onClick={() => setDeleting(v)}><Trash2 /></Button>
-                      </span>
-                    )}
-                  </div>
-                </CardContent>
+                  )}
+                </div>
               </Card>
             </li>
           ))}

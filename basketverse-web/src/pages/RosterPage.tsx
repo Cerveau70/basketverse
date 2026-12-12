@@ -9,6 +9,7 @@ import type { PlayerView } from '@/api/types';
 import { useCurrentTeam } from '@/auth/session';
 import { PageHeader } from '@/components/PageHeader';
 import { TeamCrest } from '@/components/sport/TeamCrest';
+import { useTeamLogo } from '@/components/sport/useTeamLogo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -31,6 +32,7 @@ type StatusFilter = 'ALL' | PlayerView['status'];
 
 export function RosterPage() {
   const { team, can } = useCurrentTeam();
+  const logoUrl = useTeamLogo(team);
   const [reload, setReload] = useState(0);
   const { players, error } = useRoster(team?.id, reload);
   const { data: dashboard } = useDashboard(team?.id, reload);
@@ -40,7 +42,7 @@ export function RosterPage() {
   const [status, setStatus] = useState<StatusFilter>('ALL');
   const [creating, setCreating] = useState(false);
   const ratings = useTeamRatings(team?.id, reload);
-  const jersey = team?.app?.accentColor ?? '#ff7a00';
+  const jersey = team?.app?.accentColor ?? '#17408b';
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -54,7 +56,7 @@ export function RosterPage() {
     <>
       <PageHeader
         title="Effectif"
-        description={players ? <span className="inline-flex flex-wrap items-center gap-2">{team && <TeamCrest name={team.app?.name ?? team.name} accent={team.app?.accentColor} className="size-6" />}{`${players.length} joueurs · ${players.filter((p) => p.versatile).length} polyvalents · postes du profil ${profile?.name ?? team?.sport.name ?? ''}`}</span> : 'Chargement de l\'effectif…'}
+        description={players ? <span className="inline-flex flex-wrap items-center gap-2">{team && <TeamCrest name={team.app?.name ?? team.name} accent={team.app?.accentColor} logoUrl={logoUrl} className="size-6" />}{`${players.length} joueurs · ${players.filter((p) => p.versatile).length} polyvalents · postes du profil ${profile?.name ?? team?.sport.name ?? ''}`}</span> : 'Chargement de l\'effectif…'}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -133,7 +135,7 @@ export function RosterPage() {
                       </div>
                     </TableCell>
                     <TableCell className="hidden tabular-nums md:table-cell">{p.heightCm ? `${p.heightCm} cm` : '—'}</TableCell>
-                    <TableCell className="hidden lg:table-cell">{p.dominantHand ? HAND_LABELS[p.dominantHand] : '—'}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{p.dominantHand ? HAND_LABELS[p.dominantHand] : 'Non précisée'}</TableCell>
                     <TableCell>
                       <Badge variant={STATUS_VARIANT[p.status]}>{STATUS_LABELS[p.status]}</Badge>
                       {p.currentUnavailability?.expectedReturn && (

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const DEMO_ACCOUNTS = [
+const LOCAL_ACCOUNTS = [
   ['coach', 'Entraîneur principal'],
   ['adjoint', 'Entraîneur adjoint'],
   ['prepa', 'Préparateur physique'],
@@ -49,13 +49,13 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-full lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-[#0b0b0c] lg:block" aria-hidden="true">
-        {/* Halo orange et lignes de terrain discrètes derrière l'emblème */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,122,0,0.28),transparent_60%)]" />
+      <div data-theme="dark" className="relative hidden overflow-hidden bg-[#071226] lg:block" aria-hidden="true">
+        {/* Halo rouge et lignes de terrain discrètes derrière l'emblème */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(201,8,42,0.28),transparent_60%)]" />
         <div className="absolute inset-0 flex items-center justify-center p-12">
           <BrandLogo decorative className="w-full max-w-[460px] drop-shadow-[0_20px_50px_rgba(0,0,0,0.7)]" />
         </div>
-        <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#0b0b0c] via-[#0b0b0c]/85 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#071226] via-[#071226]/85 to-transparent" />
         <div className="absolute bottom-10 left-10 right-10 text-white">
           <p className="max-w-md text-white/70">Coaching, analyse vidéo et auto-entraînement : toute votre équipe sur un même terrain.</p>
         </div>
@@ -92,9 +92,9 @@ export function LoginPage() {
 
           {import.meta.env.DEV && (
             <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
-              <p className="mb-2 font-medium text-foreground">Comptes de démonstration (mot de passe : Basket2027!)</p>
+              <p className="mb-2 font-medium text-foreground">Comptes disponibles (mot de passe : Basket2027!)</p>
               <div className="flex flex-wrap gap-1.5">
-                {DEMO_ACCOUNTS.map(([id, label]) => (
+                {LOCAL_ACCOUNTS.map(([id, label]) => (
                   <button key={id} type="button" className="rounded-md border px-2 py-1 hover:border-primary hover:text-foreground cursor-pointer"
                     onClick={() => { setEmail(`${id}@basketverse.local`); setPassword('Basket2027!'); }}>
                     {label}

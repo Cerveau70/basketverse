@@ -74,14 +74,14 @@ class MatchApiTest extends ApiTestSupport {
     @Test
     void r06StatistiquesRecalculeesEtTableauDeBord() throws Exception {
         String g = playedGame();
-        for (int i = 0; i < 3; i++) event(g, 4, "fg2", true);
-        event(g, 4, "fg2", false);
-        event(g, 7, "fg3", true);
-        event(g, 7, "fg3", false);
-        event(g, 7, "fg3", false);
-        event(g, 9, "ft", true);
-        event(g, 9, "ft", false);
-        event(g, 9, "dreb", null);
+        for (int i = 0; i < 3; i++) event(g, 30, "fg2", true);
+        event(g, 30, "fg2", false);
+        event(g, 2, "fg3", true);
+        event(g, 2, "fg3", false);
+        event(g, 2, "fg3", false);
+        event(g, 15, "ft", true);
+        event(g, 15, "ft", false);
+        event(g, 15, "dreb", null);
         event(g, 12, "oreb", null);
         event(g, null, "tov", null);
         String s = call("GET", "/api/v1/games/" + g + "/stats", coach, null, 200);
@@ -91,14 +91,14 @@ class MatchApiTest extends ApiTestSupport {
         assertEquals(50.0, (double) JsonPath.read(s, "$.team.pct.ft_pct"));
         assertEquals(2, (int) JsonPath.read(s, "$.team.values.reb"));
         assertEquals(1, (int) JsonPath.read(s, "$.team.values.tov"));
-        assertEquals(List.of(6), JsonPath.read(s, "$.players[?(@.player.jerseyNumber == 4)].line.values.pts"));
+        assertEquals(List.of(6), JsonPath.read(s, "$.players[?(@.player.jerseyNumber == 30)].line.values.pts"));
         assertEquals("NO_SCORE", JsonPath.read(s, "$.scoreCheck"));
 
         // Score officiel différent des points saisis : signalé
         String r = call("PUT", "/api/v1/games/" + g + "/result", coach, Map.of("ourScore", 12, "theirScore", 8), 200);
         assertEquals("MISMATCH", JsonPath.read(r, "$.scoreCheck"));
         assertEquals("WIN", JsonPath.read(r, "$.result.outcome"));
-        event(g, 15, "fg2", true);
+        event(g, 20, "fg2", true);
         assertEquals("MATCH", JsonPath.read(call("GET", "/api/v1/games/" + g + "/stats", coach, null, 200), "$.scoreCheck"));
 
         // Suppression d'une saisie : recalcul
@@ -109,24 +109,23 @@ class MatchApiTest extends ApiTestSupport {
         // Tableau de bord : plus aucune maquette, résultat et saison réels
         String dash = call("GET", "/api/v1/teams/" + teamId + "/dashboard", coach, null, 200);
         assertEquals(List.of(), JsonPath.read(dash, "$.pendingModules"));
-        assertEquals("Lions de Bouaké", JsonPath.read(dash, "$.results[0].opponent"));
-        assertEquals(12, (int) JsonPath.read(dash, "$.results[0].ourScore"));
-        assertEquals(4, (int) JsonPath.read(dash, "$.season.wins") + (int) JsonPath.read(dash, "$.season.losses") + (int) JsonPath.read(dash, "$.season.draws"));
+        assertEquals(List.of(12), JsonPath.read(dash, "$.results[?(@.opponent == 'Lions de Bouaké')].ourScore"));
+        assertEquals(24, (int) JsonPath.read(dash, "$.season.wins") + (int) JsonPath.read(dash, "$.season.losses") + (int) JsonPath.read(dash, "$.season.draws"));
     }
 
     @Test
     void reglesServeur() throws Exception {
         String g = playedGame();
         // Tir placé : la valeur vient de la position (7,5 m dans l'axe du panier de droite → 3 points)
-        Map<String, Object> shot = new LinkedHashMap<>(Map.of("playerId", byNumber.get(4), "type", "fg2", "made", true, "x", (28 - 1.575 - 7.5) / 28, "y", 0.5));
+        Map<String, Object> shot = new LinkedHashMap<>(Map.of("playerId", byNumber.get(30), "type", "fg2", "made", true, "x", (28 - 1.575 - 7.5) / 28, "y", 0.5));
         assertEquals("fg3", JsonPath.read(call("POST", "/api/v1/games/" + g + "/events", coach, shot, 201), "$.type"));
-        // Joueur blessé (n° 14), type inconnu, tir sans réussite, match à venir
-        call("POST", "/api/v1/games/" + g + "/events", coach, Map.of("playerId", byNumber.get(14), "type", "dreb"), 422);
-        call("POST", "/api/v1/games/" + g + "/events", coach, Map.of("playerId", byNumber.get(4), "type", "dunk"), 422);
-        call("POST", "/api/v1/games/" + g + "/events", coach, Map.of("playerId", byNumber.get(4), "type", "fg2"), 422);
+        // Joueur blessé (n° 7), type inconnu, tir sans réussite, match à venir
+        call("POST", "/api/v1/games/" + g + "/events", coach, Map.of("playerId", byNumber.get(7), "type", "dreb"), 422);
+        call("POST", "/api/v1/games/" + g + "/events", coach, Map.of("playerId", byNumber.get(30), "type", "dunk"), 422);
+        call("POST", "/api/v1/games/" + g + "/events", coach, Map.of("playerId", byNumber.get(30), "type", "fg2"), 422);
         String future = JsonPath.read(call("GET", "/api/v1/teams/" + teamId + "/games?scope=upcoming", coach, null, 200), "$[0].id");
         call("POST", "/api/v1/games/" + future + "/events", coach, Map.of("type", "dreb"), 422);
-        call("PUT", "/api/v1/games/" + g + "/minutes", coach, Map.of("minutes", Map.of(byNumber.get(4), 45)), 422);
+        call("PUT", "/api/v1/games/" + g + "/minutes", coach, Map.of("minutes", Map.of(byNumber.get(30), 45)), 422);
         // Objectif collectif évalué sur les statistiques
         Map<String, Object> plan = Map.of("offense", List.of(), "defense", List.of(), "objectives",
                 List.of(Map.of("label", "Au moins 1 tir à 3 points réussi", "metric", "fg3_made", "comparator", "GTE", "target", 1)));
@@ -136,7 +135,7 @@ class MatchApiTest extends ApiTestSupport {
         String p = call("PUT", "/api/v1/games/" + g + "/plan", coach, plan, 200);
         assertTrue(JsonPath.<Boolean>read(p, "$.plan.objectives[0].met"));
         // Droits : adjoint saisit, joueur ne voit que sa ligne
-        call("POST", "/api/v1/games/" + g + "/events", token("adjoint"), Map.of("playerId", byNumber.get(7), "type", "ast"), 201);
+        call("POST", "/api/v1/games/" + g + "/events", token("adjoint"), Map.of("playerId", byNumber.get(2), "type", "ast"), 201);
         String joueur = token("joueur");
         call("POST", "/api/v1/games/" + g + "/events", joueur, Map.of("type", "ast"), 403);
         String mine = call("GET", "/api/v1/games/" + g + "/stats", joueur, null, 200);
@@ -148,7 +147,7 @@ class MatchApiTest extends ApiTestSupport {
     @Test
     void saisonForcesEtFaiblesses() throws Exception {
         String s = call("GET", "/api/v1/teams/" + teamId + "/stats/season", coach, null, 200);
-        assertEquals(3, (int) JsonPath.read(s, "$.gamesWithStats"));
+        assertEquals(23, (int) JsonPath.read(s, "$.gamesWithStats"));
         assertFalse(((List<?>) JsonPath.read(s, "$.assessment")).isEmpty());
         assertFalse(((List<?>) JsonPath.read(s, "$.shots")).isEmpty());
         // Le score officiel des matchs de démonstration égale les points calculés

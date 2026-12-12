@@ -55,12 +55,12 @@ class TrainingApiTest extends ApiTestSupport {
     void bibliothequeEtSeancesDeDemonstration() throws Exception {
         mvc.perform(get("/api/v1/teams/" + teamId + "/exercises").header("Authorization", bearer(coach)))
                 .andExpect(jsonPath("$.length()").value(6))
-                .andExpect(jsonPath("$[*].name", hasItem("Horns — lecture du pick and roll")));
+                .andExpect(jsonPath("$[*].name", hasItem("Horns : lecture du pick and roll")));
         String sessions = json("GET", "/api/v1/teams/" + teamId + "/sessions", coach, null, 200);
         List<Integer> totals = JsonPath.read(sessions, "$[*].totalMinutes");
         org.junit.jupiter.api.Assertions.assertTrue(totals.containsAll(List.of(90, 65)));
         // Le schéma tactique est lié à l'exercice (F-ENT-02)
-        mvc.perform(get("/api/v1/exercises/" + exerciseId("Horns — lecture du pick and roll")).header("Authorization", bearer(coach)))
+        mvc.perform(get("/api/v1/exercises/" + exerciseId("Horns : lecture du pick and roll")).header("Authorization", bearer(coach)))
                 .andExpect(jsonPath("$.tacticSystemId").isNotEmpty())
                 .andExpect(jsonPath("$.skills", hasItem("game_reading")));
     }

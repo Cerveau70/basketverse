@@ -9,7 +9,7 @@ export interface HornsPlayer { id: string; steps: [number, number][] }
 
 const PARQUET = `${import.meta.env.BASE_URL}textures/parquet.jpg`;
 
-/** Défenseurs (aimants noirs) : placement d'une défense individuelle face au « Horns ». */
+/** Défenseurs (aimants rouges) : placement d'une défense individuelle face au « Horns ». */
 const DEFENSE: [number, number][] = [[230, 230], [96, 128], [304, 128], [178, 112], [270, 112]];
 
 function Magnet({ rim, ink, label, id }: { rim: string; ink: string; label: string; id: string }) {
@@ -30,7 +30,7 @@ export function BoardShowcase({ horns, reduced }: { horns: HornsPlayer[]; reduce
     <div className="relative overflow-hidden rounded-xl p-5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:p-8"
       style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.45)), url(${PARQUET})`, backgroundSize: 'cover, 520px' }}>
       <svg viewBox="0 0 440 352" className="relative block w-full drop-shadow-[0_22px_28px_rgba(0,0,0,0.55)]" role="img"
-        aria-label="Tableau magnétique de coach : système Horns en trois étapes, aimants orange pour l'attaque et noirs pour la défense">
+        aria-label="Tableau magnétique de coach : système Horns en trois étapes, aimants bleus pour l'attaque et rouges pour la défense">
         <defs>
           <linearGradient id="bs-alu" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#f4f5f7" />
@@ -43,14 +43,14 @@ export function BoardShowcase({ horns, reduced }: { horns: HornsPlayer[]; reduce
             <stop offset="1" stopColor="#ecebe7" />
           </linearGradient>
           <radialGradient id="bs-team" cx="35%" cy="30%" r="75%">
-            <stop offset="0" stopColor="#ffb070" />
-            <stop offset="0.55" stopColor="#f97316" />
-            <stop offset="1" stopColor="#b84d06" />
+            <stop offset="0" stopColor="#8fb4f5" />
+            <stop offset="0.55" stopColor="#17408b" />
+            <stop offset="1" stopColor="#0b2350" />
           </radialGradient>
           <radialGradient id="bs-opp" cx="35%" cy="30%" r="75%">
-            <stop offset="0" stopColor="#5b5f68" />
-            <stop offset="0.55" stopColor="#1f2228" />
-            <stop offset="1" stopColor="#050507" />
+            <stop offset="0" stopColor="#f58a9b" />
+            <stop offset="0.55" stopColor="#c9082a" />
+            <stop offset="1" stopColor="#6d0416" />
           </radialGradient>
         </defs>
 
@@ -88,13 +88,13 @@ export function BoardShowcase({ horns, reduced }: { horns: HornsPlayer[]; reduce
           </defs>
 
           {DEFENSE.map(([x, y], i) => (
-            <g key={i} transform={`translate(${x} ${y})`}><Magnet id="opp" rim="#000" ink="#ffffff" label={String(i + 1)} /></g>
+            <g key={i} transform={`translate(${x} ${y})`}><Magnet id="opp" rim="#4a0310" ink="#ffffff" label={String(i + 1)} /></g>
           ))}
           {horns.map((p) => {
             const [x, y] = p.steps[reduced ? 2 : 0]!;
             return (
               <g key={p.id} data-horns={p.id} transform={`translate(${x} ${y})`}>
-                <Magnet id="team" rim="#7c3404" ink="#111111" label={p.id} />
+                <Magnet id="team" rim="#071226" ink="#ffffff" label={p.id} />
               </g>
             );
           })}

@@ -119,7 +119,7 @@ export function Scene3DPrototype() {
     <section className="proto" aria-label="Prototype scène 3D">
       <header className="proto__head">
         <div>
-          <h2>Scène WebGL — compatibilité Chromium embarqué</h2>
+          <h2>Scène WebGL : compatibilité Chromium embarqué</h2>
           <p className="muted">Critère J0 : cette scène doit s'afficher dans JCEF sous Windows, macOS et Linux.</p>
         </div>
       </header>

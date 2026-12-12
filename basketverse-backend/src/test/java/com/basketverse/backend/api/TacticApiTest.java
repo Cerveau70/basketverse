@@ -62,9 +62,9 @@ class TacticApiTest extends ApiTestSupport {
     void leSystemeDeDemonstrationEstLivreAvecSesEtapes() throws Exception {
         String list = mvc.perform(get("/api/v1/teams/" + teamId + "/tactics").header("Authorization", bearer(coach)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].name", hasItem("Horns — pick and roll")))
+                .andExpect(jsonPath("$[*].name", hasItem("Horns : pick and roll")))
                 .andReturn().getResponse().getContentAsString();
-        java.util.List<String> ids = JsonPath.read(list, "$[?(@.name == 'Horns — pick and roll')].id");
+        java.util.List<String> ids = JsonPath.read(list, "$[?(@.name == 'Horns : pick and roll')].id");
         String id = ids.get(0);
         mvc.perform(get("/api/v1/tactics/" + id).header("Authorization", bearer(coach)))
                 .andExpect(jsonPath("$.steps.length()").value(4))

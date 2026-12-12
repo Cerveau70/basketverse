@@ -372,7 +372,7 @@ export function TacticsPage() {
           <select className={select} aria-label="Système affiché" value={currentValue} onChange={(e) => e.target.value && open(e.target.value)}>
             {tacticId === 'nouveau' && <option value="">{doc.sheet.name} (nouveau)</option>}
             {!tacticId && <option value="">—</option>}
-            {(list ?? []).map((t) => <option key={t.id} value={t.id}>{t.name} — {CATEGORY_LABELS[t.category]}, {t.stepCount} ét.</option>)}
+            {(list ?? []).map((t) => <option key={t.id} value={t.id}>{t.name} · {CATEGORY_LABELS[t.category]}, {t.stepCount} ét.</option>)}
           </select>
         </label>
         {loading && <LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label="Chargement" />}
@@ -440,10 +440,10 @@ export function TacticsPage() {
                 <PenTray pen={pen} onPen={setPen} autoInk={SKINS[skin].ink} className="absolute bottom-3 left-3 z-10" />
               )}
               {view === '3d' && editable && !busy && (
-                <p className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-md bg-black/60 px-2 py-1 text-xs text-white">Vue 3D en lecture — l'édition se fait en 2D</p>
+                <p className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-md bg-black/60 px-2 py-1 text-xs text-white">Vue 3D en lecture : l'édition se fait en 2D</p>
               )}
               {busy && editable && view === '2d' && (
-                <p className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 text-xs text-white">Lecture — choisissez une étape pour modifier</p>
+                <p className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 text-xs text-white">Lecture : choisissez une étape pour modifier</p>
               )}
             </BoardFrame>
             <Card className={editable ? 'p-4 lg:col-span-2 xl:col-span-1 xl:max-h-[min(68dvh,760px)] xl:overflow-y-auto' : 'p-4 xl:max-h-[min(68dvh,760px)] xl:overflow-y-auto'}>

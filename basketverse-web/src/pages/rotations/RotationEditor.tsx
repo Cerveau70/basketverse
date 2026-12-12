@@ -3,8 +3,8 @@
  * (serveur), chronologie modifiable à la main, changements prévus et effectués. Toute modification est
  * réanalysée par le serveur avant d'être enregistrée.
  */
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, CircleDashed, Loader2, RotateCcw, Save, Sparkles, XCircle } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, CircleDashed, Loader2, RotateCcw, Save, CalendarRange, Sparkles, XCircle } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { describeError } from '@/api/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,14 @@ import { ConstraintsPanel } from './ConstraintsPanel';
 import { RotationTimeline, type Mode } from './RotationTimeline';
 import { SubstitutionDialog } from './SubstitutionDialog';
 import type { Analysis, Issue, Lineup, RotationView, Settings } from './rotationApi';
-import { actualForSave, normalizeActual, playAsPlanned, rotationApi, slotLabel, substitute } from './rotationApi';
+import { actualForSave, normalizeActual, playAsPlanned, rotationApi, seasonTargets, slotLabel, substitute } from './rotationApi';
 import { radioGroup } from '@/lib/radioGroup';
+import type { PlayerView, TeamView } from '@/api/types';
+import type { FieldSpec } from '@/engine/tactic/model';
+import { useSportProfile } from '@/sport/useSportProfile';
+import type { Season } from '../games/matchApi';
+import { PlayerPhoto } from '../roster/PlayerPhoto';
+import { LineupCourt } from './LineupCourt';
 
 function IssueList({ title, issues, tone, onPick }: { title: string; issues: Issue[]; tone: 'error' | 'warning'; onPick: (i: Issue) => void }) {
   if (issues.length === 0) return null;
@@ -39,7 +45,7 @@ function IssueList({ title, issues, tone, onPick }: { title: string; issues: Iss
   );
 }
 
-export function RotationEditor({ gameId }: { gameId: string }) {
+export function RotationEditor({ gameId, team, roster, season }: { gameId: string; team: TeamView; roster: PlayerView[]; season: Season | null }) {
   const [view, setView] = useState<RotationView | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [planned, setPlanned] = useState<Lineup[]>([]);
@@ -54,7 +60,11 @@ export function RotationEditor({ gameId }: { gameId: string }) {
   const [highlight, setHighlight] = useState<Set<number>>(new Set());
   const [cell, setCell] = useState<{ playerId: string; slot: number } | null>(null);
   const [tab, setTab] = useState('timeline');
+  const [slot, setSlot] = useState(0);
   const analyzeSeq = useRef(0);
+  const profile = useSportProfile(team.sport.code);
+  const field = useMemo<FieldSpec | null>(() => (profile ? { lengthM: profile.field.lengthM, widthM: profile.field.widthM, markings: profile.field.markings ?? [] } : null), [profile]);
+  const photos = useMemo(() => new Set(roster.filter((p) => p.hasPhoto).map((p) => p.id)), [roster]);
 
   const apply = useCallback((v: RotationView) => {
     setView(v);
@@ -91,12 +101,12 @@ export function RotationEditor({ gameId }: { gameId: string }) {
   const name = (id: string) => view.players.find((p) => p.id === id)?.label ?? '?';
   const canEdit = view.canEdit;
 
-  const propose = async () => {
+  const propose = async (wanted: Settings = settings) => {
     setBusy('propose');
     setError(null);
     setInfo(null);
     try {
-      const p = await rotationApi.propose(gameId, settings);
+      const p = await rotationApi.propose(gameId, wanted);
       setConflicts(p.conflicts);
       if (p.planned) {
         setPlanned(p.planned);
@@ -111,6 +121,15 @@ export function RotationEditor({ gameId }: { gameId: string }) {
     } finally {
       setBusy(null);
     }
+  };
+
+  // Temps de jeu visés d'après les moyennes de la saison : dix joueurs, ramenés à la durée du match
+  const targets = season ? seasonTargets(view.players, (id) => season.players.find((p) => p.player.id === id)?.averages.min ?? 0, f) : {};
+  const proposeFromSeason = () => {
+    const wanted = { ...settings, targetMinutes: targets };
+    setSettings(wanted);
+    setDirty(true);
+    void propose(wanted);
   };
 
   const save = async () => {
@@ -151,12 +170,15 @@ export function RotationEditor({ gameId }: { gameId: string }) {
   const byPeriod = (analysis?.planned ?? []).reduce<Record<number, Analysis['planned']>>((acc, c) => ((acc[c.period] ??= []).push(c), acc), {});
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 [&>*]:min-w-0">
       <div className="flex flex-wrap items-center gap-2">
         {canEdit && (
           <Button onClick={() => void propose()} disabled={busy !== null}>
             {busy === 'propose' ? <Loader2 className="animate-spin" /> : <Sparkles />}Proposer une rotation
           </Button>
+        )}
+        {canEdit && Object.keys(targets).length > 0 && (
+          <Button variant="outline" onClick={proposeFromSeason} disabled={busy !== null} title="Dix joueurs, temps de jeu proportionnel à leur moyenne de la saison"><CalendarRange />Selon les minutes de la saison</Button>
         )}
         {canEdit && (
           <Button variant={dirty ? 'default' : 'outline'} onClick={() => void save()} disabled={busy !== null || !dirty}>
@@ -185,7 +207,7 @@ export function RotationEditor({ gameId }: { gameId: string }) {
           <ConstraintsPanel settings={settings} onChange={changeSettings} players={view.players} positions={view.positions} format={f} readOnly={!canEdit} />
         </TabsContent>
 
-        <TabsContent value="timeline" className="mt-4 grid gap-4">
+        <TabsContent value="timeline" className="mt-4 grid gap-4 [&>*]:min-w-0">
           {planned.length === 0 ? (
             <Card className="p-8 text-center text-sm text-muted-foreground">
               Aucune rotation pour ce match. Réglez les contraintes puis cliquez sur « Proposer une rotation ».
@@ -194,10 +216,13 @@ export function RotationEditor({ gameId }: { gameId: string }) {
             <>
               <IssueList title="À corriger" tone="error" issues={errors} onPick={(i) => setHighlight(new Set(i.minutes))} />
               <IssueList title="Contraintes non respectées" tone="warning" issues={warnings} onPick={(i) => setHighlight(new Set(i.minutes))} />
+              {field && <LineupCourt format={f} players={view.players} positions={view.positions} roster={roster} field={field} slot={Math.min(slot, planned.length - 1)} onSlot={setSlot}
+                lineups={mode === 'actual' ? planned.map((l, s) => actual[s] ?? l) : planned} />}
               <Card>
                 <CardHeader className="pb-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle className="text-base">{f.lineupSize} sur le terrain, minute par minute</CardTitle>
+                    <CardTitle className="text-lg font-black uppercase tracking-tight">Feuille de rotation</CardTitle>
+                    <span className="flex items-center gap-3 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-5 rounded-sm bg-chart-1" />Cinq de départ</span><span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-5 rounded-sm bg-chart-2" />Banc</span></span>
                     <div className="ml-auto flex gap-1 rounded-md border p-0.5" role="radiogroup" {...radioGroup} aria-label="Affichage">
                       {(['planned', 'actual'] as const).map((m) => (
                         <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
@@ -210,7 +235,7 @@ export function RotationEditor({ gameId }: { gameId: string }) {
                   <CardDescription>
                     {mode === 'planned'
                       ? 'Cliquez sur une case pour faire entrer ou sortir un joueur à partir de cette minute.'
-                      : 'Pendant le match : cliquez sur une case pour saisir un changement effectué. Les minutes à venir montrent le prévu en pâle ; un contour orange signale un écart.'}
+                      : 'Pendant le match : cliquez sur une case pour saisir un changement effectué. Les minutes à venir montrent le prévu en pâle ; un contour jaune signale un écart.'}
                   </CardDescription>
                   {mode === 'actual' && canEdit && (
                     <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
@@ -227,27 +252,32 @@ export function RotationEditor({ gameId }: { gameId: string }) {
                 </CardHeader>
                 <CardContent>
                   <RotationTimeline format={f} players={view.players} planned={planned} actual={actual} mode={mode} analysis={analysis}
-                    highlight={highlight} selected={cell} canEdit={canEdit} onCell={(playerId, slot) => { setHighlight(new Set()); setCell({ playerId, slot }); }} />
+                    playhead={Math.min(slot, planned.length - 1)} photos={photos} highlight={highlight} selected={cell} canEdit={canEdit} onCell={(playerId, slot) => { setHighlight(new Set()); setSlot(slot); setCell({ playerId, slot }); }} />
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-base">Changements</CardTitle>
+                  <CardTitle className="text-lg font-black uppercase tracking-tight">Changements</CardTitle>
                   <CardDescription>{analysis?.planned.length ?? 0} changements prévus{analysis && analysis.playedSlots > 0 ? ` · ${analysis.planned.filter((c) => c.done).length} effectués` : ''}.</CardDescription>
                 </CardHeader>
-                <CardContent className="grid gap-x-8 gap-y-4 md:grid-cols-2 [&>*]:min-w-0">
+                <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
                   {Array.from({ length: f.periods }, (_, q) => q + 1).map((q) => (
                     <div key={q}>
-                      <p className="mb-1.5 text-sm font-semibold">{f.periodLabel} {q}</p>
-                      <ul className="grid gap-1.5 text-sm">
+                      <p className="mb-2 border-b-2 border-chart-1 pb-1 text-sm font-black uppercase">{f.periodLabel} {q}</p>
+                      <ul className="grid gap-3 text-sm">
                         {(byPeriod[q] ?? []).map((c) => (
                           <li key={c.slot} className="flex items-start gap-2">
                             <span className="w-7 shrink-0 font-mono tabular-nums text-muted-foreground">{c.minute}'</span>
-                            <span className="grid min-w-0 flex-1">
-                              <span className="flex min-w-0 items-center gap-1 text-success"><ArrowUpRight className="size-3 shrink-0" /><span className="truncate">{c.in.map(name).join(', ')}</span></span>
-                              <span className="flex min-w-0 items-center gap-1 text-destructive"><ArrowDownRight className="size-3 shrink-0" /><span className="truncate">{c.out.map(name).join(', ')}</span></span>
-                            </span>
+                            <button type="button" onClick={() => { setSlot(c.slot); window.scrollTo({ top: 0 }); }} aria-label={`Voir la minute ${slotLabel(f, c.slot)} sur le terrain`} className="grid min-w-0 flex-1 gap-1 rounded-md text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">
+                              {([['in', c.in], ['out', c.out]] as const).map(([dir, ids]) => (
+                                <span key={dir} className={cn('flex min-w-0 items-center gap-1.5', dir === 'in' ? 'text-success' : 'text-destructive')}>
+                                  {dir === 'in' ? <ArrowUpRight className="size-3.5 shrink-0" aria-label="Entre" /> : <ArrowDownRight className="size-3.5 shrink-0" aria-label="Sort" />}
+                                  <span className="flex shrink-0 -space-x-2">{ids.map((id) => { const p = view.players.find((x) => x.id === id); return <PlayerPhoto key={id} playerId={id} hasPhoto={photos.has(id)} name={name(id)} number={p?.jerseyNumber} className="size-7 ring-2 ring-card" />; })}</span>
+                                  <span className="min-w-0 text-foreground">{ids.map((id) => view.players.find((x) => x.id === id)?.lastName ?? '?').join(', ')}</span>
+                                </span>
+                              ))}
+                            </button>
                             {c.done === true && <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="Effectué" />}
                             {c.done === false && <XCircle className="size-4 shrink-0 text-warning" aria-label="Non effectué" />}
                             {c.done === null && <CircleDashed className="size-4 shrink-0 text-muted-foreground" aria-label="Prévu" />}

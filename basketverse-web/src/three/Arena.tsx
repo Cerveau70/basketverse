@@ -138,7 +138,7 @@ function Stands({ field, detail }: { field: FieldSpec; detail: Detail }) {
     const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.7 }), 4000);
     const m = new THREE.Matrix4();
     // Supporters : beaucoup de tenues sombres, du blanc et l'orange du club
-    const shirts = ['#ff7a00', '#ff7a00', '#e8e8e8', '#1f2937', '#111827', '#0f172a', '#374151', '#4b5563', '#7c2d12', '#1e3a8a', '#e5e7eb', '#292524'];
+    const shirts = ['#17408b', '#c9082a', '#e8e8e8', '#1f2937', '#111827', '#0f172a', '#374151', '#4b5563', '#7c2d12', '#1e3a8a', '#e5e7eb', '#292524'];
     const skins = ['#3b2219', '#5c3a26', '#6f4630', '#8a5a3c', '#a26b47', '#c28a63', '#d9a77f', '#e8bfa0'];
     let n = 0;
     const place = (x: number, y: number, z: number) => {
@@ -193,7 +193,7 @@ function Stands({ field, detail }: { field: FieldSpec; detail: Detail }) {
       {/* Panneaux publicitaires le long du terrain */}
       <mesh position={[0, 0.45, -(W / 2 + APRON_M - 0.4)]}>
         <boxGeometry args={[L + 2, 0.9, 0.1]} />
-        <meshStandardMaterial color="#111318" emissive="#ff7a00" emissiveIntensity={0.25} roughness={0.5} />
+        <meshStandardMaterial color="#111318" emissive="#17408b" emissiveIntensity={0.25} roughness={0.5} />
       </mesh>
     </group>
   );

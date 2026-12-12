@@ -18,28 +18,28 @@ class ThemeServiceTest {
     @Test
     void lesJetonsPartagesSontCharges() {
         assertEquals("#ff7a00", tokens.brand().get("orange-500"));
-        assertEquals("#0b0b0c", tokens.dark().get("background"));
-        assertEquals("#a14c00", tokens.light().get("primary"));
+        assertEquals("#071226", tokens.dark().get("background"));
+        assertEquals("#17408b", tokens.light().get("primary"));
         assertEquals(tokens.dark().keySet(), tokens.light().keySet(), "les deux thèmes définissent les mêmes jetons");
     }
 
     @Test
     void theme_sombre_mappe_les_variables_atlantafx() {
         String css = theme.css(ThemeService.Mode.DARK);
-        assertTrue(css.contains("-color-bg-default: #0b0b0c;"));
-        assertTrue(css.contains("-color-fg-default: #f5f5f5;"));
-        assertTrue(css.contains("-color-accent-emphasis: #ff7a00;"));
-        assertTrue(css.contains("-color-accent-subtle: #ff7a0026;"));
-        assertTrue(css.contains("-color-danger-fg: #f87171;"));
+        assertTrue(css.contains("-color-bg-default: #071226;"));
+        assertTrue(css.contains("-color-fg-default: #f4f7fc;"));
+        assertTrue(css.contains("-color-accent-emphasis: #7db0ff;"));
+        assertTrue(css.contains("-color-accent-subtle: #7db0ff26;"));
+        assertTrue(css.contains("-color-danger-fg: #ff8a90;"));
         assertTrue(css.contains("-fx-font-family: \"Segoe UI\";"), "première police installée de la liste");
     }
 
     @Test
     void theme_clair_utilise_les_teintes_contrastees() {
         String css = theme.css(ThemeService.Mode.LIGHT);
-        assertTrue(css.contains("-color-bg-default: #fafafa;"));
-        assertTrue(css.contains("-color-accent-emphasis: #a14c00;"));
-        assertTrue(css.contains("-color-success-fg: #137337;"));
+        assertTrue(css.contains("-color-bg-default: #f3f6fb;"));
+        assertTrue(css.contains("-color-accent-emphasis: #17408b;"));
+        assertTrue(css.contains("-color-success-fg: #0f6b32;"));
     }
 
     @Test

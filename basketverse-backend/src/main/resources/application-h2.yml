@@ -4,9 +4,11 @@
 # DB_CLOSE_DELAY=-1 : la base reste ouverte tant que le serveur tourne. Sans cette option, H2 la ferme dès
 # que le pool relâche toutes ses connexions (par exemple au réveil du PC après une mise en veille), et une
 # requête en cours échoue avec « The database has been closed ».
+# Le fichier porte le nom du jeu de données : l'ancienne base (basketverse.mv.db) reste intacte à côté ; pour la
+# rouvrir, lancer le serveur avec BASKETVERSE_H2_FILE=basketverse.
 # Usage : mvnw spring-boot:run -Dspring-boot.run.profiles=dev,h2
 spring:
   datasource:
-    url: jdbc:h2:file:~/.basketverse/data/basketverse;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:file:~/.basketverse/data/${BASKETVERSE_H2_FILE:basketverse-warriors};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
     username: sa
     password: ''

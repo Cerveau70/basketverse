@@ -81,7 +81,7 @@ export async function buildPdf(spec: PdfDocumentSpec, now = new Date()): Promise
         return '?';
       }
     }).join('');
-  const orange = rgb(1, 0.42, 0.04);
+  const blue = rgb(0.09, 0.25, 0.545);
   const ink = rgb(0.07, 0.07, 0.07);
   const muted = rgb(0.4, 0.4, 0.4);
   const stamp = now.toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
@@ -90,8 +90,8 @@ export async function buildPdf(spec: PdfDocumentSpec, now = new Date()): Promise
     const page = pdf.addPage([841.89, 595.28]);
     const { width, height } = page.getSize();
     const m = 36;
-    page.drawRectangle({ x: 0, y: height - 6, width, height: 6, color: orange });
-    page.drawText(text(bold, 'BASKETVERSE'), { x: m, y: height - m - 4, size: 10, font: bold, color: orange });
+    page.drawRectangle({ x: 0, y: height - 6, width, height: 6, color: blue });
+    page.drawText(text(bold, 'BASKETVERSE'), { x: m, y: height - m - 4, size: 10, font: bold, color: blue });
     page.drawText(text(regular, spec.title), { x: m + 82, y: height - m - 4, size: 10, font: regular, color: muted });
     page.drawText(text(bold, p.title), { x: m, y: height - m - 30, size: 18, font: bold, color: ink });
     let y = height - m - 48;

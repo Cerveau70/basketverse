@@ -114,3 +114,79 @@ export function normalizeActual(f: FormatView, actual: (Lineup | null)[]): (Line
 export function actualForSave(actual: (Lineup | null)[]): (Lineup | null)[] {
   return actual.some((l) => l != null) ? actual : [];
 }
+
+// ------------------------------------------------------------------ Lecture du plan (terrain et relais)
+
+/** Relais d'un joueur : minutes consécutives sur le terrain, `start` et `end` inclus. */
+export interface Stint { start: number; end: number; length: number }
+
+export function stintsOf(lineups: (Lineup | null | undefined)[], playerId: string): Stint[] {
+  const out: Stint[] = [];
+  lineups.forEach((l, s) => {
+    if (!l?.includes(playerId)) return;
+    const last = out.at(-1);
+    if (last && last.end === s - 1) {
+      last.end = s;
+      last.length++;
+    } else out.push({ start: s, end: s, length: 1 });
+  });
+  return out;
+}
+
+/**
+ * Place le cinq sur les postes du profil : le poste principal d'abord, puis un poste secondaire ; hors poste en dernier
+ * recours. Renvoie un identifiant par poste (null si le cinq est incomplet).
+ */
+export function assignPositions(lineup: Lineup, players: RosterPlayer[], codes: string[]): (string | null)[] {
+  const ids = lineup.slice(0, codes.length);
+  const cost = (id: string, code: string) => {
+    const p = players.find((x) => x.id === id);
+    if (!p) return 6;
+    if ((p.mainPosition ?? p.positions[0]) === code) return 0;
+    if (p.positions.includes(code)) return 1;
+    // Hors poste : le poste voisin coûte moins cher que le poste opposé
+    const own = codes.indexOf(p.mainPosition ?? p.positions[0] ?? '');
+    return own < 0 ? 4 : 2 + Math.abs(own - codes.indexOf(code));
+  };
+  let best: (string | null)[] = codes.map((_, i) => ids[i] ?? null);
+  let bestCost = Infinity;
+  const walk = (i: number, left: string[], acc: (string | null)[], c: number) => {
+    if (c >= bestCost) return;
+    if (i === codes.length) {
+      best = acc;
+      bestCost = c;
+      return;
+    }
+    left.forEach((id, k) => walk(i + 1, left.filter((_, j) => j !== k), [...acc, id], c + cost(id, codes[i]!)));
+    if (left.length < codes.length - i) walk(i + 1, left, [...acc, null], c);
+  };
+  walk(0, ids, [], 0);
+  return best;
+}
+
+/**
+ * Temps de jeu visés d'après la saison : les `depth` joueurs disponibles les plus utilisés, ramenés à la durée du match
+ * (par exemple 200 minutes à cinq sur 40). Les autres restent en réserve, à 0 minute.
+ */
+export function seasonTargets(players: RosterPlayer[], average: (id: string) => number, f: FormatView, depth = 10): Record<string, number> {
+  const ranked = players.filter((p) => p.available).map((p) => ({ id: p.id, min: average(p.id) })).filter((p) => p.min > 0)
+    .sort((a, b) => b.min - a.min).slice(0, depth);
+  const total = f.slots * f.lineupSize;
+  const cap = Math.round(f.slots * 0.9);
+  if (ranked.length < f.lineupSize || ranked.length * cap < total) return {};
+  const sum = ranked.reduce((s, p) => s + p.min, 0);
+  const out: Record<string, number> = {};
+  for (const p of players) if (p.available) out[p.id] = 0;
+  for (const p of ranked) out[p.id] = Math.min(cap, Math.round((p.min * total) / sum));
+  // Arrondis et plafond : le reste va aux joueurs les plus utilisés
+  let rest = total - ranked.reduce((s, p) => s + out[p.id]!, 0);
+  for (let i = 0; rest !== 0; i = (i + 1) % ranked.length) {
+    const id = ranked[i]!.id;
+    const step = Math.sign(rest);
+    if (step < 0 || out[id]! < cap) {
+      out[id]! += step;
+      rest -= step;
+    }
+  }
+  return out;
+}

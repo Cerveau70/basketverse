@@ -28,10 +28,10 @@ const FORM_STYLE: Record<Outcome, string> = {
 export function FormBadges({ outcomes, pending = false, className }: { outcomes: Outcome[]; pending?: boolean; className?: string | undefined }) {
   if (outcomes.length === 0 && !pending) return <span className={cn('text-xs text-muted-foreground', className)}>Pas encore de résultat</span>;
   return (
-    <span className={cn('inline-flex flex-wrap justify-center gap-1', className)} aria-label={`Forme : ${outcomes.map((o) => OUTCOME_LABEL[o]).join(', ') || 'aucun résultat'}`}>
-      {pending && <span aria-hidden className="grid size-6 place-items-center rounded bg-muted text-xs font-bold text-muted-foreground">?</span>}
+    <span className={cn('inline-flex flex-nowrap justify-center gap-1', className)} aria-label={`Forme : ${outcomes.map((o) => OUTCOME_LABEL[o]).join(', ') || 'aucun résultat'}`}>
+      {pending && <span aria-hidden className="grid size-5 place-items-center rounded bg-muted text-xs font-bold text-muted-foreground">?</span>}
       {outcomes.map((o, i) => (
-        <span key={i} aria-hidden className={cn('grid size-6 place-items-center rounded text-xs font-bold', FORM_STYLE[o])}>{FORM_LETTER[o]}</span>
+        <span key={i} aria-hidden className={cn('grid size-5 place-items-center rounded text-xs font-bold', FORM_STYLE[o])}>{FORM_LETTER[o]}</span>
       ))}
     </span>
   );
@@ -47,7 +47,7 @@ export function streakText(form: Outcome[]): string | null {
   return `${n} ${word}${n > 1 ? 's' : ''}${n > 1 ? ' de suite' : ''}`;
 }
 
-export interface TeamIdentity { name: string; accent?: string | null | undefined }
+export interface TeamIdentity { name: string; accent?: string | null | undefined; logoUrl?: string | undefined }
 
 /** Une ligne de meneur : photo, nom, numéro et moyennes. */
 function LeaderRow({ ref_, photo, cols }: {
@@ -57,7 +57,7 @@ function LeaderRow({ ref_, photo, cols }: {
 }) {
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_repeat(3,2.75rem)] items-center gap-1 border-t py-2 first:border-t-0">
-      <Link to={`/matchs/joueurs/${ref_.id}`} className="flex min-w-0 items-center gap-2.5 hover:underline">
+      <Link to={`/effectif/${ref_.id}`} className="flex min-w-0 items-center gap-2.5 hover:underline">
         <PlayerPhoto playerId={ref_.id} hasPhoto={photo?.hasPhoto ?? false} name={`${ref_.firstName} ${ref_.lastName}`} number={ref_.jerseyNumber} className="size-9 shrink-0" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium">{ref_.firstName} {ref_.lastName}</span>
@@ -100,7 +100,7 @@ function Side({ team, sub, form, pending, align }: {
   return (
     <div className={cn('flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-3', align === 'right' ? 'sm:flex-row-reverse sm:text-right' : 'sm:text-left')}>
       <span className="grid size-12 shrink-0 place-items-center rounded-xl border bg-background/60 p-1 sm:size-[4.5rem] sm:p-1.5">
-        <TeamCrest name={team.name} accent={team.accent} className="size-full" />
+        <TeamCrest name={team.name} accent={team.accent} logoUrl={team.logoUrl} className="size-full" />
       </span>
       <span className={cn('flex w-full min-w-0 flex-col gap-1', align === 'right' ? 'sm:items-end' : 'sm:items-start', 'items-center')}>
         <span className="line-clamp-3 max-w-full break-words text-sm font-semibold leading-tight [overflow-wrap:anywhere] sm:text-base">{team.name}</span>

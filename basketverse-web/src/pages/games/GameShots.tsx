@@ -82,7 +82,7 @@ export function GameShots({ data, field, onChange, onError }: { data: MatchStats
   const fieldGoal = data.catalog.scoring.find((s) => s.fieldGoal);
   const name = (id: string | null) => (id ? data.roster.find((p) => p.id === id)?.label ?? data.players.find((x) => x.player.id === id)?.player.label ?? '' : 'Équipe');
   const shots = data.events.filter((e) => e.x != null && e.y != null && (!filter || e.playerId === filter))
-    .map((e) => ({ id: e.id, x: e.x!, y: e.y!, made: !!e.made, type: e.type, title: `${name(e.playerId)} — ${eventLabel(data.catalog, e.type, e.made)}` }));
+    .map((e) => ({ id: e.id, x: e.x!, y: e.y!, made: !!e.made, type: e.type, title: `${name(e.playerId)} · ${eventLabel(data.catalog, e.type, e.made)}` }));
 
   const place = async (x: number, y: number) => {
     if (!fieldGoal) return;

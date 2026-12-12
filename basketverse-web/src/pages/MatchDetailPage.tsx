@@ -48,7 +48,7 @@ export function MatchDetailPage() {
   const tab = params.get('onglet') ?? (data.played ? 'feuille' : 'plan');
   return (
     <>
-      <PageHeader title={`${g.home ? 'Domicile' : 'Extérieur'} — ${g.opponent.name}`}
+      <PageHeader title={`${g.home ? 'Domicile' : 'Extérieur'} · ${g.opponent.name}`}
         description={`${frDay(g.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${g.startTime ? ` · ${frTime(g.startTime)}` : ''}${g.competition ? ` · ${g.competition}` : ''}${g.place ? ` · ${g.place}` : ''}`}
         actions={<>
           <LiveBadge />

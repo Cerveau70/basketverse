@@ -13,7 +13,10 @@ import type { SceneQuality } from '@/theme/motionRules';
 import { BasketballPlayer3D, type PlayerAction } from '@/three/player/BasketballPlayer3D';
 import { SHOOT_PERIOD } from '@/three/player/poses';
 
-const ORANGE = '#ff7a00';
+/** Attaque en bleu, défense en rouge, cercle orange réglementaire. */
+const ORANGE = '#f26522';
+const BLUE = '#17408b';
+const RED = '#c9082a';
 const COURT_W = 28;
 const COURT_H = 15;
 /** Panier de droite : l'action se joue du côté opposé au texte du héros. */
@@ -40,7 +43,7 @@ function courtTexture(low: boolean): THREE.CanvasTexture {
   g.globalAlpha = 1;
   const m = (v: number) => v * px;
   // Raquettes peintes
-  g.fillStyle = 'rgba(255,122,0,0.55)';
+  g.fillStyle = 'rgba(23,64,139,0.9)';
   g.fillRect(0, m(COURT_H / 2 - 2.45), m(5.8), m(4.9));
   g.fillRect(c.width - m(5.8), m(COURT_H / 2 - 2.45), m(5.8), m(4.9));
   g.strokeStyle = '#f7f3ea';
@@ -85,7 +88,7 @@ function ballTexture(): THREE.CanvasTexture {
   return t;
 }
 
-/** Positions de départ (mètres, origine au centre du terrain) : attaque orange vers le panier de droite. */
+/** Positions de départ (mètres, origine au centre du terrain) : attaque bleue vers le panier de droite. */
 const ATTACK: [number, number][] = [[5, 0.5], [8.5, -5], [8.5, 5], [11, -2.5], [11.5, 2.2]];
 const SHOOTER: [number, number] = [5, 0.5];
 const DEFENSE: [number, number][] = [[6.2, 0.3], [9.4, -4], [9.4, 4.2], [11.8, -1.6], [12.2, 1.4]];
@@ -175,11 +178,12 @@ function Ball({ animate }: { animate: boolean }) {
 }
 
 /** Caméra : lente orbite, puis plongée vers le panier selon le défilement. */
-function CameraRig({ progressRef, animate }: { progressRef: MutableRefObject<number>; animate: boolean }) {
+function CameraRig({ progressRef, animate, cinematic }: { progressRef: MutableRefObject<number>; animate: boolean; cinematic: boolean }) {
   const { camera, invalidate } = useThree();
   const look = useMemo(() => new THREE.Vector3(), []);
   const place = (t: number) => {
-    const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
+    // Bandeau du tableau de bord : travelling lent vers le panier, sans défilement
+    const p = cinematic ? 0.5 - 0.4 * Math.cos(t * 0.16) : THREE.MathUtils.clamp(progressRef.current, 0, 1);
     const angle = 0.35 + Math.sin(t * 0.08) * 0.2 - p * 0.7;
     const radius = THREE.MathUtils.lerp(15, 7.5, p);
     const height = THREE.MathUtils.lerp(7.5, 3.6, p);
@@ -195,7 +199,13 @@ function CameraRig({ progressRef, animate }: { progressRef: MutableRefObject<num
   return null;
 }
 
-export function CourtScene({ quality, progressRef }: { quality: Exclude<SceneQuality, 'off'>; progressRef: MutableRefObject<number> }) {
+export function CourtScene({ quality, progressRef, cinematic = false, active = true }: {
+  quality: Exclude<SceneQuality, 'off'>; progressRef: MutableRefObject<number>;
+  /** Caméra autonome (bandeau du tableau de bord) au lieu du défilement */
+  cinematic?: boolean;
+  /** Scène hors de l'écran : rendu suspendu */
+  active?: boolean;
+}) {
   const low = quality !== 'high';
   const animate = quality !== 'static';
   const seg = low ? 8 : 16;
@@ -205,28 +215,30 @@ export function CourtScene({ quality, progressRef }: { quality: Exclude<SceneQua
     <Canvas
       dpr={low ? 1 : [1, 2]}
       gl={{ antialias: !low, powerPreference: low ? 'low-power' : 'high-performance' }}
-      frameloop={animate ? 'always' : 'demand'}
+      frameloop={animate && active ? 'always' : 'demand'}
       camera={{ fov: 42, near: 0.1, far: 120, position: [0, 9, 17] }}
       aria-hidden="true"
     >
-      <color attach="background" args={['#0b0b0c']} />
-      <fog attach="fog" args={['#0b0b0c', 22, 48]} />
+      <color attach="background" args={['#071226']} />
+      <fog attach="fog" args={['#071226', 22, 48]} />
       <hemisphereLight args={['#fff1e0', '#1a1a1d', 1.6]} />
       <directionalLight position={[6, 14, 8]} intensity={2.2} color="#ffe2c4" />
-      <spotLight position={[HOOP.x - 2, 10, 0]} angle={0.5} penumbra={0.8} intensity={60} color={ORANGE} />
+      <spotLight position={[HOOP.x - 2, 10, 0]} angle={0.5} penumbra={0.8} intensity={60} color="#ffffff" />
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[COURT_W, COURT_H]} />
         <meshStandardMaterial map={floor} roughness={0.55} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
         <planeGeometry args={[COURT_W + 16, COURT_H + 14]} />
-        <meshStandardMaterial color="#121214" />
+        <meshStandardMaterial color="#0a1a38" />
       </mesh>
       <Hoop seg={seg} />
-      {ATTACK.map(([x, z], i) => <Player key={`a${i}`} index={i} x={x} z={z} color={ORANGE} defender={false} phase={i * 1.3} low={low} animate={animate} />)}
-      {DEFENSE.map(([x, z], i) => <Player key={`d${i}`} index={i} x={x} z={z} color="#1c1c20" defender phase={i * 0.9 + 0.4} low={low} animate={animate} />)}
+      {ATTACK.map(([x, z], i) => <Player key={`a${i}`} index={i} x={x} z={z} color={BLUE} defender={false} phase={i * 1.3} low={low} animate={animate} />)}
+      {DEFENSE.map(([x, z], i) => <Player key={`d${i}`} index={i} x={x} z={z} color={RED} defender phase={i * 0.9 + 0.4} low={low} animate={animate} />)}
       <Ball animate={animate} />
-      <CameraRig progressRef={progressRef} animate={animate} />
+      <CameraRig progressRef={progressRef} animate={animate} cinematic={cinematic} />
     </Canvas>
   );
 }
+
+export default CourtScene;

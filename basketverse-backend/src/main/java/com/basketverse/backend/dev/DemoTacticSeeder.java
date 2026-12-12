@@ -46,7 +46,7 @@ public class DemoTacticSeeder implements ApplicationRunner {
         Team team = teams.findAll().stream().filter(t -> !t.isDeleted() && DemoDataSeeder.TEAM_NAME.equals(t.getName()))
                 .findFirst().orElse(null);
         if (team == null || !systems.findForTeam(team.getId()).isEmpty()) return;
-        service.create(team, new TacticSystem.Sheet("Horns — pick and roll", TacticSystem.Category.OFFENSE, "Systèmes",
+        service.create(team, new TacticSystem.Sheet("Horns : pick and roll", TacticSystem.Category.OFFENSE, "Systèmes",
                 TacticSystem.CourtMode.HALF,
                 "Créer un pick and roll axial avec deux options : le roll du pivot ou le pop de l'ailier fort.",
                 "Attaque placée, fin de possession.",

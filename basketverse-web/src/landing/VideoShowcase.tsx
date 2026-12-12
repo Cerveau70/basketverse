@@ -30,14 +30,14 @@ function smooth(pts: readonly Pt[]): string {
 
 /** Trajectoires (même ordre que les points mobiles `data-track-dot`). */
 const TRACKS = [
-  { id: 'dribble', color: '#f97316', dash: undefined, pts: [[506, 626], [663, 672], [835, 656], [917, 601]] as Pt[], label: 'Dribble' },
+  { id: 'dribble', color: '#5b9bff', dash: undefined, pts: [[506, 626], [663, 672], [835, 656], [917, 601]] as Pt[], label: 'Dribble' },
   { id: 'roll', color: '#22d3ee', dash: '14 10', pts: [[582, 562], [715, 529], [840, 505], [953, 494]] as Pt[], label: 'Roulé' },
   { id: 'cut', color: '#facc15', dash: '4 10', pts: [[1007, 835], [1079, 738], [1217, 669]] as Pt[], label: 'Coupe' },
 ] as const;
 
 /** Anneau au sol (pieds) et étiquette au-dessus de la tête de chaque joueur suivi. */
 const RINGS = [
-  { at: [507, 630] as Pt, head: [488, 431] as Pt, color: '#f97316', name: '#4 Kofi' },
+  { at: [507, 630] as Pt, head: [488, 431] as Pt, color: '#5b9bff', name: '#4 Kofi' },
   { at: [583, 567] as Pt, head: [570, 383] as Pt, color: '#22d3ee', name: '#12 Ibrahim' },
   { at: [1007, 840] as Pt, head: [1025, 594] as Pt, color: '#facc15', name: '#9 Moussa' },
 ];
@@ -54,16 +54,16 @@ const TAGS = [
   { at: 0.15, text: 'Pick & roll', tone: 'bg-white text-black' },
   { at: 0.45, text: 'Q2 · 17-8 s', tone: 'bg-black/70 text-white ring-1 ring-white/20' },
   { at: 0.7, text: 'Tête de raquette', tone: 'bg-black/70 text-white ring-1 ring-white/20' },
-  { at: 0.9, text: 'Passe décisive → #12', tone: 'bg-[#f97316] text-black' },
+  { at: 0.9, text: 'Passe décisive → #12', tone: 'bg-nba-red text-white' },
 ];
 
 export function VideoShowcase({ reduced }: { reduced: boolean }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-white/10 bg-[#0b0b0c] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
+    <figure data-theme="dark" className="overflow-hidden rounded-xl border border-white/10 bg-[#071226] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
       {/* Barre du lecteur */}
-      <div className="flex items-center gap-3 border-b border-white/10 bg-[#111113] px-3 py-2 text-[11px] text-white/70">
+      <div className="flex items-center gap-3 border-b border-white/10 bg-[#0d1d3a] px-3 py-2 text-[11px] text-white/70">
         <span className="flex items-center gap-1.5 font-semibold text-white"><Circle className="size-2.5 fill-red-500 text-red-500" aria-hidden="true" />Analyse</span>
-        <span className="truncate">Étoiles d'Abidjan — BASKETVERSE Démo · Q2</span>
+        <span className="truncate">Match de championnat · Q2</span>
         <span className="ml-auto hidden items-center gap-3 sm:flex">
           <span className="flex items-center gap-1"><Crosshair className="size-3.5" aria-hidden="true" />Tracés</span>
           <span className="flex items-center gap-1"><Mic className="size-3.5" aria-hidden="true" />Commentaire</span>
@@ -96,11 +96,11 @@ export function VideoShowcase({ reduced }: { reduced: boolean }) {
               const end = t.pts[t.pts.length - 1]!;
               const start = t.pts[0]!;
               const at = reduced ? end : start;
-              return <circle key={t.id} data-track-dot cx={at[0]} cy={at[1]} r="13" fill={t.color} stroke="#0b0b0c" strokeWidth="4" />;
+              return <circle key={t.id} data-track-dot cx={at[0]} cy={at[1]} r="13" fill={t.color} stroke="#071226" strokeWidth="4" />;
             })}
             {RINGS.map((r) => (
               <g key={`l-${r.name}`} transform={`translate(${r.head[0] - 64} ${r.head[1] - 52})`}>
-                <rect width="128" height="34" rx="6" fill="rgba(11,11,12,0.82)" stroke={r.color} strokeWidth="2" />
+                <rect width="128" height="34" rx="6" fill="rgba(7,18,38,0.82)" stroke={r.color} strokeWidth="2" />
                 <path d="M 56 34 L 64 44 L 72 34 Z" fill={r.color} />
                 <text x="64" y="23" textAnchor="middle" fontSize="19" fontWeight="700" fill="#fff" fontFamily="Inter, system-ui, sans-serif">{r.name}</text>
               </g>
@@ -137,7 +137,7 @@ export function VideoShowcase({ reduced }: { reduced: boolean }) {
       </div>
 
       {/* Timeline multi-pistes */}
-      <div className="border-t border-white/10 bg-[#0f0f11] px-3 py-2.5">
+      <div className="border-t border-white/10 bg-[#0a1a38] px-3 py-2.5">
         <div className="relative grid gap-1.5" data-timeline>
           {LANES.map((l) => (
             <div key={l.label} className="grid grid-cols-[6.5rem_1fr] items-center gap-2 text-[10px] text-white/60">

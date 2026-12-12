@@ -158,7 +158,7 @@ export function PathEditorPage() {
               <div className="flex flex-wrap gap-2 border-t pt-3">
                 <select aria-label="Contenu à ajouter" className={`${select} min-w-0 flex-1`} value={adding} onChange={(e) => add(e.target.value)}>
                   <option value="">Ajouter un contenu existant…</option>
-                  {contents.map((c) => <option key={c.id} value={c.id}>{KIND_LABELS[c.kind]} — {c.title}</option>)}
+                  {contents.map((c) => <option key={c.id} value={c.id}>{KIND_LABELS[c.kind]} · {c.title}</option>)}
                 </select>
                 <Button variant="outline" size="sm" onClick={() => setDialog('new')}><Plus />Créer un contenu</Button>
               </div>

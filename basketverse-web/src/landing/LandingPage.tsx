@@ -148,16 +148,16 @@ export function LandingPage() {
           Aller au contenu
         </button>
         {/* ---------- Héros ---------- */}
-        <section ref={hero} className="relative flex min-h-dvh flex-col overflow-hidden bg-[#0b0b0c] text-white">
+        <section ref={hero} data-theme="dark" className="relative flex min-h-dvh flex-col overflow-hidden bg-[#071226] text-white">
           <div className="absolute inset-0" aria-hidden="true">
             <img data-hero-bg src={ARENA_BG} alt="" decoding="async" fetchPriority="high"
               className="size-full scale-[1.04] object-cover object-[50%_40%]" />
             {/* Voiles : lisibilité du texte (contraste AA) et fondu vers la page */}
-            <div className="absolute inset-0 bg-[#0b0b0c]/25" />
+            <div className="absolute inset-0 bg-[#071226]/25" />
             {/* Zone du titre un peu assombrie, projecteurs laissés visibles en haut */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_45%,rgba(11,11,12,0.55)_0%,transparent_100%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_55%,rgba(11,11,12,0.7)_100%)]" />
-            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0b0b0c] to-transparent" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_45%,rgba(7,18,38,0.55)_0%,transparent_100%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_55%,rgba(7,18,38,0.7)_100%)]" />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#071226] to-transparent" />
           </div>
 
           <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-10">
@@ -181,7 +181,7 @@ export function LandingPage() {
           <div data-hero-copy className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pb-12 pt-6 text-center sm:px-10">
             <motion.h1 {...(reduced ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.15, duration: 0.7 } })}
               className="text-4xl font-black leading-[1.05] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] sm:text-6xl lg:text-7xl">
-              Tout votre basket,<br /><span className="text-[#ff7a00]">sur un seul terrain.</span>
+              Tout votre basket,<br /><span className="text-[#ff5069]">sur un seul terrain.</span>
             </motion.h1>
             <motion.p {...(reduced ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { delay: 0.5 } })}
               className="mt-6 max-w-2xl text-base text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] sm:text-lg">
@@ -190,7 +190,7 @@ export function LandingPage() {
             </motion.p>
             <motion.div {...(reduced ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.7 } })}
               className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
-              <Button asChild size="lg" className="h-12 px-7 text-base shadow-[0_10px_30px_-8px_rgba(255,122,0,0.7)]">
+              <Button asChild size="lg" className="h-12 px-7 text-base shadow-[0_10px_30px_-8px_rgba(201,8,42,0.7)]">
                 <Link to={spaceLink}><LayoutDashboard />Ouvrir mon espace</Link>
               </Button>
               <Button type="button" size="lg" variant="outline" onClick={() => goTo('modules')}

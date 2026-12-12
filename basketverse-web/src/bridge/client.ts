@@ -124,7 +124,7 @@ class BrowserTransport implements Transport {
         return { exportId: p.exportId, received: parts.length, path: a.download };
       },
       'notify.show': async (p) => {
-        console.info(`[notification:${p.level}] ${p.title} — ${p.body}`);
+        console.info(`[notification:${p.level}] ${p.title} · ${p.body}`);
         return { id: newId() };
       },
       'prefs.get': async (p) => {

@@ -17,7 +17,7 @@ export function SkillRadar({ category, rating }: { category: CategoryView; ratin
     <>
       <div className="h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart data={data} outerRadius="72%" title={`${category.label} : note actuelle et précédente — flèches gauche et droite pour parcourir les valeurs`}>
+          <RadarChart data={data} outerRadius="72%" title={`${category.label} : note actuelle et précédente (flèches gauche et droite pour parcourir les valeurs)`}>
             <PolarGrid stroke="var(--border)" />
             <PolarAngleAxis dataKey="skill" tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} />
             <PolarRadiusAxis domain={[rating.min, rating.max]} tickCount={Math.min(6, rating.max - rating.min + 1)} tick={false} axisLine={false} />
@@ -28,11 +28,11 @@ export function SkillRadar({ category, rating }: { category: CategoryView; ratin
           </RadarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{category.label} : note actuelle et précédente</caption>
         <thead><tr><th>Compétence</th><th>Actuelle</th><th>Précédente</th></tr></thead>
         <tbody>{category.skills.map((s) => <tr key={s.code}><td>{s.label}</td><td>{s.current ?? '—'}</td><td>{s.previous ?? '—'}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </>
   );
 }
@@ -49,7 +49,7 @@ export function ProgressLines({ series, categories, rating, height = 'h-64', ove
     <>
       <div className={height}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -20 }} title="Évolution des notes par catégorie — flèches gauche et droite pour parcourir les valeurs">
+          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -20 }} title="Évolution des notes par catégorie (flèches gauche et droite pour parcourir les valeurs)">
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="date" {...axis} />
             <YAxis domain={[lo, hi]} allowDecimals={false} {...axis} />
@@ -63,11 +63,11 @@ export function ProgressLines({ series, categories, rating, height = 'h-64', ove
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>Progression par évaluation</caption>
         <thead><tr><th>Date</th><th>Moyenne générale</th>{categories.map((c) => <th key={c.code}>{c.label}</th>)}</tr></thead>
         <tbody>{series.map((p) => <tr key={p.date}><td>{p.date}</td><td>{fr1(p.overall)}</td>{categories.map((c) => <td key={c.code}>{fr1(p.categories[c.code])}</td>)}</tr>)}</tbody>
-      </table>
+      </table></div>
     </>
   );
 }

@@ -31,6 +31,8 @@ export interface TeamView {
   playerId: string | null;
   /** Application générée à laquelle appartient l'équipe (F-GEN-04) : marque, couleur et modules visibles */
   app?: { id: string; name: string; accentColor: string | null; modules: string[] } | null;
+  /** Un logo réel est enregistré (GET /teams/{id}/logo) ; absent des anciens serveurs */
+  hasLogo?: boolean;
 }
 
 export type UnavailabilityReason = 'INJURY' | 'ILLNESS' | 'SUSPENSION' | 'PERSONAL' | 'SELECTION' | 'OTHER';
@@ -108,7 +110,7 @@ export interface DashboardView {
   me: PlayerView | null;
   /** Systèmes de l'équipe les plus récemment modifiés */
   recentSystems?: { id: string; name: string; category: 'OFFENSE' | 'DEFENSE' }[] | undefined;
-  /** Modules pas encore livrés : leurs indicateurs sont des données de démonstration. */
+  /** Modules pas encore livrés. */
   /** Prochaine séance (durée calculée par le serveur) */
   nextSession?: { id: string; date: string; startTime: string | null; title: string; place: string | null; totalMinutes: number } | null | undefined;
   /** Joueur : ses exercices assignés ; encadrement : les assignations en cours */

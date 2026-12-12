@@ -5,7 +5,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { describeError } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import type { FieldSpec } from '@/engine/tactic/model';
-import { locate, totalDuration } from '@/engine/tactic/playback';
+import { locate, startOf, totalDuration } from '@/engine/tactic/playback';
+import { cn } from '@/lib/utils';
 import { useSportProfile } from '@/sport/useSportProfile';
 import { LazyTactic3DView, ViewModeToggle, type ViewMode } from '@/three/ViewModeToggle';
 import { TacticBoard } from '../tactics/TacticBoard';
@@ -77,8 +78,20 @@ export function TacticViewer({ tacticId, sportCode, data, autoPlay = false }: { 
       <div className="flex items-center gap-2 text-sm">
         <Button size="sm" onClick={() => { if (ms >= total) setMs(0); setPlaying((p) => !p); }}>{playing ? <Pause /> : <Play />}{playing ? 'Pause' : 'Lire le schéma'}</Button>
         <Button size="sm" variant="outline" onClick={() => { setPlaying(false); setMs(0); }}><RotateCcw />Début</Button>
-        <span className="text-muted-foreground">{tactic.name} · étape {at.index + 1}/{tactic.steps.length}{step.label ? ` — ${step.label}` : ''}</span>
+<span className="text-muted-foreground">{tactic.name} · étape {at.index + 1} sur {tactic.steps.length}</span>
       </div>
+      {/* Les temps du système : un clic place la lecture au début de l'étape */}
+      <ol className="flex gap-1.5 overflow-x-auto pb-1">
+        {tactic.steps.map((s, i) => (
+          <li key={i} className="min-w-0 flex-1 basis-32">
+            <button type="button" aria-current={i === at.index ? 'step' : undefined} onClick={() => setMs(startOf(tactic.steps, i) + 1)}
+              className={cn('flex h-full w-full items-start gap-2 rounded-md border px-2.5 py-2 text-left text-xs transition-colors', i === at.index ? 'border-primary bg-primary/10 font-semibold' : 'hover:bg-muted')}>
+              <span className={cn('grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold', i === at.index ? 'bg-cta text-cta-foreground' : 'bg-muted')}>{i + 1}</span>{s.label ?? `Étape ${i + 1}`}
+            </button>
+          </li>
+        ))}
+      </ol>
+      {step.note && <p className="rounded-md border-l-4 border-nba-red bg-muted px-3 py-2 text-sm" aria-live="polite">{step.note}</p>}
     </div>
   );
 }

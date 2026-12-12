@@ -74,13 +74,12 @@ public class DemoDataSeeder implements ApplicationRunner {
         DemoTeamData data = DemoTeamData.load();
         Team team = teams.save(new Team(TEAM_NAME, "NBA", "2026-2027", basketball));
         List<String> starters = data.lastStarters();
-        LocalDate seasonStart = LocalDate.of(2026, 10, 1);
 
         Player linked = null;
         for (DemoTeamData.PlayerInfo s : data.players()) {
             boolean out = s.injury() != null && "Out".equalsIgnoreCase(s.injury().status());
             Status status = starters.contains(s.espnId()) ? Status.STARTER : Status.SUBSTITUTE;
-            Player p = new Player(team, s.firstName(), s.lastName(), s.number(), s.heightCm(), null, status, seasonStart);
+            Player p = new Player(team, s.firstName(), s.lastName(), s.number(), s.heightCm(), null, status, null);   // date d'arrivée réelle non fournie par la source
             String[] pos = DemoTeamData.positions(s);
             p.addPosition(pos[0], true);
             p.addPosition(pos[1], false);

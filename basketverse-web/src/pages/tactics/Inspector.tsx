@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { removeDrawing, removeElement, updateDrawing, updateElement, type Selection } from './editorStore';
 import { radioGroup } from '@/lib/radioGroup';
 
-const SWATCHES = ['#ff7a00', '#1f2937', '#ffffff', '#0ea5e9', '#16a34a', '#dc2626', '#facc15', '#7c3aed', '#111111'];
+const SWATCHES = ['#17408b', '#c9082a', '#ffffff', '#1f2937', '#16a34a', '#ff7a00', '#facc15', '#7c3aed', '#111111'];
 
 export const ELEMENT_LABELS: Record<string, string> = {
   PLAYER: 'Joueur', OPPONENT: 'Adversaire', BALL: 'Ballon', CONE: 'Cône',

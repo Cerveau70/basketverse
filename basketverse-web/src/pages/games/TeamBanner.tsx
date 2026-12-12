@@ -19,13 +19,13 @@ export function TeamBanner({ team, subtitle, season }: { team: TeamIdentity; sub
   const form = season ? formBefore(season.games, null) : [];
   const a = season?.averages ?? {};
   return (
-    <section aria-label={`Équipe ${team.name}`} className="relative mb-5 overflow-hidden rounded-xl border border-white/10 bg-[#0b0b0c] text-white">
+    <section data-theme="dark" aria-label={`Équipe ${team.name}`} className="relative mb-5 overflow-hidden rounded-xl border border-white/10 bg-[#071226] text-white">
       {/* Grand blason en filigrane, comme sur les pages d'équipe des ligues */}
-      <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 opacity-[0.07]"><TeamCrest name={team.name} accent={team.accent} title="" className="size-72" /></div>
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 opacity-[0.07]"><TeamCrest name={team.name} accent={team.accent} logoUrl={team.logoUrl} title="" className="size-72" /></div>
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-nba-red via-white to-nba-blue" />
       <div className="relative flex flex-col gap-5 p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
-          <TeamCrest name={team.name} accent={team.accent} className="size-16 sm:size-20" />
+          <TeamCrest name={team.name} accent={team.accent} logoUrl={team.logoUrl} className="size-16 sm:size-20" />
           <div className="min-w-0">
             <h2 className="truncate text-2xl font-black uppercase tracking-tight sm:text-3xl">{team.name}</h2>
             <p className="text-sm text-white/70">

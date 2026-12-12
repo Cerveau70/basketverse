@@ -98,7 +98,7 @@ export function PlayersStats({ season, roster, positionOf }: {
                 return (
                   <tr key={p.player.id} className={cn('border-t transition-colors hover:bg-primary/5', i % 2 === 1 && 'bg-muted/25')}>
                     <th scope="row" className="py-2 pl-4 pr-2 text-left font-normal">
-                      <Link to={`/matchs/joueurs/${p.player.id}`} className="flex items-center gap-3 font-medium text-primary hover:underline">
+                      <Link to={`/effectif/${p.player.id}`} className="flex items-center gap-3 font-medium text-primary hover:underline">
                         <PlayerPhoto playerId={p.player.id} hasPhoto={view?.hasPhoto ?? false} name={`${p.player.firstName} ${p.player.lastName}`} number={p.player.jerseyNumber} className="size-10 shrink-0" />
                         <span className="whitespace-nowrap">{p.player.firstName} {p.player.lastName}</span>
                       </Link>

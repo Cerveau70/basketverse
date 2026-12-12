@@ -1,9 +1,11 @@
-import { CalendarDays, ChartLine, CircleAlert, Clock, Dumbbell, Library, MapPin, Repeat, ThumbsDown, ThumbsUp, Trophy, UserRound, Users } from 'lucide-react';
+import { CalendarDays, ChartLine, CircleAlert, Clock, Dumbbell, Library, MapPin, ThumbsDown, ThumbsUp, Trophy, UserRound, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { CountUp } from '@/components/nba/CountUp';
+import { SectionTitle } from '@/components/nba/SectionTitle';
 import { ROLE_LABELS, useCurrentTeam } from '@/auth/session';
 import { useIdentity } from '@/auth/useIdentity';
-import { TeamCrest } from '@/components/sport/TeamCrest';
-import { MockBadge } from '@/components/MockNotice';
+import { useTeamLogo } from '@/components/sport/useTeamLogo';
 import { PageHeader } from '@/components/PageHeader';
 import { StatCard } from '@/components/StatCard';
 import { Badge } from '@/components/ui/badge';
@@ -11,16 +13,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { positionLabel, useSportProfile } from '@/sport/useSportProfile';
 import { frDay, frTime, minutes } from './training/trainingApi';
-import type { DashboardView } from '@/api/types';
 import { PositionCoverageChart, ProgressChart } from './dashboard/charts';
-import { STATUS_LABELS } from './useRoster';
+import { DashboardHero } from './dashboard/DashboardHero';
+import { MarginChart, ScoreStrip, TeamLeaders } from './dashboard/SeasonWidgets';
+import { matchApi, type Season } from './games/matchApi';
+import { PlayerPhoto } from './roster/PlayerPhoto';
+import { STATUS_LABELS, useRoster } from './useRoster';
 import { useDashboard } from './useDashboard';
 import { LiveBadge } from '@/realtime/LiveBadge';
-
-/** Badge « Démo » si le module source n'est pas encore livré (liste fournie par le serveur). */
-function Demo({ data, module }: { data: DashboardView | null; module: DashboardView['pendingModules'][number] }) {
-  return !data || data.pendingModules.includes(module) ? <MockBadge /> : null;
-}
 
 /** Nombre à une décimale, au format français (6,9). */
 const fr1 = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -44,33 +44,44 @@ export function DashboardPage() {
 
 function StaffDashboard() {
   const { team } = useCurrentTeam();
+  const logoUrl = useTeamLogo(team);
   const { data, error } = useDashboard(team?.id);
   const roster = data?.roster;
   const loading = !data && !error;
   const understaffed = roster?.positions.filter((p) => p.understaffed) ?? [];
   const me = useIdentity();
 
+  const { players } = useRoster(team?.id);
+  const photos = useMemo(() => new Map((players ?? []).map((p) => [p.id, p])), [players]);
+  const [season, setSeason] = useState<Season | null>(null);
+  useEffect(() => {
+    if (!team) return;
+    let alive = true;
+    matchApi.season(team.id).then((s) => alive && setSeason(s)).catch(() => alive && setSeason(null));
+    return () => { alive = false; };
+  }, [team]);
+  if (!team) return null;
+  const us = { name: team.app?.name ?? team.name, accent: team.app?.accentColor, logoUrl };
+
   return (
     <>
-      <PageHeader
-        title={`Bonjour ${me.firstName}`}
-        actions={<LiveBadge />}
-        description={<span className="inline-flex flex-wrap items-center gap-2">
-          {team && <TeamCrest name={team.app?.name ?? team.name} accent={team.app?.accentColor} className="size-6" />}
-          {team?.name} · {team?.category} · saison {team?.season} {team?.role && <Badge className="ml-1">{ROLE_LABELS[team.role]}</Badge>}
-        </span>}
-      />
+      <DashboardHero team={us} greeting={`Bonjour ${me.firstName}`} role={team.role ? ROLE_LABELS[team.role] : null}
+        subtitle={`${team.category ?? ''} · saison ${team.season ?? ''}`} season={season} next={data?.nextGame} />
       {error && <p role="alert" className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
+      {season && <><SectionTitle to="/matchs" linkLabel="Tous les matchs">Derniers scores</SectionTitle><ScoreStrip season={season} team={us} /></>}
+      {season && season.players.length > 0 && <div className="mb-6"><SectionTitle to="/matchs?onglet=joueurs" linkLabel="Toutes les statistiques">Meneurs de l'équipe</SectionTitle><TeamLeaders season={season} roster={photos} /></div>}
+
+      <div className="mb-3 flex items-center justify-between"><SectionTitle className="mb-0" to="/effectif" linkLabel="Voir l'effectif">Effectif</SectionTitle><LiveBadge /></div>
       {/* Indicateurs §5.10 calculés par le serveur */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Joueurs" value={roster?.total ?? 0} icon={Users} tone="primary" loading={loading} />
-        <StatCard label={STATUS_LABELS.STARTER + 's'} value={roster?.starters ?? 0} icon={Trophy} tone="success" loading={loading} />
-        <StatCard label={STATUS_LABELS.SUBSTITUTE + 's'} value={roster?.substitutes ?? 0} icon={UserRound} loading={loading} />
-        <StatCard label="Indisponibles" value={roster?.unavailable ?? 0} icon={CircleAlert} tone="warning" loading={loading} />
+        <StatCard label="Joueurs" value={<CountUp value={roster?.total ?? 0} />} icon={Users} tone="primary" loading={loading} />
+        <StatCard label={STATUS_LABELS.STARTER + 's'} value={<CountUp value={roster?.starters ?? 0} />} icon={Trophy} tone="success" loading={loading} />
+        <StatCard label={STATUS_LABELS.SUBSTITUTE + 's'} value={<CountUp value={roster?.substitutes ?? 0} />} icon={UserRound} loading={loading} />
+        <StatCard label="Indisponibles" value={<CountUp value={roster?.unavailable ?? 0} />} icon={CircleAlert} tone="warning" loading={loading} />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Couverture des postes</CardTitle>
@@ -94,8 +105,11 @@ function StaffDashboard() {
               : (
                 <ul className="space-y-2">
                   {roster.unavailablePlayers.map((p) => (
-                    <li key={p.id} className="flex items-center justify-between text-sm">
-                      <span>#{p.jerseyNumber} {p.firstName} {p.lastName}</span>
+                    <li key={p.id} className="flex items-center justify-between gap-2 text-sm">
+                      <Link to={`/effectif/${p.id}`} className="flex min-w-0 items-center gap-2.5 hover:underline">
+                        <PlayerPhoto playerId={p.id} hasPhoto={photos.get(p.id)?.hasPhoto ?? false} name={`${p.firstName} ${p.lastName}`} number={p.jerseyNumber} className="size-10" />
+                        <span className="min-w-0"><span className="block truncate font-semibold">{p.firstName} {p.lastName}</span><span className="block text-xs text-muted-foreground">#{p.jerseyNumber}</span></span>
+                      </Link>
                       <Badge variant="warning">Indisponible</Badge>
                     </li>
                   ))}
@@ -105,7 +119,7 @@ function StaffDashboard() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>Prochain entraînement</CardTitle>
@@ -119,24 +133,9 @@ function StaffDashboard() {
             </CardContent>
           )}
         </Card>
-        <Card>
+        <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Prochain match</CardTitle>
-            <CardDescription>{data?.nextGame ? `${frDay(data.nextGame.date, { weekday: 'long', day: 'numeric', month: 'short' })}${data.nextGame.startTime ? ` · ${frTime(data.nextGame.startTime)}` : ''}` : 'Aucun match programmé'}</CardDescription>
-          </CardHeader>
-          {data?.nextGame && (
-            <CardContent className="space-y-2 text-sm">
-              <p className="font-medium">{data.nextGame.home ? 'Domicile' : 'Extérieur'} — {data.nextGame.opponent}</p>
-              {(data.nextGame.competition || data.nextGame.place) && <p className="text-muted-foreground">{[data.nextGame.competition, data.nextGame.place].filter(Boolean).join(' · ')}</p>}
-              {data.scope === 'TEAM' && (
-                <Button asChild variant="outline" size="sm"><Link to={`/rotations/${data.nextGame.id}`}><Repeat />{data.nextGame.hasRotation ? 'Voir la rotation' : 'Préparer la rotation'}</Link></Button>
-              )}
-            </CardContent>
-          )}
-        </Card>
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between"><CardTitle>Progression globale</CardTitle><Demo data={data} module="evaluations" /></div>
+            <div className="flex items-center justify-between"><CardTitle>Progression globale</CardTitle></div>
             <CardDescription>Niveau moyen de l'équipe, 8 dernières semaines</CardDescription>
           </CardHeader>
           <CardContent>
@@ -151,23 +150,15 @@ function StaffDashboard() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardHeader><CardTitle>Derniers résultats</CardTitle>
-            {data?.season && <CardDescription>Bilan : {data.season.wins} V · {data.season.losses} D{data.season.draws ? ` · ${data.season.draws} N` : ''}{data.season.pointsFor != null ? ` · ${fr1(data.season.pointsFor)} pts marqués, ${fr1(data.season.pointsAgainst ?? 0)} encaissés par match` : ''}</CardDescription>}
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader><CardTitle>Écart par match</CardTitle>
+            {data?.season && <CardDescription>Victoires en bleu, défaites en rouge{data.season.pointsFor != null ? ` · ${fr1(data.season.pointsFor)} points marqués, ${fr1(data.season.pointsAgainst ?? 0)} encaissés par match` : ''}</CardDescription>}
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2 text-sm">
-              {(data?.results ?? []).map((r) => (
-                <li key={r.gameId} className="flex items-center justify-between">
-                  <Link to={`/matchs/${r.gameId}`} className="hover:underline">{r.opponent} <span className="text-muted-foreground">· {frDay(r.date, { day: 'numeric', month: 'short' })}</span></Link>
-                  <Badge variant={r.outcome === 'WIN' ? 'success' : r.outcome === 'LOSS' ? 'destructive' : 'secondary'}>{r.outcome === 'WIN' ? 'V' : r.outcome === 'LOSS' ? 'D' : 'N'} {r.ourScore} – {r.theirScore}</Badge>
-                </li>
-              ))}
-              {data && (data.results ?? []).length === 0 && <li className="text-muted-foreground">Aucun résultat saisi.</li>}
-            </ul>
+            {season ? <MarginChart season={season} /> : <div className="h-60 animate-pulse rounded-md bg-muted" />}
             {data?.season && (data.season.strengths.length > 0 || data.season.weaknesses.length > 0) && (
-              <div className="mt-4 grid gap-1.5 border-t pt-3 text-xs">
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 border-t pt-3 text-xs">
                 {data.season.strengths.map((a) => <p key={a.metric} className="flex items-center gap-1.5"><ThumbsUp className="size-3.5 text-success" />{a.label} : <span className="font-semibold tabular-nums">{a.metric.endsWith('_pct') ? `${fr1(a.value)} %` : fr1(a.value)}</span></p>)}
                 {data.season.weaknesses.map((a) => <p key={a.metric} className="flex items-center gap-1.5"><ThumbsDown className="size-3.5 text-destructive" />{a.label} : <span className="font-semibold tabular-nums">{a.metric.endsWith('_pct') ? `${fr1(a.value)} %` : fr1(a.value)}</span></p>)}
                 <Link to="/matchs?onglet=saison" className="mt-1 text-primary hover:underline">Statistiques de la saison</Link>
@@ -176,7 +167,7 @@ function StaffDashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><div className="flex items-center justify-between"><CardTitle>Dernières évaluations</CardTitle><Demo data={data} module="evaluations" /></div></CardHeader>
+          <CardHeader><div className="flex items-center justify-between"><CardTitle>Dernières évaluations</CardTitle></div></CardHeader>
           <CardContent>
             <ul className="space-y-2 text-sm">
               {(data?.progress?.latest ?? []).map((e, i) => (
@@ -264,7 +255,7 @@ function PlayerDashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><div className="flex items-center justify-between"><CardTitle>Ma progression</CardTitle><Demo data={data} module="evaluations" /></div></CardHeader>
+          <CardHeader><div className="flex items-center justify-between"><CardTitle>Ma progression</CardTitle></div></CardHeader>
           <CardContent>
             {data?.progress && data.progress.series.length > 0 ? (
               <>

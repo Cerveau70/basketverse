@@ -6,7 +6,7 @@ import { useId } from 'react';
 import { avatarFor } from '@/lib/crest';
 import { cn } from '@/lib/utils';
 
-export function PlayerAvatar({ playerId, number, jersey = '#ff7a00', className, label }: {
+export function PlayerAvatar({ playerId, number, jersey = '#17408b', className, label }: {
   playerId: string; number?: number | null | undefined; jersey?: string | undefined; className?: string | undefined; label?: string | undefined;
 }) {
   const gid = useId().replace(/:/g, '');
@@ -18,7 +18,7 @@ export function PlayerAvatar({ playerId, number, jersey = '#ff7a00', className, 
       <defs>
         <radialGradient id={`${gid}-bg`} cx="50%" cy="35%" r="75%">
           <stop offset="0" stopColor="#2a2a2f" />
-          <stop offset="1" stopColor="#0b0b0c" />
+          <stop offset="1" stopColor="#071226" />
         </radialGradient>
         <linearGradient id={`${gid}-skin`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor={a.skin} />

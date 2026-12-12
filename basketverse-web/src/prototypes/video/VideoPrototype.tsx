@@ -36,7 +36,7 @@ type Gesture =
  *  - surimpressions dessinées sur canvas dans le même référentiel que la vidéo ;
  *  - zoom (molette, rectangle, pincement) et panoramique sans interrompre la lecture.
  */
-export function VideoPrototype({ title = 'Vidéo annotée — synchronisation et zoom', showImport = true }: { title?: string; showImport?: boolean } = {}) {
+export function VideoPrototype({ title = 'Vidéo annotée : synchronisation et zoom', showImport = true }: { title?: string; showImport?: boolean } = {}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -60,7 +60,7 @@ export function VideoPrototype({ title = 'Vidéo annotée — synchronisation et
     () =>
       imported?.metadata.url
         ? { src: imported.metadata.url, name: imported.metadata.name, ...(imported.metadata.fps ? { fps: imported.metadata.fps } : {}) }
-        : { ...DEMO_SRC, name: 'Démo synthétique' },
+        : { ...DEMO_SRC, name: 'Séquence de test' },
     [imported?.metadata.url, imported?.metadata.name, imported?.metadata.fps],
   );
   const [exportMsg, setExportMsg] = useState<string | null>(null);
@@ -76,7 +76,7 @@ export function VideoPrototype({ title = 'Vidéo annotée — synchronisation et
 
   // Chargement des surimpressions de démonstration
   useEffect(() => {
-    if (source.name !== 'Démo synthétique') {
+    if (source.name !== 'Séquence de test') {
       overlaysRef.current = [];
       fpsRef.current = source.fps ?? 30;
       return;
@@ -398,7 +398,7 @@ export function VideoPrototype({ title = 'Vidéo annotée — synchronisation et
                 title: 'Fiche d\'analyse vidéo',
                 subtitle: source.name,
                 pages: [{
-                  title: `${base} — ${fmt(frameTimeRef.current ?? video.currentTime)}`,
+                  title: `${base} · ${fmt(frameTimeRef.current ?? video.currentTime)}`,
                   details: [
                     `Vidéo : ${source.name}`,
                     `Position : ${fmt(frameTimeRef.current ?? video.currentTime)} (image ${hud.frame}) · zoom ${vpRef.current.scale.toFixed(2)}×`,

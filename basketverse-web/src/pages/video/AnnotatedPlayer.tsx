@@ -27,6 +27,7 @@ export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2] as const;
 
 export interface PlayerController {
   seek: (t: number) => void;
+  play: () => void;
   pause: () => void;
   time: () => number;
   frame: () => number;
@@ -289,6 +290,7 @@ export function AnnotatedPlayer({ src, fps, overlays, interpolation, markers, se
   if (controllerRef) {
     controllerRef.current = {
       seek,
+      play: () => void videoRef.current?.play().catch(() => undefined),
       pause: () => videoRef.current?.pause(),
       time: currentTime,
       frame: () => Math.round(currentTime() * live.current.fps),
@@ -460,7 +462,7 @@ export function AnnotatedPlayer({ src, fps, overlays, interpolation, markers, se
         <input type="range" aria-label="Position" min={0} max={hud.duration || 0} step={0.001} value={Math.min(hud.t, hud.duration || 0)}
           onChange={(e) => seek(Number(e.target.value))} className="absolute inset-0 w-full cursor-pointer opacity-0" />
         {markers.map((m, i) => (
-          <button key={`${m.t}-${i}`} type="button" title={`${m.label} — ${formatTime(m.t)}`} aria-label={`Marqueur ${m.label} à ${formatTime(m.t)}`}
+          <button key={`${m.t}-${i}`} type="button" title={`${m.label} · ${formatTime(m.t)}`} aria-label={`Marqueur ${m.label} à ${formatTime(m.t)}`}
             onClick={() => seek(m.t)} className="absolute top-0 h-3 w-2 -translate-x-1/2 rounded-sm border border-black/40"
             style={{ left: pct(m.t), background: m.color ?? '#facc15' }} />
         ))}

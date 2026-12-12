@@ -71,7 +71,7 @@ export function GameVideo({ data, teamId, onChange, onError }: { data: MatchStat
             {/* Frise des marqueurs */}
             <div className="relative mx-3 my-3 h-6 rounded bg-muted" aria-label="Marqueurs d'événements">
               {duration > 0 && markers.map((m) => (
-                <button key={m.id} type="button" onClick={() => seek(m.videoT!)} title={`${formatTime(m.videoT!, false)} · ${name(m.playerId)} — ${eventLabel(c, m.type, m.made)}`}
+                <button key={m.id} type="button" onClick={() => seek(m.videoT!)} title={`${formatTime(m.videoT!, false)} · ${name(m.playerId)} · ${eventLabel(c, m.type, m.made)}`}
                   aria-label={`Aller à ${formatTime(m.videoT!, false)} : ${eventLabel(c, m.type, m.made)}`}
                   className={cn('absolute top-0.5 h-5 w-1.5 -translate-x-1/2 rounded-sm', m.made === true ? 'bg-success' : m.made === false ? 'bg-foreground' : 'bg-primary')}
                   style={{ left: `${(m.videoT! / duration) * 100}%` }} />
@@ -109,7 +109,7 @@ export function GameVideo({ data, teamId, onChange, onError }: { data: MatchStat
                   <li key={m.id} className="flex items-center gap-2">
                     <button type="button" className="flex min-w-0 flex-1 items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-muted" onClick={() => seek(m.videoT!)}>
                       <span className="font-mono text-xs text-muted-foreground">{formatTime(m.videoT!, false)}</span>
-                      <span className="truncate">{name(m.playerId)} — {eventLabel(c, m.type, m.made)}</span>
+                      <span className="truncate">{name(m.playerId)} · {eventLabel(c, m.type, m.made)}</span>
                     </button>
                     {edit && <Button size="icon" variant="ghost" className="size-7 text-destructive" aria-label="Supprimer l'événement"
                       onClick={() => void matchApi.removeEvent(m.id).then(() => matchApi.stats(data.gameId)).then(onChange).catch((e) => onError(describeError(e)))}><Trash2 /></Button>}

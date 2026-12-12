@@ -26,7 +26,7 @@ function apply(theme: Theme, reducedMotion: boolean): void {
  * stockage du navigateur sinon (prefs.get / prefs.set, §8.1).
  */
 export const usePreferences = create<PreferencesState>((set, get) => ({
-  theme: 'dark',
+  theme: 'light',
   reducedMotion: typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
   sounds: false,
   loaded: false,
@@ -65,7 +65,7 @@ export const usePreferences = create<PreferencesState>((set, get) => ({
   },
 }));
 
-apply('dark', usePreferences.getState().reducedMotion);
+apply('light', usePreferences.getState().reducedMotion);
 
 /** Préférence changée depuis les menus natifs JavaFX (prefs.changed) : appliquée sans renvoi au pont. */
 bridge.onEvent((e) => {

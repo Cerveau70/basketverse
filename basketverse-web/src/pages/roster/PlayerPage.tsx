@@ -14,13 +14,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { positionLabel, useSportProfile } from '@/sport/useSportProfile';
-import { HAND_LABELS, STATUS_LABELS } from '../useRoster';
+import { LastGames, PlayerHero, Teammates, useSeason } from '../games/PlayerShowcase';
+import { HAND_LABELS, STATUS_LABELS, useRoster } from '../useRoster';
 import { formError, PlayerFormDialog } from './PlayerFormDialog';
-import { PlayerPhoto } from './PlayerPhoto';
 import { frDate, REASON_LABELS, rosterApi } from './rosterApi';
 import { UnavailabilityDialog } from './UnavailabilityDialog';
-
-const STATUS_VARIANT = { STARTER: 'success', SUBSTITUTE: 'secondary', UNAVAILABLE: 'warning' } as const;
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -55,6 +53,9 @@ export function PlayerPage() {
   const [absenceDialog, setAbsenceDialog] = useState<{ open: boolean; current?: UnavailabilityView }>({ open: false });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  const season = useSeason(team?.id);
+  const { players } = useRoster(team?.id);
 
   const canEdit = can('ROSTER_WRITE');
   const canAbsences = can('UNAVAILABILITY_WRITE');
@@ -124,44 +125,29 @@ export function PlayerPage() {
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="mb-2 -ml-2"><Link to="/effectif"><ArrowLeft />Effectif</Link></Button>
-      <div className="mb-6 flex flex-wrap items-center gap-5">
-        <div className="relative">
-          <PlayerPhoto playerId={player.id} hasPhoto={player.hasPhoto} name={name} version={photoVersion} className="size-24 text-2xl" />
-          {canEdit && (
-            <>
-              <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choisir une photo"
-                onChange={(e) => { void uploadPhoto(e.target.files?.[0]); e.target.value = ''; }} />
-              <Button size="icon" variant="secondary" className="absolute -bottom-1 -right-1 size-8 rounded-full" aria-label="Changer la photo"
-                onClick={() => fileInput.current?.click()}><Camera /></Button>
-            </>
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-4xl font-black text-primary">{player.jerseyNumber != null ? `#${player.jerseyNumber}` : ''}</p>
-          <h1 className="text-2xl font-bold">{name}</h1>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <Badge variant={STATUS_VARIANT[player.status]}>{STATUS_LABELS[player.status]}</Badge>
-            {player.status === 'UNAVAILABLE' && <Badge variant="outline">{STATUS_LABELS[player.squadRole]} habituel</Badge>}
-            {player.versatile && <Badge variant="secondary">Polyvalent</Badge>}
-          </div>
-        </div>
-        {canEdit && (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setEditing(true)}><Pencil />Modifier</Button>
-            <Button variant="outline" onClick={() => setConfirmDelete(true)} aria-label="Supprimer la fiche"><Trash2 /></Button>
-          </div>
-        )}
-      </div>
+      {team && (
+        <PlayerHero view={player} team={team} season={season} photoVersion={photoVersion} actions={canEdit ? (
+          <>
+            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choisir une photo"
+              onChange={(e) => { void uploadPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+            <Button size="sm" variant="secondary" onClick={() => setEditing(true)}><Pencil />Modifier</Button>
+            <Button size="sm" variant="secondary" onClick={() => fileInput.current?.click()}><Camera />Changer la photo</Button>
+            <Button size="sm" variant="secondary" onClick={() => setConfirmDelete(true)} aria-label="Supprimer la fiche"><Trash2 /></Button>
+          </>
+        ) : undefined} />
+      )}
       {notice && <p role="status" className="mb-4 rounded-md bg-muted px-3 py-2 text-sm">{notice}</p>}
       {current && (
         <p role="status" className="mb-4 flex items-center gap-2 rounded-md bg-warning/10 px-3 py-2 text-sm text-warning">
           <CalendarX2 className="size-4" aria-hidden="true" />
-          Indisponible depuis le {frDate(current.startDate)} — {REASON_LABELS[current.reason].toLowerCase()}
+          Indisponible depuis le {frDate(current.startDate)} : {REASON_LABELS[current.reason].toLowerCase()}
           {current.expectedReturn && <>, retour prévu le {frDate(current.expectedReturn)}</>}
         </p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <LastGames view={player} season={season} />
+
+      <div className="mb-5 grid gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader><CardTitle>Informations</CardTitle></CardHeader>
           <CardContent>
@@ -177,8 +163,8 @@ export function PlayerPage() {
               </Field>
               <Field label="Rôle">{STATUS_LABELS[player.squadRole]}</Field>
               <Field label="Taille">{player.heightCm ? `${player.heightCm} cm` : '—'}</Field>
-              <Field label="Main dominante">{player.dominantHand ? HAND_LABELS[player.dominantHand] : '—'}</Field>
-              <Field label="Intégration">{frDate(player.joinedOn)}</Field>
+              <Field label="Main dominante">{player.dominantHand ? HAND_LABELS[player.dominantHand] : 'Non précisée'}</Field>
+              {player.joinedOn && <Field label="Intégration">{frDate(player.joinedOn)}</Field>}
             </dl>
           </CardContent>
         </Card>
@@ -206,7 +192,7 @@ export function PlayerPage() {
                   <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
                     <span>
                       <span className="font-medium">{REASON_LABELS[u.reason]}</span>
-                      {u.note && <span className="text-muted-foreground"> — {u.note}</span>}
+                      {u.note && <span className="text-muted-foreground"> : {u.note}</span>}
                       <span className="block text-xs text-muted-foreground">
                         Du {frDate(u.startDate)} {u.endDate ? `au ${frDate(u.endDate)}` : '· en cours'}
                         {u.expectedReturn && ` · retour prévu le ${frDate(u.expectedReturn)}`}
@@ -255,6 +241,8 @@ export function PlayerPage() {
           </CardContent>
         </Card>
       </div>
+
+      {team && players && <Teammates view={player} players={players} team={team} />}
 
       {team && (
         <PlayerFormDialog open={editing} onOpenChange={setEditing} teamId={team.id} profile={profile} player={player}

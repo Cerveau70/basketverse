@@ -67,7 +67,7 @@ export function SeasonPanel({ teamId, field }: { teamId: string; field: FieldSpe
             <CardContent>
               <div className="h-48">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} title="Score par match — flèches gauche et droite pour parcourir les valeurs">
+                  <LineChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} title="Score par match (flèches gauche et droite pour parcourir les valeurs)">
                     <XAxis dataKey="match" {...axis} />
                     <YAxis {...axis} allowDecimals={false} />
                     <Tooltip {...tooltipStyle} cursor={{ stroke: "var(--border)" }} labelFormatter={(l, p) => `${l} · ${String(p?.[0]?.payload?.opponent ?? '')}`} />

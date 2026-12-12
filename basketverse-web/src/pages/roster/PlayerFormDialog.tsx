@@ -123,7 +123,7 @@ export function PlayerFormDialog({ open, onOpenChange, teamId, profile, player, 
           </div>
 
           <fieldset className="grid gap-2">
-            <legend className="mb-1 text-sm font-medium">Postes * <span className="font-normal text-muted-foreground">— cochez les postes, puis choisissez le poste principal</span></legend>
+            <legend className="mb-1 text-sm font-medium">Postes * <span className="font-normal text-muted-foreground">(cochez les postes, puis choisissez le poste principal)</span></legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {(profile?.positions ?? []).map((pos) => (
                 <div key={pos.code} className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">

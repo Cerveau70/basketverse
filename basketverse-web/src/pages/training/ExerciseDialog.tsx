@@ -112,7 +112,7 @@ export function ExerciseDialog({ open, onOpenChange, teamId, profile, exercise, 
             <div className="grid gap-1.5">
               <Label htmlFor="ex-diff">Difficulté *</Label>
               <select id="ex-diff" className={select} value={form.difficulty} onChange={(e) => set('difficulty', Number(e.target.value))}>
-                {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{d} — {DIFFICULTY[d]}</option>)}
+                {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{d} · {DIFFICULTY[d]}</option>)}
               </select>
             </div>
           </div>

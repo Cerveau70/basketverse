@@ -78,7 +78,7 @@ public class DemoTrainingSeeder implements ApplicationRunner {
                 "Chaque passe déclenche le glissement ; le pivot annonce les entrées dans la raquette.",
                 "Aucun tir ouvert concédé en 3 possessions consécutives", null, Set.of("team_defense", "positioning", "communication"),
                 Set.of("ball", "bibs")), null);
-        Exercise pnr = service.createExercise(team, ex("Horns — lecture du pick and roll", "Lire l'aide défensive après l'écran", 25, 5, 10, 4,
+        Exercise pnr = service.createExercise(team, ex("Horns : lecture du pick and roll", "Lire l'aide défensive après l'écran", 25, 5, 10, 4,
                 "Mise en place Horns puis pick and roll axial ; le meneur choisit entre le roll et le pop.",
                 "Jouer la séquence à vitesse réduite, puis à vitesse match.", "Bonne lecture dans 4 situations sur 5",
                 horns, Set.of("game_reading", "passing"), Set.of("ball", "bibs")), null);
