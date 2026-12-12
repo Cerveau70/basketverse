@@ -38,6 +38,7 @@ public final class NativeCommands {
     private final AppPreferences prefs;
     private final VideoImport videos;
     private final Notifier notifier;
+    private final com.basketverse.desktop.media.VideoExportService exports;
     private final java.util.prefs.Preferences folders = java.util.prefs.Preferences.userRoot().node("basketverse/folders");
 
     /** Import vidéo (voir com.basketverse.desktop.media.VideoImportService). */
@@ -53,7 +54,8 @@ public final class NativeCommands {
     }
 
     public NativeCommands(Supplier<Window> owner, LocalAppServer server, String appVersion, String chromiumVersion,
-                          AppPreferences prefs, VideoImport videos, Notifier notifier) {
+                          AppPreferences prefs, VideoImport videos, Notifier notifier, com.basketverse.desktop.media.VideoExportService exports) {
+        this.exports = exports;
         this.prefs = prefs;
         this.videos = videos;
         this.notifier = notifier;
@@ -69,6 +71,7 @@ public final class NativeCommands {
         h.put("file.open", this::fileOpen);
         h.put("video.import", this::videoImport);
         h.put("export.save", this::exportSave);
+        h.put("video.export", this::videoExport);
         h.put("notify.show", this::notifyShow);
         h.put("prefs.get", this::prefsGet);
         h.put("prefs.set", this::prefsSet);
@@ -169,6 +172,59 @@ public final class NativeCommands {
             ObjectNode n = json.createObjectNode();
             n.put("path", path.getFileName().toString());
             return n;
+        });
+    }
+
+    /**
+     * Export de la vidéo annotée (F-VID-10), reçue par morceaux dans l'ordre. Au dernier : boîte de dialogue
+     * native, puis enregistrement en WebM ou conversion MP4 par FFmpeg. React ne connaît que le nom du fichier.
+     */
+    private CompletableFuture<JsonNode> videoExport(JsonNode p) {
+        String id = p.path("exportId").asText("");
+        String format = p.path("format").asText("");
+        if (!format.equals("webm") && !format.equals("mp4")) {
+            return CompletableFuture.failedFuture(new BridgeDispatcher.BridgeException("INVALID_PAYLOAD", "Format d'export non pris en charge"));
+        }
+        final int received;
+        try {
+            byte[] bytes = Base64.getDecoder().decode(p.path("chunk").asText(""));
+            received = exports.append(id, p.path("index").asInt(-1), bytes, System.currentTimeMillis());
+        } catch (IllegalArgumentException | com.basketverse.desktop.media.VideoExportService.ExportException e) {
+            exports.discard(id);
+            return CompletableFuture.failedFuture(new BridgeDispatcher.BridgeException("INVALID_PAYLOAD", e.getMessage() == null ? "Contenu invalide" : e.getMessage()));
+        } catch (java.io.IOException e) {
+            exports.discard(id);
+            return CompletableFuture.failedFuture(new BridgeDispatcher.BridgeException("IO_ERROR", "Écriture impossible"));
+        }
+        ObjectNode ack = json.createObjectNode();
+        ack.put("exportId", id);
+        ack.put("received", received);
+        if (!p.path("last").asBoolean(false)) return CompletableFuture.completedFuture(ack);
+
+        Path webm = exports.take(id);
+        String name = p.path("suggestedName").asText("video").replaceAll("[\\\\/:*?\"<>|]", "_");
+        return onFx(() -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Enregistrer la vidéo annotée");
+            initialFolder(chooser, "export");
+            chooser.setInitialFileName(name + "." + format);
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(format.equals("mp4") ? "Vidéo MP4" : "Vidéo WebM", "*." + format));
+            File target = chooser.showSaveDialog(owner.get());
+            if (target == null) {
+                try { Files.deleteIfExists(webm); } catch (Exception ignored) { /* temporaire */ }
+                throw new BridgeDispatcher.BridgeException("CANCELLED", "Export annulé");
+            }
+            remember("export", target);
+            if (!target.getName().toLowerCase(Locale.ROOT).endsWith("." + format)) target = new File(target.getParentFile(), target.getName() + "." + format);
+            return target.toPath();
+        }).thenCompose(target -> exports.finish(webm, target, format)).handle((path, err) -> {
+            if (err != null) {
+                Throwable cause = err instanceof java.util.concurrent.CompletionException && err.getCause() != null ? err.getCause() : err;
+                if (cause instanceof BridgeDispatcher.BridgeException be) throw be;
+                throw new BridgeDispatcher.BridgeException("IO_ERROR", cause.getMessage() == null ? "Export impossible" : cause.getMessage());
+            }
+            ack.put("path", path.getFileName().toString());
+            return ack;
         });
     }
 

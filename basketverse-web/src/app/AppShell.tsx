@@ -1,20 +1,24 @@
-import { ChevronRight, LogOut, Moon, PanelLeft, Sun, UserRound } from 'lucide-react';
+import { ChevronRight, Compass, LogOut, Moon, PanelLeft, Sun, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { startVideoImport } from '@/native/videoImports';
 import { bridge } from '@/bridge/client';
+import { motion } from 'motion/react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { useAnimationLevel } from '@/theme/motion';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ROLE_LABELS, useCurrentTeam, useSession } from '@/auth/session';
+import { useCurrentTeam, useSession } from '@/auth/session';
+import { useIdentity } from '@/auth/useIdentity';
+import { BrandLogo } from '@/components/brand/BrandLogo';
+import { TeamCrest } from '@/components/sport/TeamCrest';
 import { cn } from '@/lib/utils';
 import { usePreferences } from '@/theme/preferences';
-import { CRUMBS, NAV, navLabel } from './navigation';
-
-function initials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
-}
+import { CRUMBS, navLabel, visibleNav } from './navigation';
+import { TourOverlay } from '@/tour/TourOverlay';
+import { useTourLauncher } from '@/tour/useTourLauncher';
+import { playSound } from '@/theme/sounds';
 
 export function AppShell() {
   // Replié par défaut sur tablette (≥ 768 px, NF-02)
@@ -27,9 +31,27 @@ export function AppShell() {
   const logout = useSession((s) => s.logout);
   const theme = usePreferences((s) => s.theme);
   const setTheme = usePreferences((s) => s.setTheme);
+  const sounds = usePreferences((s) => s.sounds);
+  const setSounds = usePreferences((s) => s.setSounds);
+  const me = useIdentity();
   const location = useLocation();
+  const animations = useAnimationLevel();
+  const launchTour = useTourLauncher();
 
-  const items = NAV.filter((n) => !n.permission || can(n.permission) || user?.admin);
+  const items = visibleNav({ can, admin: !!user?.admin, modules: team?.app?.modules });
+  const accent = team?.app?.accentColor;
+
+  // Application générée : sa couleur d'accent remplace l'orange, fenêtres et menus compris (F-GEN-04)
+  useEffect(() => {
+    if (!accent) return;
+    const root = document.documentElement.style;
+    root.setProperty('--primary', accent);
+    root.setProperty('--ring', accent);
+    return () => {
+      root.removeProperty('--primary');
+      root.removeProperty('--ring');
+    };
+  }, [accent]);
 
   // Menu natif « Aller à » (Ctrl+1…9) : seules les destinations visibles pour ce rôle sont acceptées.
   useEffect(
@@ -47,13 +69,16 @@ export function AppShell() {
           if (items.some((i) => i.to === route)) navigate(route);
         } else if (shortcut === 'import-video') {
           // Fichier › Importer une vidéo (Ctrl+O) : depuis n'importe quel écran, puis ouverture du module vidéo.
-          if (!location.pathname.startsWith('/prototypes/video') && location.pathname !== '/video') navigate('/video');
+          if (location.pathname !== '/video') navigate('/video');
           void startVideoImport();
         }
       }),
     [items, navigate, location.pathname],
   );
   const segments = location.pathname.split('/').filter(Boolean);
+  // Identifiant technique (fiche joueur…) : libellé lisible dans le fil d'Ariane
+  const crumb = (seg: string, i: number) =>
+    CRUMBS[seg] ?? (/^[0-9a-f-]{36}$/.test(seg) ? (segments[i - 1] === 'effectif' ? 'Fiche joueur' : segments[i - 1] === 'tactique' ? 'Système' : segments[i - 1] === 'video' ? 'Analyse' : segments[i - 1] === 'parcours' ? 'Parcours' : segments[i - 1] === 'suivi' ? 'Joueur' : segments[i - 1] === 'rotations' || segments[i - 1] === 'matchs' ? 'Match' : 'Détail') : seg);
 
   return (
     <div className="flex h-full">
@@ -63,13 +88,18 @@ export function AppShell() {
 
       {/* Barre latérale persistante (§12) */}
       <aside className={cn('flex shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200', collapsed ? 'w-16' : 'w-64')} aria-label="Navigation principale">
-        <div className="flex h-14 items-center gap-2.5 border-b px-4">
-          <span className="size-6 shrink-0 rounded-full bg-primary shadow-[inset_-4px_-3px_0_rgba(0,0,0,0.25)]" aria-hidden="true" />
-          {!collapsed && <span className="font-extrabold tracking-[0.08em]">BASKETVERSE</span>}
+        <div className={cn('flex h-14 items-center gap-2 border-b', collapsed ? 'justify-center px-1' : 'px-3')}>
+          {/* Application générée : son blason ; sinon l'emblème BASKETVERSE */}
+          {team?.app
+            ? <TeamCrest name={team.app.name} accent={accent} className="size-8" />
+            : <BrandLogo decorative className={collapsed ? 'h-8' : 'h-11'} />}
+          {!collapsed && (team?.app
+            ? <span className="min-w-0 truncate font-extrabold tracking-[0.04em]" title={`Application générée par BASKETVERSE · ${team.sport.name}`}>{team.app.name}</span>
+            : <span className="font-extrabold tracking-[0.08em]">BASKETVERSE</span>)}
         </div>
 
         {!collapsed && teams.length > 0 && (
-          <div className="border-b p-3">
+          <div className="border-b p-3" data-tour="team">
             <label htmlFor="team-select" className="mb-1 block text-xs text-muted-foreground">Équipe</label>
             <select
               id="team-select"
@@ -79,20 +109,21 @@ export function AppShell() {
             >
               {teams.map((t) => <option key={t.id} value={t.id}>{t.name}{t.category ? ` · ${t.category}` : ''}</option>)}
             </select>
-            {team?.role && <p className="mt-1.5 text-xs text-primary">{ROLE_LABELS[team.role]}</p>}
+            <p className="mt-1.5 text-xs text-primary">{me.role}</p>
           </div>
         )}
 
         <nav className="flex-1 overflow-y-auto p-2">
-          {(['main', 'lab'] as const).map((section) => (
-            <ul key={section} className={cn('space-y-0.5', section === 'lab' && 'mt-4 border-t pt-4')}>
-              {section === 'lab' && !collapsed && <li className="px-3 pb-1 text-xs uppercase tracking-wide text-muted-foreground">Laboratoire</li>}
+          {(['main', 'tools'] as const).map((section) => (
+            <ul key={section} className={cn('space-y-0.5', section === 'tools' && 'mt-4 border-t pt-4')}>
               {items.filter((i) => i.section === section).map((item) => {
                 const label = navLabel(item, team?.role);
                 const link = (
                   <NavLink
                     to={item.to}
                     end={item.to === '/'}
+                    data-tour={`nav:${item.to}`}
+                    onClick={() => playSound('tap')}
                     className={({ isActive }) =>
                       cn(
                         'flex h-9 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
@@ -135,12 +166,23 @@ export function AppShell() {
                 <li key={seg + i} className="flex items-center gap-1.5">
                   <ChevronRight className="size-3.5" aria-hidden="true" />
                   {i === segments.length - 1
-                    ? <span aria-current="page" className="text-foreground">{CRUMBS[seg] ?? seg}</span>
-                    : <Link to={`/${segments.slice(0, i + 1).join('/')}`} className="hover:text-foreground">{CRUMBS[seg] ?? seg}</Link>}
+                    ? <span aria-current="page" className="text-foreground">{crumb(seg, i)}</span>
+                    : <Link to={`/${segments.slice(0, i + 1).join('/')}`} className="hover:text-foreground">{crumb(seg, i)}</Link>}
                 </li>
               ))}
             </ol>
           </nav>
+
+          {/* Retours sonores d'interface (F-IMM-04) : sifflet, rebond, validation ; désactivés par défaut */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" aria-pressed={sounds} aria-label={sounds ? 'Couper les sons d\'interface' : 'Activer les sons d\'interface'}
+                onClick={() => { const next = !sounds; setSounds(next); if (next) playSound('whistle', true); }}>
+                {sounds ? <Volume2 /> : <VolumeX />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{sounds ? 'Sons activés' : 'Sons coupés'}</TooltipContent>
+          </Tooltip>
 
           <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}>
             {theme === 'dark' ? <Sun /> : <Moon />}
@@ -148,26 +190,41 @@ export function AppShell() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-ring cursor-pointer" aria-label="Menu du compte">
-                <Avatar><AvatarFallback>{initials(user?.displayName ?? '?')}</AvatarFallback></Avatar>
+              <button data-tour="account" className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 text-left focus-visible:outline-2 focus-visible:outline-ring cursor-pointer hover:bg-accent md:pr-3" aria-label={`Menu du compte : ${me.name}, ${me.role}`}>
+                <Avatar className="ring-2 ring-primary/60"><AvatarFallback className="bg-primary/15 font-bold text-primary">{me.initials}</AvatarFallback></Avatar>
+                <span className="hidden min-w-0 leading-tight md:block" aria-hidden="true">
+                  <span className="block max-w-40 truncate text-sm font-medium">{me.name}</span>
+                  <span className="block max-w-40 truncate text-xs text-muted-foreground">{me.role}</span>
+                </span>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>
-                <span className="block font-medium text-foreground">{user?.displayName}</span>
-                <span className="block">{user?.email}</span>
+                <span className="block font-medium text-foreground">{me.name}</span>
+                <span className="block text-primary">{me.role}{me.note && me.note.toLowerCase() !== me.role.toLowerCase() ? ` · ${me.note}` : ''}</span>
+                <span className="block">{me.email}</span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link to="/parametres"><UserRound />Paramètres</Link></DropdownMenuItem>
+              <DropdownMenuItem onSelect={launchTour}><Compass />Visite guidée</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => { navigate('/connexion', { replace: true }); void logout(); }}><LogOut />Se déconnecter</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
 
         <main id="contenu" className="min-h-0 flex-1 overflow-y-auto p-6" tabIndex={-1}>
-          <Outlet />
+          {/* Transition entre modules (Motion, F-IMM-01) ; supprimée en mode réduit ou dégradé (F-IMM-05). */}
+          <motion.div
+            key={location.pathname.split('/')[1] ?? ''}
+            initial={animations === 'full' ? { opacity: 0, y: 8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
+      <TourOverlay />
     </div>
   );
 }

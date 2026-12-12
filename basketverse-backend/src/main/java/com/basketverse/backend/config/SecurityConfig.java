@@ -62,6 +62,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Lecture vidéo : l'élément <video> n'envoie pas de jeton ; adresse signée vérifiée par VideoController
+                        .requestMatchers(HttpMethod.GET, "/api/v1/videos/*/stream").permitAll()
+                        // Canal temps réel : la poignée de main WebSocket est authentifiée par un ticket à usage unique
+                        .requestMatchers(HttpMethod.GET, "/api/v1/realtime").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.decoder(decoder).jwtAuthenticationConverter(SecurityConfig::toAuthentication))
@@ -116,7 +120,14 @@ public class SecurityConfig {
         c.setAllowedHeaders(List.of("Authorization", "Content-Type", CSRF_HEADER));
         c.setAllowCredentials(true);
         c.setMaxAge(3600L);
+        // Canal temps réel : poignée de main WebSocket authentifiée par un ticket à usage unique (jamais par cookie),
+        // donc sans risque de requête intersite ; le desktop s'y connecte directement depuis son relais local.
+        CorsConfiguration ws = new CorsConfiguration();
+        ws.setAllowedOriginPatterns(List.of("*"));
+        ws.setAllowedMethods(List.of("GET"));
+        ws.setAllowCredentials(false);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/v1/realtime", ws);
         source.registerCorsConfiguration("/api/**", c);
         return source;
     }

@@ -1,43 +1,59 @@
+/**
+ * Rotations (F-ROT-01 à 05) : choix du match puis préparation. Sans match choisi, le prochain match est ouvert.
+ */
+import { Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { describeError } from '@/api/client';
 import { useCurrentTeam } from '@/auth/session';
-import { MockNotice } from '@/components/MockNotice';
 import { PageHeader } from '@/components/PageHeader';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { useSportProfile } from '@/sport/useSportProfile';
-import { useRoster } from './useRoster';
+import { gamesApi, type GameView } from './games/gamesApi';
+import { RotationEditor } from './rotations/RotationEditor';
+import { frDay, frTime } from './training/trainingApi';
 
-/** Maquette de la chronologie des rotations (F-ROT-05) : périodes et taille du cinq viennent du profil. */
 export function RotationsPage() {
+  const { gameId } = useParams();
   const { team } = useCurrentTeam();
-  const profile = useSportProfile(team?.sport.code);
-  const { players } = useRoster(team?.id);
-  const periods = profile?.periods?.count ?? 4;
-  const minutes = profile?.periods?.minutes ?? 10;
-  const rows = (players ?? []).filter((p) => p.status !== 'UNAVAILABLE').slice(0, 10);
-  // Motif fictif : purement visuel, la proposition réelle sera calculée par le moteur de contraintes (F-ROT-04).
-  const onCourt = (row: number, slot: number) => ((row < 5) !== (Math.floor(slot / 3) % 2 === 1)) || (row + slot) % 7 === 0;
-  const slots = periods * Math.round(minutes / 2.5);
+  const navigate = useNavigate();
+  const [games, setGames] = useState<GameView[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!team) return;
+    gamesApi.list(team.id).then((list) => {
+      setGames(list);
+      if (!gameId) {
+        const next = list.find((g) => !g.past) ?? list.at(-1);
+        if (next) navigate(`/rotations/${next.id}`, { replace: true });
+      }
+    }).catch((e) => setError(describeError(e)));
+  }, [team, gameId, navigate]);
+
+  if (!team) return null;
+  const game = games?.find((g) => g.id === gameId);
+  const description = game
+    ? `${game.home ? 'Domicile' : 'Extérieur'} — ${game.opponent.name} · ${frDay(game.date, { weekday: 'long', day: 'numeric', month: 'long' })}${game.startTime ? ` · ${frTime(game.startTime)}` : ''}`
+    : 'Cinq de départ, temps de jeu, combinaisons et proposition automatique';
+
   return (
     <>
-      <PageHeader title="Rotations" description={`${periods} ${profile?.periods?.label?.toLowerCase() ?? 'périodes'} de ${minutes} min · ${profile?.lineupSize ?? 5} joueurs sur le terrain`} />
-      <MockNotice phase="phase 6b (S19–S23)">Le moteur de proposition sous contraintes (temps de jeu, combinaisons, indisponibilités) sera exécuté par le serveur.</MockNotice>
-      <Card className="overflow-x-auto p-4">
-        <div className="grid min-w-[720px] gap-1" style={{ gridTemplateColumns: `180px repeat(${slots}, 1fr)` }}>
-          <span />
-          {Array.from({ length: periods }, (_, q) => (
-            <span key={q} className="text-center text-xs font-medium text-muted-foreground" style={{ gridColumn: `span ${slots / periods}` }}>
-              {profile?.periods?.label ?? 'Période'} {q + 1}
-            </span>
-          ))}
-          {rows.map((p, r) => (
-            <div key={p.id} className="contents">
-              <span className="truncate py-1 text-sm">#{p.jerseyNumber} {p.lastName}</span>
-              {Array.from({ length: slots }, (_, s) => (
-                <span key={s} className={`my-1 rounded-sm ${onCourt(r, s) ? 'bg-primary' : 'bg-muted'}`} title={onCourt(r, s) ? 'Sur le terrain' : 'Sur le banc'} />
-              ))}
-            </div>
-          ))}
-        </div>
-      </Card>
+      <PageHeader title="Rotations" description={description}
+        actions={games && games.length > 0 ? (
+          <select aria-label="Match" className="h-9 rounded-md border border-input bg-background px-2 text-sm" value={gameId ?? ''}
+            onChange={(e) => navigate(`/rotations/${e.target.value}`)}>
+            {games.map((g) => <option key={g.id} value={g.id}>{frDay(g.date, { day: 'numeric', month: 'short' })} · {g.opponent.name}{g.past ? ' (joué)' : ''}</option>)}
+          </select>
+        ) : undefined} />
+      {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+      {!games ? <Card className="grid h-40 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label="Chargement" /></Card>
+        : games.length === 0 ? (
+          <Card className="grid place-items-center gap-3 p-8 text-center text-sm text-muted-foreground">
+            Les rotations se préparent pour un match. Aucun match n'est encore programmé.
+            <Button asChild variant="outline"><Link to="/matchs">Programmer un match</Link></Button>
+          </Card>
+        ) : gameId ? <RotationEditor key={gameId} gameId={gameId} /> : null}
     </>
   );
 }

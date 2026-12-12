@@ -38,4 +38,12 @@ class WindowStateTest {
         assertEquals(1920, huge.width());
         assertEquals(1040, huge.height());
     }
+
+    @Test
+    void une_fenetre_qui_deborde_a_droite_est_ramenee_dans_l_ecran() {
+        WindowState s = new WindowState(300, 60, 1867, 1000, false).fitOn(List.of(primary), primary);
+        assertTrue(s.x() + s.width() <= 1920, "bord droit visible");
+        assertTrue(s.y() + s.height() <= 1040, "bord bas visible");
+        assertEquals(1867, s.width());
+    }
 }

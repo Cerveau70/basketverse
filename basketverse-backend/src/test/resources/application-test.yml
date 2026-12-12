@@ -13,6 +13,11 @@ basketverse:
     login-rate-limit:
       max-attempts: 5
       window: 1m
+  storage:
+    dir: ${java.io.tmpdir}/basketverse-test-storage
+  video:
+    max-bytes: 200000
+    team-quota-bytes: 300000
   demo-data:
     enabled: true
     password: Test-Password-2027

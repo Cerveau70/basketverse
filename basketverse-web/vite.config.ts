@@ -14,7 +14,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // Même origine pour l'API en développement : le cookie de rafraîchissement reste SameSite=Strict.
-    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: false } },
+    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: false, ws: true } },
   },
   build: { target: 'es2022', sourcemap: true },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },

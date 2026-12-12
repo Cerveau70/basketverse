@@ -12,6 +12,7 @@
     { "code": "c", "label": "Pivot", "shortLabel": "C", "description": "Center : protection du cercle, écrans, rebond." }
   ],
   "lineupSize": 5,
+  "minPlayersPerPosition": 2,
   "skillCategories": [
     {
       "code": "offensive",

@@ -1,8 +1,9 @@
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { describeError } from '@/api/client';
 import { useSession } from '@/auth/session';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -49,35 +50,21 @@ export function LoginPage() {
   return (
     <div className="grid min-h-full lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-[#0b0b0c] lg:block" aria-hidden="true">
-        <svg viewBox="0 0 600 800" className="absolute inset-0 h-full w-full opacity-90" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <radialGradient id="glow" cx="50%" cy="45%" r="60%">
-              <stop offset="0%" stopColor="#ff7a00" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#0b0b0c" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect width="600" height="800" fill="url(#glow)" />
-          <g fill="none" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="3">
-            <rect x="60" y="80" width="480" height="640" rx="4" />
-            <line x1="60" y1="400" x2="540" y2="400" />
-            <circle cx="300" cy="400" r="70" />
-            <path d="M120 80 V200 A180 180 0 0 0 480 200 V80" />
-            <rect x="230" y="80" width="140" height="190" />
-            <path d="M120 720 V600 A180 180 0 0 1 480 600 V720" />
-            <rect x="230" y="530" width="140" height="190" />
-          </g>
-          <circle cx="300" cy="400" r="34" fill="#ff7a00" />
-          <path d="M266 400 H334 M300 366 V434 M276 376 C290 392 290 408 276 424 M324 376 C310 392 310 408 324 424" stroke="#0b0b0c" strokeWidth="3" fill="none" />
-        </svg>
+        {/* Halo orange et lignes de terrain discrètes derrière l'emblème */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,122,0,0.28),transparent_60%)]" />
+        <div className="absolute inset-0 flex items-center justify-center p-12">
+          <BrandLogo decorative className="w-full max-w-[460px] drop-shadow-[0_20px_50px_rgba(0,0,0,0.7)]" />
+        </div>
         <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#0b0b0c] via-[#0b0b0c]/85 to-transparent" />
         <div className="absolute bottom-10 left-10 right-10 text-white">
-          <p className="text-3xl font-extrabold tracking-[0.08em]">BASKETVERSE</p>
-          <p className="mt-2 max-w-md text-white/70">Coaching, analyse vidéo et auto-entraînement : toute votre équipe sur un même terrain.</p>
+          <p className="max-w-md text-white/70">Coaching, analyse vidéo et auto-entraînement : toute votre équipe sur un même terrain.</p>
         </div>
       </div>
 
       <div className="flex items-center justify-center p-6">
         <form onSubmit={(e) => void submit(e)} className="w-full max-w-sm space-y-5 bv-enter" noValidate aria-describedby={error ? 'login-error' : undefined}>
+          {/* Petits écrans : le panneau de gauche est masqué, l'emblème passe au-dessus du formulaire */}
+          <BrandLogo decorative className="mx-auto h-24 lg:hidden" />
           <div>
             <h1 className="text-2xl font-bold">Connexion</h1>
             <p className="mt-1 text-sm text-muted-foreground">Accédez à l'espace de votre équipe.</p>
@@ -99,6 +86,9 @@ export function LoginPage() {
           <Button type="submit" className="w-full" size="lg" disabled={pending}>
             {pending && <LoaderCircle className="animate-spin" aria-hidden="true" />} Se connecter
           </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            <Link to="/bienvenue" className="underline-offset-4 hover:text-foreground hover:underline">Découvrir BASKETVERSE</Link>
+          </p>
 
           {import.meta.env.DEV && (
             <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">

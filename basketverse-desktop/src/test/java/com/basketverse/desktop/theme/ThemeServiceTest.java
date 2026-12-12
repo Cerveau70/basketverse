@@ -19,7 +19,7 @@ class ThemeServiceTest {
     void lesJetonsPartagesSontCharges() {
         assertEquals("#ff7a00", tokens.brand().get("orange-500"));
         assertEquals("#0b0b0c", tokens.dark().get("background"));
-        assertEquals("#e06a00", tokens.light().get("primary"));
+        assertEquals("#a14c00", tokens.light().get("primary"));
         assertEquals(tokens.dark().keySet(), tokens.light().keySet(), "les deux thèmes définissent les mêmes jetons");
     }
 
@@ -30,7 +30,7 @@ class ThemeServiceTest {
         assertTrue(css.contains("-color-fg-default: #f5f5f5;"));
         assertTrue(css.contains("-color-accent-emphasis: #ff7a00;"));
         assertTrue(css.contains("-color-accent-subtle: #ff7a0026;"));
-        assertTrue(css.contains("-color-danger-fg: #ef4444;"));
+        assertTrue(css.contains("-color-danger-fg: #f87171;"));
         assertTrue(css.contains("-fx-font-family: \"Segoe UI\";"), "première police installée de la liste");
     }
 
@@ -38,8 +38,8 @@ class ThemeServiceTest {
     void theme_clair_utilise_les_teintes_contrastees() {
         String css = theme.css(ThemeService.Mode.LIGHT);
         assertTrue(css.contains("-color-bg-default: #fafafa;"));
-        assertTrue(css.contains("-color-accent-emphasis: #e06a00;"));
-        assertTrue(css.contains("-color-success-fg: #15803d;"));
+        assertTrue(css.contains("-color-accent-emphasis: #a14c00;"));
+        assertTrue(css.contains("-color-success-fg: #137337;"));
     }
 
     @Test

@@ -5,7 +5,7 @@
 
 export const BRIDGE_VERSION = 1 as const;
 
-export const BRIDGE_COMMANDS = ['file.open', 'video.import', 'export.save', 'notify.show', 'prefs.get', 'prefs.set', 'app.info'] as const;
+export const BRIDGE_COMMANDS = ['file.open', 'video.import', 'export.save', 'video.export', 'notify.show', 'prefs.get', 'prefs.set', 'app.info'] as const;
 export type BridgeCommand = (typeof BRIDGE_COMMANDS)[number];
 
 export type PrefKey = 'theme' | 'reducedMotion' | 'sounds' | 'locale' | 'lastTeamId';
@@ -16,6 +16,8 @@ export interface CommandPayloads {
   'file.open': { accept?: string[]; multiple?: boolean };
   'video.import': { source: string };
   'export.save': { type: 'png' | 'pdf'; payload: string; suggestedName: string };
+  /** Vidéo annotée (F-VID-10) envoyée par morceaux base64 ; JavaFX l'enregistre et, en MP4, la convertit. */
+  'video.export': { exportId: string; index: number; last: boolean; chunk: string; format: 'webm' | 'mp4'; suggestedName: string };
   'notify.show': { title: string; body: string; level: 'info' | 'success' | 'warning' | 'error' };
   'prefs.get': { key: PrefKey };
   'prefs.set': { key: PrefKey; value: PrefValue };
@@ -61,6 +63,7 @@ export interface CommandReplies {
   'file.open': { files: SelectedFile[] };
   'video.import': { id: string; metadata: VideoMetadata };
   'export.save': { path: string };
+  'video.export': { exportId: string; received: number; path?: string };
   'notify.show': { id: string };
   'prefs.get': { key: PrefKey; value: PrefValue };
   'prefs.set': { key: PrefKey; value: PrefValue };

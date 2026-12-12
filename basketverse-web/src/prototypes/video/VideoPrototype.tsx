@@ -64,6 +64,8 @@ export function VideoPrototype({ title = 'Vidéo annotée — synchronisation et
     [imported?.metadata.url, imported?.metadata.name, imported?.metadata.fps],
   );
   const [exportMsg, setExportMsg] = useState<string | null>(null);
+  // Message d'export lié à la vidéo affichée : effacé quand la source change.
+  useEffect(() => setExportMsg(null), [source]);
   const [rate, setRate] = useState(1);
   const [interp, setInterp] = useState<Interpolation>('smooth');
   const [rectMode, setRectMode] = useState(false);

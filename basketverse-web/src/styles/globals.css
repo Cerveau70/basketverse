@@ -10,6 +10,7 @@
   --bv-orange-400: #ff8f26;
   --bv-orange-500: #ff7a00;
   --bv-orange-600: #e06a00;
+  --bv-orange-700: #a14c00;
 
   --background: #0b0b0c;
   --foreground: #f5f5f5;
@@ -22,12 +23,15 @@
   --accent: #232327;
   --accent-foreground: #f5f5f5;
   --border: #2a2a2e;
-  --input: #2a2a2e;
+  --input: #68686f; /* contour des champs ≥ 3:1 (WCAG 1.4.11) */
   --primary: var(--bv-orange-500);
+  /* Séries de graphiques (identité), validées daltonisme et contraste sur la surface des cartes */
+  --chart-1: #f27200;
+  --chart-2: #0ea5e9;
   --primary-foreground: #111111;
   --secondary: #232327;
   --secondary-foreground: #f5f5f5;
-  --destructive: #ef4444;
+  --destructive: #f87171;
   --success: #22c55e;
   --warning: #f59e0b;
   --ring: var(--bv-orange-500);
@@ -50,16 +54,19 @@
   --accent: #f4f4f5;
   --accent-foreground: #0b0b0c;
   --border: #e4e4e7;
-  --input: #d4d4d8;
-  --primary: var(--bv-orange-600); /* contraste AA sur fond clair */
+  --input: #8a8a93; /* contour des champs ≥ 3:1 (WCAG 1.4.11) */
+  --primary: var(--bv-orange-700); /* ≥ 4,5:1 sur blanc et sur ses fonds teintés à 15 % (NF-07) */
+  --ring: var(--bv-orange-700); /* indicateur de focus ≥ 3:1 sur fond clair (WCAG 1.4.11) */
+  --chart-1: #e06a00; /* graphique, pas du texte : 3:1 suffit (WCAG 1.4.11) */
+  --chart-2: #0284c7;
   --primary-foreground: #ffffff;
   --secondary: #f4f4f5;
   --secondary-foreground: #0b0b0c;
   --sidebar: #ffffff;
-  /* Teintes assombries : contraste AA du texte d'état sur fond clair (NF-07) */
-  --success: #15803d;
-  --warning: #b45309;
-  --destructive: #dc2626;
+  /* Teintes assombries : contraste AA du texte d'état sur fond clair et sur ses fonds teintés (NF-07) */
+  --success: #137337;
+  --warning: #8c5900;
+  --destructive: #bf1f1f;
   color-scheme: light;
 }
 
@@ -104,14 +111,35 @@
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  /*
+   * Saisie automatique (Chromium, donc aussi JCEF) : le navigateur impose un fond jaune pâle et un texte
+   * noir qui cassent le thème. Une ombre intérieure pleine recouvre ce fond, la couleur du texte est forcée,
+   * et la transition très longue empêche le fond d'origine de réapparaître.
+   */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    -webkit-box-shadow: 0 0 0 1000px var(--background) inset;
+    box-shadow: 0 0 0 1000px var(--background) inset;
+    transition: background-color 600000s 0s, color 600000s 0s;
+  }
+  input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px var(--background) inset, 0 0 0 2px var(--ring); }
+  input:autofill { background-color: var(--background); color: var(--foreground); }
 }
 
-/* Réduction des animations (NF-07, F-IMM-05) : préférence système OU option de l'application */
+/* Réduction des animations (NF-07, F-IMM-05) : préférence système, option de l'application ou mode dégradé automatique (theme/motion.ts) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
-[data-reduced-motion="true"] *, [data-reduced-motion="true"] *::before, [data-reduced-motion="true"] *::after {
+[data-animations="reduced"] *, [data-animations="reduced"] *::before, [data-animations="reduced"] *::after {
   animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important; /* indicateurs en boucle (chargement, « En direct ») : figés, sans scintillement */
   transition-duration: 1ms !important;
   scroll-behavior: auto !important;
 }

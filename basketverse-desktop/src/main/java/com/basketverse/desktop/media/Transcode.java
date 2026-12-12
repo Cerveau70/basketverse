@@ -32,6 +32,19 @@ public final class Transcode {
         return c;
     }
 
+    /**
+     * Conversion de l'export annoté (WebM rendu par React) en MP4 lisible partout : H.264 si l'encodeur choisi en
+     * est un, sinon MPEG-4 (qualité constante) ; son AAC ; index en tête de fichier pour une lecture immédiate.
+     */
+    public static List<String> mp4Command(Path ffmpeg, Path input, Path output, String videoEncoder) {
+        List<String> c = new ArrayList<>(List.of(ffmpeg.toString(), "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+                "-i", input.toString(), "-map", "0:v:0", "-map", "0:a:0?", "-c:v", videoEncoder));
+        if (videoEncoder.equals("mpeg4")) c.addAll(List.of("-q:v", "3", "-tag:v", "mp4v"));
+        else c.addAll(List.of("-b:v", "8M"));
+        c.addAll(List.of("-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-f", "mp4", output.toString()));
+        return c;
+    }
+
     /** Dimensions après réduction éventuelle (mêmes règles que le filtre scale). */
     public static int[] outputSize(int width, int height) {
         if (width <= 0 || height <= 0) return new int[] {width, height};

@@ -1,13 +1,13 @@
 # Spécification du pont React ↔ JavaFX — contrat v1
 
-Projet BASKETVERSE · livrable n° 3 du cahier des charges (§15) · version du contrat : **1** · mise à jour le 5 décembre 2026 (phase 5 : import vidéo, événement `video.progress`)
+Projet BASKETVERSE · livrable n° 3 du cahier des charges (§15) · version du contrat : **1** · mise à jour le 12 décembre 2026 (phase 6b : commande `video.export`, export de la vidéo annotée)
 
 Ce document décrit le pont entre le frontend React et le conteneur JavaFX. La référence exécutable est le schéma `contracts/bridge/bridge.schema.json` : en cas d'écart, c'est le schéma qui fait foi.
 
 ## 1. Principes (§8)
 
 - Le pont est **distinct** de la communication avec le backend. Les données métier passent par l'API REST (`contracts/openapi/openapi.yaml`), jamais par le pont.
-- Le pont n'expose qu'une **liste blanche** de sept commandes. Il ne contient aucune logique métier (§7.1).
+- Le pont n'expose qu'une **liste blanche** de huit commandes. Il ne contient aucune logique métier (§7.1).
 - Chaque message est du JSON **typé et versionné**. Il est **validé des deux côtés à partir du même schéma** :
 
 | Côté | Validation | Origine du code |
@@ -15,7 +15,7 @@ Ce document décrit le pont entre le frontend React et le conteneur JavaFX. La r
 | Java (JavaFX) | `BridgeSchemaValidator` lit `bridge.schema.json`, copié dans le classpath par Maven | Validateur générique. Il refuse de démarrer si le schéma contient un mot-clé qu'il ne sait pas appliquer. |
 | TypeScript (React) | `src/bridge/validate.ts` | Code généré par `npm run gen:bridge` (Ajv, sans `eval`). La CI échoue si ce code n'est pas à jour. |
 
-- **Jeux d'essai partagés** : `contracts/bridge/fixtures.json` contient 40 messages valides et invalides, avec le code d'erreur attendu pour chacun. Ils sont exécutés à l'identique par JUnit (`BridgeContractTest`) et par Vitest (`contract.test.ts`).
+- **Jeux d'essai partagés** : `contracts/bridge/fixtures.json` contient 45 messages valides et invalides, avec le code d'erreur attendu pour chacun. Ils sont exécutés à l'identique par JUnit (`BridgeContractTest`) et par Vitest (`contract.test.ts`).
 
 ## 2. Transport
 
@@ -52,6 +52,7 @@ Le client détecte l'environnement au démarrage : présence de `window.cefQuery
 | `file.open` | `{ accept?: string[] (extensions ou types MIME), multiple?: boolean }` | `file.selected { files: [{ handle, name, size, mime, url }] }` |
 | `video.import` | `{ source: handle }` | `video.imported { id, metadata: VideoMetadata }` (voir §4.1) |
 | `export.save` | `{ type: "png" \| "pdf", payload: base64, suggestedName }` | `export.done { path: nom du fichier }` |
+| `video.export` (v1, ajout F-VID-10) | `{ exportId, index, last, chunk: base64 ≤ 48 M caractères, format: "webm" \| "mp4", suggestedName }` | `video.exported { exportId, received, path? }` (voir §4.3) |
 | `notify.show` | `{ title ≤ 120, body ≤ 500, level: info \| success \| warning \| error }` | `notify.shown { id }` |
 | `prefs.get` | `{ key }` | `prefs.value { key, value }` |
 | `prefs.set` | `{ key, value: scalaire }` | `prefs.changed { key, value }` |
@@ -90,6 +91,16 @@ Un événement `video.progress` peut arriver avant la réponse `video.imported` 
 Les types `suspend` et `resume` sont envoyés quand la fenêtre est réduite puis restaurée ; `close-requested` à la fermeture.
 
 Clés de préférence autorisées : `theme`, `reducedMotion`, `sounds`, `locale`, `lastTeamId`. Une valeur est toujours un scalaire (texte, booléen, nombre ou `null`).
+
+### 4.3 Export de la vidéo annotée (`video.export`, F-VID-10)
+
+Commande ajoutée sans changer de version du protocole : elle est additive, et une commande inconnue reste refusée par `UNKNOWN_COMMAND`.
+
+1. React rend la séquence choisie en WebM avec le moteur de surimpression commun (`renderOverlays`, `renderCaptions`), au temps exact de chaque image, avec le son d'origine et la piste de commentaire mixés.
+2. React envoie le fichier **par morceaux de 32 Mo** (avant base64), dans l'ordre : `index` 0, 1, 2…, `last: true` sur le dernier. Chaque morceau reçoit `video.exported { exportId, received }`.
+3. JavaFX assemble les morceaux dans un fichier temporaire (`~/.basketverse/exports-tmp`). Il refuse un morceau hors d'ordre (`INVALID_PAYLOAD`), limite l'export à 4 Go et supprime un export abandonné au bout de 15 min.
+4. Au dernier morceau, JavaFX ouvre la boîte de dialogue native (`CANCELLED` si elle est annulée), puis enregistre le fichier tel quel en WebM, ou le **convertit en MP4 avec FFmpeg**. Pour la conversion, il prend un encodeur H.264 du système s'il y en a un (Media Foundation sous Windows, VideoToolbox sous macOS, OpenH264…), sinon l'encodeur MPEG-4 intégré, avec un repli automatique en cas d'échec ; le son est en AAC. La réponse porte `path`, le nom du fichier seulement. Délai : 10 min au plus pour le dernier morceau.
+5. Dans le navigateur, l'adaptateur de repli assemble les morceaux en mémoire et télécharge le fichier en WebM. `format: "mp4"` y est refusé (`INVALID_PAYLOAD`), car il n'y a pas de FFmpeg.
 
 ### Écarts assumés avec le tableau du §8.1
 
@@ -134,7 +145,7 @@ L'ordre est identique en Java (`BridgeDispatcher`) et en TypeScript (`checkComma
 | Validation des deux côtés | Côté React : commandes avant envoi, réponses et événements à la réception. Côté Java : commandes à la réception, réponses et événements avant envoi. |
 | Pas d'accès disque arbitraire | Les fichiers sont choisis dans la boîte de dialogue native. Les noms d'export sont contraints par le schéma (ni séparateur de dossier ni caractère interdit sous Windows, donc aucun chemin) et écrits dans le dossier choisi par l'utilisateur. |
 | Origine unique | `NavigationGuard` refuse toute navigation hors de l'origine de l'application. Le pont refuse les messages des autres origines et des outils de développement. |
-| Taille | Message de 72 Mo au plus. Exports encodés de 70 Mo au plus. |
+| Taille | Message de 72 Mo au plus. Exports encodés de 70 Mo au plus ; vidéo annotée par morceaux de 48 M caractères, 4 Go au plus une fois assemblée. |
 | Corrélation et délai | Identifiant obligatoire et délai d'expiration, côté client comme côté Java. |
 | Code généré sans `eval` | Les validateurs TypeScript sont du code statique. Un test le vérifie. |
 

@@ -36,5 +36,12 @@ basketverse:
       max-attempts: 5
       window: 1m
     cors-allowed-origins: ${BASKETVERSE_CORS_ORIGINS:http://localhost:5173}
+  # Fichiers déposés (photos, vidéos, exports) : dossier hors base de données (§7.1)
+  storage:
+    dir: ${BASKETVERSE_STORAGE_DIR:${user.home}/.basketverse/storage}
+  # Module vidéo (§17 « droits et poids des vidéos ») : taille d'un fichier et espace total par équipe
+  video:
+    max-bytes: ${BASKETVERSE_VIDEO_MAX_BYTES:8589934592}
+    team-quota-bytes: ${BASKETVERSE_VIDEO_TEAM_QUOTA_BYTES:107374182400}
   demo-data:
     enabled: false

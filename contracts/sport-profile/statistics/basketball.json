@@ -1,0 +1,45 @@
+{
+  "sport": "basketball",
+  "version": 1,
+  "description": "Statistiques de match du basketball (F-MAT-02 à 04). Tout est calculé à partir des événements saisis : points, cumuls, pourcentages.",
+  "scoring": [
+    { "code": "fg2", "label": "Tir à 2 points", "short": "2 pts", "points": 2, "fieldGoal": true },
+    { "code": "fg3", "label": "Tir à 3 points", "short": "3 pts", "points": 3, "fieldGoal": true },
+    { "code": "ft", "label": "Lancer franc", "short": "LF", "points": 1, "fieldGoal": false }
+  ],
+  "fieldGoal": { "code": "fg", "label": "Tirs (2 et 3 points)", "short": "Tirs" },
+  "counters": [
+    { "code": "oreb", "label": "Rebond offensif", "short": "RO" },
+    { "code": "dreb", "label": "Rebond défensif", "short": "RD" },
+    { "code": "ast", "label": "Passe décisive", "short": "PD" },
+    { "code": "stl", "label": "Interception", "short": "INT" },
+    { "code": "blk", "label": "Contre", "short": "CT" },
+    { "code": "tov", "label": "Perte de balle", "short": "BP", "lowerIsBetter": true },
+    { "code": "pf", "label": "Faute", "short": "F", "lowerIsBetter": true }
+  ],
+  "totals": [
+    { "code": "reb", "label": "Rebonds", "short": "REB", "sum": ["oreb", "dreb"] }
+  ],
+  "shotZones": {
+    "type": "arc",
+    "description": "Tir placé sur le terrain : au-delà de l'arc (6,75 m du centre de l'arceau) ou dans un corner (plus de 6,6 m de l'axe), le tir vaut 3 points.",
+    "rimFromBaseline": 1.575,
+    "radius": 6.75,
+    "cornerDistance": 6.6,
+    "outside": "fg3",
+    "inside": "fg2"
+  },
+  "benchmarks": [
+    { "metric": "pts", "label": "Points marqués", "good": 75, "poor": 60 },
+    { "metric": "fg_pct", "label": "Adresse aux tirs", "good": 47, "poor": 40 },
+    { "metric": "fg3_pct", "label": "Adresse à 3 points", "good": 36, "poor": 30 },
+    { "metric": "ft_pct", "label": "Lancers francs", "good": 75, "poor": 65 },
+    { "metric": "reb", "label": "Rebonds", "good": 40, "poor": 32 },
+    { "metric": "oreb", "label": "Rebonds offensifs", "good": 12, "poor": 8 },
+    { "metric": "ast", "label": "Passes décisives", "good": 18, "poor": 12 },
+    { "metric": "stl", "label": "Interceptions", "good": 9, "poor": 5 },
+    { "metric": "blk", "label": "Contres", "good": 4, "poor": 2 },
+    { "metric": "tov", "label": "Pertes de balle", "good": 11, "poor": 17 },
+    { "metric": "pf", "label": "Fautes", "good": 16, "poor": 22 }
+  ]
+}

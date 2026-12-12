@@ -81,6 +81,49 @@ class LocalAppServerTest {
         assertEquals(204, noContent.statusCode());
     }
 
+    /** Vidéo de 24 Mo envoyée puis relue par plages à travers le relais, en flux (F-VID-01, streaming par plages). */
+    @Test
+    void relaieEnFluxLesEnvoisVolumineuxEtLesPlages() throws Exception {
+        byte[] big = new byte[24 * 1024 * 1024];
+        for (int i = 0; i < big.length; i++) big[i] = (byte) (i * 31);
+        backend = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        backend.createContext("/api/v1/teams/t/videos", ex -> {
+            long n = 0;
+            byte[] buf = new byte[65536];
+            int r;
+            try (var in = ex.getRequestBody()) {
+                while ((r = in.read(buf)) != -1) n += r;
+            }
+            byte[] out = ("{\"received\":" + n + ",\"type\":\"" + ex.getRequestHeaders().getFirst("Content-Type") + "\"}").getBytes();
+            ex.sendResponseHeaders(201, out.length);
+            ex.getResponseBody().write(out);
+            ex.close();
+        });
+        backend.createContext("/api/v1/videos/v/stream", ex -> {
+            String range = ex.getRequestHeaders().getFirst("Range");
+            assertEquals("bytes=1000-1999", range);
+            ex.getResponseHeaders().add("Content-Range", "bytes 1000-1999/" + big.length);
+            ex.getResponseHeaders().add("Content-Type", "video/mp4");
+            ex.sendResponseHeaders(206, 1000);
+            ex.getResponseBody().write(big, 1000, 1000);
+            ex.close();
+        });
+        backend.start();
+        server.close();
+        server = new LocalAppServer(tmp.resolve("dist"), null, java.net.URI.create("http://127.0.0.1:" + backend.getAddress().getPort()));
+        server.start();
+
+        HttpResponse<String> up = http.send(HttpRequest.newBuilder(URI.create(server.origin() + "/api/v1/teams/t/videos?title=x"))
+                .header("Content-Type", "video/mp4").POST(HttpRequest.BodyPublishers.ofByteArray(big)).build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(201, up.statusCode());
+        assertEquals("{\"received\":" + big.length + ",\"type\":\"video/mp4\"}", up.body());
+
+        HttpResponse<byte[]> part = get("/api/v1/videos/v/stream?st=abc", "Range", "bytes=1000-1999");
+        assertEquals(206, part.statusCode());
+        assertEquals("bytes 1000-1999/" + big.length, part.headers().firstValue("Content-Range").orElse(""));
+        assertArrayEquals(java.util.Arrays.copyOfRange(big, 1000, 2000), part.body());
+    }
+
     @Test
     void backendInjoignable502Normalise() throws Exception {
         server.close();
@@ -147,5 +190,11 @@ class LocalAppServerTest {
         assertTrue(LocalAppServer.parseRange("bytes=1000-", 1000).isEmpty());
         assertTrue(LocalAppServer.parseRange("bytes=5-1", 1000).isEmpty());
         assertTrue(LocalAppServer.parseRange("items=0-1", 1000).isEmpty());
+    }
+
+    @Test
+    void laPolitiqueDeSecuriteAutoriseSeulementLeCanalTempsReelDuBackend() {
+        assertEquals("'self' ws://127.0.0.1:8080", LocalAppServer.connectSources(java.net.URI.create("http://127.0.0.1:8080")));
+        assertEquals("'self' wss://api.club.example", LocalAppServer.connectSources(java.net.URI.create("https://api.club.example")));
     }
 }

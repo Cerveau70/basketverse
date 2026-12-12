@@ -59,6 +59,21 @@ export function refreshSession(): Promise<TokenResponse | null> {
   return refreshing;
 }
 
+/** Issue d'une écriture (POST, PUT, PATCH, DELETE) : alimente les retours sonores (F-IMM-04). */
+export type MutationListener = (ok: boolean, path: string) => void;
+const mutationListeners = new Set<MutationListener>();
+export function onMutation(l: MutationListener): () => void {
+  mutationListeners.add(l);
+  return () => mutationListeners.delete(l);
+}
+/** Requêtes techniques (calculs, session, canal temps réel) : jamais de retour sonore. */
+const SILENT = /^\/(auth|realtime|me)\b|\/(analysis|proposal)$/;
+function notifyMutation(init: RequestInit, path: string, ok: boolean): void {
+  const m = (init.method ?? 'GET').toUpperCase();
+  if (m === 'GET' || m === 'HEAD' || SILENT.test(path)) return;
+  mutationListeners.forEach((l) => l(ok, path));
+}
+
 export async function api<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
   const headers = new Headers(init.headers);
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
@@ -75,9 +90,63 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
     accessToken = null;
     onSessionLost();
   }
-  if (!res.ok) throw await toError(res);
+  if (!res.ok) {
+    if (res.status !== 401) notifyMutation(init, path, false);
+    throw await toError(res);
+  }
+  notifyMutation(init, path, true);
   if (res.status === 204) return undefined as T;
+  // Fichier demandé (photo, paquet ZIP…) : renvoyé sous forme de Blob
+  const accept = init.headers ? new Headers(init.headers).get('Accept') : null;
+  if (accept && !accept.includes('json')) return (await res.blob()) as T;
   return (await res.json()) as T;
+}
+
+/**
+ * Envoi d'un fichier volumineux (vidéo) avec suivi de progression. XMLHttpRequest plutôt que fetch :
+ * seul lui donne l'avancement de l'envoi. Le corps part en flux depuis le Blob, sans copie en mémoire.
+ */
+export function apiUpload<T>(path: string, body: Blob, contentType: string, onProgress: (fraction: number) => void,
+  signal?: AbortSignal, retry = true): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${BASE}${path}`);
+    if (accessToken) xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
+    xhr.setRequestHeader('Content-Type', contentType);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      void (async () => {
+        if (xhr.status === 401 && retry && (await refreshSession())) {
+          try {
+            resolve(await apiUpload<T>(path, body, contentType, onProgress, signal, false));
+          } catch (e) {
+            reject(e);
+          }
+          return;
+        }
+        let parsed: unknown = null;
+        try {
+          parsed = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+        } catch { /* corps non JSON */ }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(parsed as T);
+        else {
+          const p = (parsed ?? {}) as Partial<Problem>;
+          reject(new ApiError({ status: xhr.status, code: p.code ?? (xhr.status >= 502 ? 'BACKEND_UNREACHABLE' : `HTTP_${xhr.status}`), ...p } as Problem));
+        }
+      })();
+    };
+    xhr.onerror = () => reject(new ApiError({ status: 0, code: 'BACKEND_UNREACHABLE', detail: 'Serveur injoignable' }));
+    xhr.onabort = () => reject(new ApiError({ status: 0, code: 'CANCELLED', detail: 'Envoi annulé' }));
+    signal?.addEventListener('abort', () => xhr.abort(), { once: true });
+    xhr.send(body);
+  });
+}
+
+/** Fichier protégé (photo…) : même authentification que l'API, renvoyé sous forme de Blob. */
+export function apiBlob(path: string): Promise<Blob> {
+  return api<Blob>(path, { headers: { Accept: 'image/*' } });
 }
 
 export async function login(email: string, password: string): Promise<TokenResponse> {

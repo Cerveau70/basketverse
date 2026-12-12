@@ -64,6 +64,21 @@ public final class FfmpegTools {
         return encoders;
     }
 
+    private String mp4Encoder;
+
+    /** Encodeur vidéo pour l'export MP4 : H.264 matériel ou système si présent, sinon MPEG-4 (toujours présent). */
+    public synchronized String mp4VideoEncoder() throws IOException, InterruptedException {
+        if (mp4Encoder == null) mp4Encoder = chooseMp4(availableEncoders());
+        return mp4Encoder;
+    }
+
+    static String chooseMp4(Set<String> available) {
+        for (String e : List.of("h264_mf", "h264_videotoolbox", "libopenh264", "h264_qsv", "h264_amf", "h264_nvenc")) {
+            if (available.contains(e)) return e;
+        }
+        return "mpeg4";
+    }
+
     static Encoders choose(Set<String> available) {
         String video = available.contains("libvpx-vp9") ? "libvpx-vp9"
                 : available.contains("libvpx") ? "libvpx"

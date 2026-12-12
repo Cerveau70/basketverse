@@ -602,6 +602,96 @@
     }
    },
    "valid": true
+  },
+  {
+   "name": "export vidéo, premier morceau",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "video.export",
+    "payload": {
+     "exportId": "exp-12345678",
+     "index": 0,
+     "last": false,
+     "chunk": "GkXfow==",
+     "format": "mp4",
+     "suggestedName": "Analyse pick and roll"
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "export vidéo, format exécutable",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "video.export",
+    "payload": {
+     "exportId": "exp-12345678",
+     "index": 0,
+     "last": true,
+     "chunk": "TVo=",
+     "format": "exe",
+     "suggestedName": "a"
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "export vidéo, nom avec chemin",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "video.export",
+    "payload": {
+     "exportId": "exp-12345678",
+     "index": 0,
+     "last": true,
+     "chunk": "GkXfow==",
+     "format": "webm",
+     "suggestedName": "../../evil"
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "export vidéo, identifiant d'export invalide",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "command",
+    "type": "video.export",
+    "payload": {
+     "exportId": "../x",
+     "index": 0,
+     "last": true,
+     "chunk": "GkXfow==",
+     "format": "webm",
+     "suggestedName": "a"
+    }
+   },
+   "valid": false,
+   "expectedError": "INVALID_PAYLOAD"
+  },
+  {
+   "name": "réponse vidéo exportée",
+   "message": {
+    "v": 1,
+    "id": "abcdef12-3456",
+    "kind": "reply",
+    "type": "video.exported",
+    "payload": {
+     "exportId": "exp-12345678",
+     "received": 3,
+     "path": "Analyse.mp4"
+    }
+   },
+   "valid": true
   }
  ]
 }

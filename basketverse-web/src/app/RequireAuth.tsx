@@ -13,6 +13,9 @@ export function RequireAuth() {
       </div>
     );
   }
-  if (status === 'anonymous') return <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
+  // Visiteur non connecté à la racine : page d'accueil ; ailleurs, connexion puis retour à la page demandée.
+  if (status === 'anonymous') {
+    return location.pathname === '/' ? <Navigate to="/bienvenue" replace /> : <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
+  }
   return <Outlet />;
 }

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "code": "aerocrosse",
+  "version": 1,
+  "name": "Aérocrosse",
+  "description": "Sport fictif servant au test R-08 : ajouter un sport sans modifier le code métier (F-GEN-05).",
+  "positions": [
+    {
+      "code": "lanceur",
+      "label": "Lanceur",
+      "shortLabel": "LA",
+      "description": "Lance le disque vers les anneaux adverses."
+    },
+    {
+      "code": "relais",
+      "label": "Relayeur",
+      "shortLabel": "RE",
+      "description": "Récupère et relance le disque au milieu du terrain."
+    },
+    {
+      "code": "gardien",
+      "label": "Gardien d'anneau",
+      "shortLabel": "GA",
+      "description": "Protège les trois anneaux de son camp."
+    }
+  ],
+  "lineupSize": 6,
+  "minPlayersPerPosition": 2,
+  "skillCategories": [
+    {
+      "code": "technique",
+      "label": "Technique de disque",
+      "skills": [
+        {
+          "code": "lancer_court",
+          "label": "Lancer court"
+        },
+        {
+          "code": "lancer_long",
+          "label": "Lancer long"
+        },
+        {
+          "code": "reception",
+          "label": "Réception"
+        }
+      ]
+    },
+    {
+      "code": "athletique",
+      "label": "Qualités athlétiques",
+      "physical": true,
+      "skills": [
+        {
+          "code": "saut",
+          "label": "Saut"
+        },
+        {
+          "code": "sprint",
+          "label": "Sprint"
+        },
+        {
+          "code": "equilibre",
+          "label": "Équilibre"
+        }
+      ]
+    },
+    {
+      "code": "collectif",
+      "label": "Jeu collectif",
+      "skills": [
+        {
+          "code": "placement",
+          "label": "Placement"
+        },
+        {
+          "code": "annonce",
+          "label": "Annonces vocales"
+        }
+      ]
+    }
+  ],
+  "rating": {
+    "min": 0,
+    "max": 5,
+    "improvementThreshold": 2
+  },
+  "field": {
+    "type": "Aire d'aérocrosse",
+    "lengthM": 40,
+    "widthM": 20,
+    "halfFieldAvailable": false,
+    "markings": [
+      "ligne_mediane",
+      "zone_anneaux",
+      "couloir_relais"
+    ]
+  },
+  "periods": {
+    "count": 3,
+    "minutes": 12,
+    "label": "Manche"
+  },
+  "vocabulary": {
+    "player": "Athlète",
+    "team": "Escouade",
+    "coach": "Instructeur",
+    "match": "Rencontre",
+    "session": "Atelier",
+    "system": "Schéma de vol",
+    "period": "Manche",
+    "lineup": "Escouade de départ"
+  },
+  "equipment": [
+    {
+      "code": "disque",
+      "label": "Disque"
+    },
+    {
+      "code": "anneau",
+      "label": "Anneau mobile"
+    },
+    {
+      "code": "plot",
+      "label": "Plot"
+    }
+  ],
+  "sessionPhases": [
+    {
+      "code": "eveil",
+      "label": "Éveil corporel"
+    },
+    {
+      "code": "lancers",
+      "label": "Ateliers de lancers"
+    },
+    {
+      "code": "jeu_reduit",
+      "label": "Jeu réduit"
+    },
+    {
+      "code": "retour_calme",
+      "label": "Retour au calme"
+    }
+  ]
+}

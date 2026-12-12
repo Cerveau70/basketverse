@@ -172,7 +172,8 @@ public final class BasketverseApp extends Application implements AppMenus.Action
                     emitEvent(e);
                 }));
         NativeCommands commands = new NativeCommands(() -> stage, server, VERSION, CefBootstrap.chromiumVersion(cefApp), prefs,
-                videos::importVideo, notifications::show);
+                videos::importVideo, notifications::show,
+                new com.basketverse.desktop.media.VideoExportService(Path.of(System.getProperty("user.home"), ".basketverse", "exports-tmp"), FfmpegTools::locate));
         BridgeDispatcher dispatcher = new BridgeDispatcher(commands.handlers(),
                 url -> url != null && !url.startsWith("devtools://") && guard.isAllowed(url), bridgeAudit, bridgeSchema);
         client.addMessageRouter(BridgeRouter.create(dispatcher));

@@ -13,15 +13,29 @@ public record WindowState(double x, double y, double width, double height, boole
     public static final double MIN_HEIGHT = 700;
 
     /**
-     * Garantit une fenêtre visible : si l'écran d'origine a disparu (écran externe débranché),
-     * la fenêtre est recentrée sur l'écran principal. Pur, donc testable sans affichage.
+     * Garantit une fenêtre entièrement visible : elle est ramenée dans l'écran qui la contient le plus
+     * (sans déborder à droite ni en bas, et pas plus grande que cet écran) ; si l'écran d'origine a disparu
+     * (écran externe débranché), elle est recentrée sur l'écran principal. Pur, donc testable sans affichage.
      */
     public WindowState fitOn(List<Rectangle2D> screens, Rectangle2D primary) {
-        double w = Math.max(MIN_WIDTH, Math.min(width, primary.getWidth()));
-        double h = Math.max(MIN_HEIGHT, Math.min(height, primary.getHeight()));
-        boolean visible = screens.stream().anyMatch(s -> s.intersects(x + 40, y + 10, Math.max(1, w - 80), 40));
-        if (visible) return new WindowState(x, y, w, h, maximized);
-        return new WindowState(primary.getMinX() + (primary.getWidth() - w) / 2, primary.getMinY() + (primary.getHeight() - h) / 2, w, h, maximized);
+        Rectangle2D screen = null;
+        double best = 0;
+        for (Rectangle2D s : screens) {
+            double ix = Math.min(x + width, s.getMaxX()) - Math.max(x, s.getMinX());
+            double iy = Math.min(y + height, s.getMaxY()) - Math.max(y, s.getMinY());
+            double area = ix > 0 && iy > 0 ? ix * iy : 0;
+            if (area > best) { best = area; screen = s; }
+        }
+        boolean centre = screen == null;
+        if (centre) screen = primary;
+        double w = Math.min(Math.max(MIN_WIDTH, width), screen.getWidth());
+        double h = Math.min(Math.max(MIN_HEIGHT, height), screen.getHeight());
+        if (centre) {
+            return new WindowState(screen.getMinX() + (screen.getWidth() - w) / 2, screen.getMinY() + (screen.getHeight() - h) / 2, w, h, maximized);
+        }
+        double nx = Math.max(screen.getMinX(), Math.min(x, screen.getMaxX() - w));
+        double ny = Math.max(screen.getMinY(), Math.min(y, screen.getMaxY() - h));
+        return new WindowState(nx, ny, w, h, maximized);
     }
 
     public static WindowState load(Preferences p, Rectangle2D primary) {

@@ -65,7 +65,7 @@ public class SportProfileLoader implements ApplicationRunner {
      * Contrôles de cohérence indispensables côté serveur. La conformité complète au schéma JSON est
      * vérifiée par le test de contrat (basketverse-web/src/contracts/sportProfile.test.ts) en CI.
      */
-    static List<String> validate(JsonNode p) {
+    public static List<String> validate(JsonNode p) {
         List<String> errors = new ArrayList<>();
         if (p == null || !p.isObject()) return List.of("objet JSON attendu");
         if (p.path("schemaVersion").asInt(-1) != 1) errors.add("schemaVersion doit valoir 1");

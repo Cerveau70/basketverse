@@ -91,7 +91,29 @@
                 <targetPath>sport-profiles</targetPath>
                 <filtering>false</filtering>
             </resource>
+            <!-- Bibliothèques de systèmes livrées avec chaque sport (F-SYS) -->
+            <resource>
+                <directory>../contracts/sport-profile/libraries</directory>
+                <targetPath>sport-libraries</targetPath>
+                <filtering>false</filtering>
+            </resource>
+            <!-- Catalogue des statistiques de match de chaque sport (F-MAT-02 à 04) -->
+            <resource>
+                <directory>../contracts/sport-profile/statistics</directory>
+                <targetPath>sport-statistics</targetPath>
+                <filtering>false</filtering>
+            </resource>
         </resources>
+        <!-- Profils d'exemple (football, sport fictif R-08) : utilisés par les tests du générateur -->
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <testResource>
+                <directory>../contracts/sport-profile/examples</directory>
+                <targetPath>sport-profile-examples</targetPath>
+            </testResource>
+        </testResources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

@@ -69,6 +69,17 @@ public final class LocalAppServer implements AutoCloseable {
         this(webRoot, extraAllowedOrigin, URI.create("http://localhost:8080"));
     }
 
+    /**
+     * Sources autorisées pour les connexions de la page : elle-même, plus le canal temps réel du backend.
+     * Le relais HTTP ne transporte pas les WebSocket : la page se connecte directement au backend, à l'adresse
+     * que celui-ci indique (son propre hôte, puisque le relais ne transmet pas l'en-tête Host).
+     */
+    static String connectSources(URI apiBase) {
+        String scheme = "https".equalsIgnoreCase(apiBase.getScheme()) ? "wss" : "ws";
+        int port = apiBase.getPort();
+        return "'self' " + scheme + "://" + apiBase.getHost() + (port > 0 ? ":" + port : "");
+    }
+
     /** @param apiBase adresse du backend Spring Boot vers laquelle /api est relayé */
     public LocalAppServer(Path webRoot, String extraAllowedOrigin, URI apiBase) throws IOException {
         this.apiBase = apiBase;
@@ -209,19 +220,29 @@ public final class LocalAppServer implements AutoCloseable {
 
     // ------------------------------------------------------------------ Relais API
 
+    /**
+     * Relais en flux, sans charger les corps en mémoire : les vidéos (plusieurs Go) sont envoyées au serveur
+     * et lues par plages (Range) à travers ce relais.
+     */
     private void proxyApi(HttpExchange ex) throws IOException {
         try (ex) {
             URI target = apiBase.resolve(ex.getRequestURI().getRawPath()
                     + (ex.getRequestURI().getRawQuery() == null ? "" : "?" + ex.getRequestURI().getRawQuery()));
-            byte[] body = ex.getRequestBody().readAllBytes();
-            HttpRequest.Builder req = HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(30))
-                    .method(ex.getRequestMethod(), body.length == 0 ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(body));
+            long length = requestLength(ex);
+            HttpRequest.BodyPublisher body = length == 0
+                    ? HttpRequest.BodyPublishers.noBody()
+                    : length > 0
+                            ? HttpRequest.BodyPublishers.fromPublisher(HttpRequest.BodyPublishers.ofInputStream(ex::getRequestBody), length)
+                            : HttpRequest.BodyPublishers.ofInputStream(ex::getRequestBody);
+            // Un envoi volumineux n'obtient sa réponse qu'une fois le fichier entièrement reçu par le serveur.
+            Duration timeout = length > LARGE_BODY_BYTES || length < 0 ? Duration.ofHours(6) : Duration.ofSeconds(30);
+            HttpRequest.Builder req = HttpRequest.newBuilder(target).timeout(timeout).method(ex.getRequestMethod(), body);
             ex.getRequestHeaders().forEach((name, values) -> {
                 if (!HOP_BY_HOP.contains(name.toLowerCase(Locale.ROOT))) values.forEach(v -> req.header(name, v));
             });
-            HttpResponse<byte[]> res;
+            HttpResponse<InputStream> res;
             try {
-                res = apiClient.send(req.build(), HttpResponse.BodyHandlers.ofByteArray());
+                res = apiClient.send(req.build(), HttpResponse.BodyHandlers.ofInputStream());
             } catch (IOException e) {
                 byte[] problem = ("{\"status\":502,\"code\":\"BACKEND_UNREACHABLE\",\"title\":\"Bad Gateway\","
                         + "\"detail\":\"Le serveur BASKETVERSE est injoignable\"}").getBytes(StandardCharsets.UTF_8);
@@ -239,12 +260,38 @@ public final class LocalAppServer implements AutoCloseable {
                     ex.getResponseHeaders().put(name, List.copyOf(values));
                 }
             });
-            byte[] out = res.body();
-            boolean noBody = res.statusCode() == 204 || res.statusCode() == 304 || "HEAD".equals(ex.getRequestMethod());
-            ex.sendResponseHeaders(res.statusCode(), noBody ? -1 : (out.length == 0 ? -1 : out.length));
-            if (!noBody && out.length > 0) ex.getResponseBody().write(out);
+            try (InputStream in = res.body()) {
+                boolean noBody = res.statusCode() == 204 || res.statusCode() == 304 || "HEAD".equals(ex.getRequestMethod());
+                long declared = res.headers().firstValueAsLong("Content-Length").orElse(-1);
+                if (noBody || declared == 0) {
+                    ex.sendResponseHeaders(res.statusCode(), -1);
+                    return;
+                }
+                // Longueur connue : transmise telle quelle ; sinon envoi découpé (0)
+                ex.sendResponseHeaders(res.statusCode(), declared > 0 ? declared : 0);
+                try (OutputStream out = ex.getResponseBody()) {
+                    in.transferTo(out);
+                } catch (IOException clientGone) {
+                    // Le lecteur vidéo abandonne souvent une plage lors d'un déplacement : rien à signaler.
+                }
+            }
         }
     }
+
+    /** Taille du corps de la requête : Content-Length, 0 sans corps, -1 si envoi découpé. */
+    static long requestLength(HttpExchange ex) {
+        String cl = ex.getRequestHeaders().getFirst("Content-Length");
+        if (cl != null) {
+            try {
+                return Long.parseLong(cl.trim());
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
+        return "chunked".equalsIgnoreCase(ex.getRequestHeaders().getFirst("Transfer-Encoding")) ? -1 : 0;
+    }
+
+    private static final long LARGE_BODY_BYTES = 8L * 1024 * 1024;
 
     // ------------------------------------------------------------------ Build web
 
@@ -274,7 +321,7 @@ public final class LocalAppServer implements AutoCloseable {
             if (mime.startsWith("text/html")) {
                 ex.getResponseHeaders().set("Content-Security-Policy",
                         "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; "
-                                + "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; "
+                                + "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src " + connectSources(apiBase) + "; "
                                 + "worker-src 'self' blob:; frame-ancestors 'none'");
             }
             long len = Files.size(target);

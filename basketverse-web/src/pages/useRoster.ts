@@ -3,7 +3,7 @@ import { api, describeError } from '@/api/client';
 import type { PlayerView } from '@/api/types';
 
 /** Effectif de l'équipe active tel que le serveur l'autorise (un joueur ne reçoit que sa fiche). */
-export function useRoster(teamId: string | undefined) {
+export function useRoster(teamId: string | undefined, reload = 0) {
   const [players, setPlayers] = useState<PlayerView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -17,7 +17,7 @@ export function useRoster(teamId: string | undefined) {
     return () => {
       alive = false;
     };
-  }, [teamId]);
+  }, [teamId, reload]);
   return { players, error };
 }
 

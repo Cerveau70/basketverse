@@ -35,7 +35,7 @@ public final class BridgeDispatcher {
     public static final int VERSION = 1;
     /** Liste blanche — doit rester identique à BridgeCommand dans contracts/bridge/bridge.schema.json. */
     public static final Set<String> WHITELIST = Set.of(
-            "file.open", "video.import", "export.save", "notify.show", "prefs.get", "prefs.set", "app.info");
+            "file.open", "video.import", "export.save", "video.export", "notify.show", "prefs.get", "prefs.set", "app.info");
 
     private static final Pattern ID = Pattern.compile("^[A-Za-z0-9-]{8,64}$");
     private static final long DEFAULT_TIMEOUT_MS = 15_000;
@@ -182,6 +182,7 @@ public final class BridgeDispatcher {
             case "file.open" -> "file.selected";
             case "video.import" -> "video.imported";
             case "export.save" -> "export.done";
+            case "video.export" -> "video.exported";
             case "notify.show" -> "notify.shown";
             case "prefs.get" -> "prefs.value";
             case "prefs.set" -> "prefs.changed";

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BASKETVERSE API
-  version: 0.2.0
+  version: 0.14.0
   description: |
     Squelette du contrat REST (cahier des charges §11). Toute la logique métier réside dans
     Spring Boot (§7.1). Les schémas détaillés sont complétés module par module ; un endpoint
@@ -17,11 +17,13 @@ security:
 tags:
   - name: auth
   - name: teams
+  - name: dashboard
   - name: players
   - name: rotations
   - name: tactics
   - name: trainings
   - name: games
+  - name: progress
   - name: media
   - name: videos
   - name: paths
@@ -158,6 +160,110 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/PlayerView' }
         '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [players]
+      operationId: createPlayer
+      summary: Créer un joueur (F-EFF-02) — droit ROSTER_WRITE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlayerInput' }
+      responses:
+        '201':
+          description: Fiche créée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlayerView' }
+        '400': { description: Champs invalides (VALIDATION_ERROR) }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: Numéro déjà attribué (JERSEY_TAKEN) }
+        '422': { description: Postes non conformes au profil de sport ou pas exactement un poste principal (INVALID_POSITIONS) }
+  /teams/{teamId}/dashboard:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [dashboard]
+      operationId: getDashboard
+      summary: Tableau de bord (§5.10) — indicateurs calculés par le serveur, adaptés au rôle
+      description: >
+        Encadrement (droit ROSTER_READ) : scope TEAM, synthèse de l'effectif et couverture des postes
+        (sous-effectif si moins de minPlayersPerPosition joueurs disponibles au poste principal, F-EFF-03).
+        Joueur : scope PLAYER, uniquement sa fiche (R-05). pendingModules liste les modules pas encore
+        livrés, que l'interface présente comme données de démonstration.
+      responses:
+        '200':
+          description: Indicateurs
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DashboardView' }
+  /me/tours:
+    get:
+      tags: [auth]
+      operationId: listTours
+      summary: Visites guidées déjà vues par l'utilisateur connecté (F-IMM-03)
+      responses:
+        '200':
+          description: Visites terminées ou passées
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TourState' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/tours/{key}:
+    put:
+      tags: [auth]
+      operationId: completeTour
+      summary: Retient la fin d'une visite guidée (terminée ou passée) ; idempotent
+      description: >
+        La clé porte le rôle et la version de la visite (ex. HEAD_COACH-1, ADMIN_VISITOR-1) : une
+        nouvelle version des textes est proposée à nouveau. La visite reste relançable à tout moment.
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string, pattern: '^[A-Z_]{2,40}-[0-9]{1,4}$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome: { type: string, enum: [COMPLETED, SKIPPED] }
+      responses:
+        '200':
+          description: État enregistré
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TourState' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { description: Clé ou issue invalide (INVALID_TOUR, INVALID_OUTCOME) }
+  /realtime/ticket:
+    post:
+      tags: [dashboard]
+      operationId: createRealtimeTicket
+      summary: Ticket de connexion au canal temps réel (phase 6b, tableau de bord temps réel)
+      description: >
+        Ticket aléatoire à usage unique, valable 30 s, lié à l'utilisateur authentifié. Le client ouvre
+        ensuite le WebSocket à l'adresse `url` (GET /api/v1/realtime?ticket=…, protocole décrit dans
+        docs/phase6b-temps-reel.md) : abonnement par équipe (`{"type":"subscribe","teamId"}`, contrôle
+        d'appartenance comme TEAM_READ), puis réception de signaux `{"type":"changed","teamId","topic","at"}`
+        après chaque écriture réussie (POST/PUT/PATCH/DELETE) touchant l'équipe. Les signaux ne portent
+        aucune donnée métier : le client recharge par l'API REST avec ses droits habituels. Le jeton
+        d'accès n'apparaît jamais dans une URL.
+      responses:
+        '200':
+          description: Ticket et adresse WebSocket
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticket, url, expiresInMs]
+                properties:
+                  ticket: { type: string }
+                  url: { type: string, description: 'ws(s)://<hôte de la requête>/api/v1/realtime?ticket=…' }
+                  expiresInMs: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /players/{playerId}:
     parameters: [{ $ref: '#/components/parameters/PlayerId' }]
     get:
@@ -172,162 +278,821 @@ paths:
               schema: { $ref: '#/components/schemas/PlayerView' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: Joueur introuvable }
-    post:
+    put:
       tags: [players]
-      operationId: createPlayer
-      summary: Ajout d'un joueur à l'effectif (phase 6a)
+      operationId: updatePlayer
+      summary: Modifier une fiche (F-EFF-02) — droit ROSTER_WRITE ; chaque changement est inscrit à l'historique
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlayerInput' }
       responses:
-        '201': { $ref: '#/components/responses/Todo' }
-        '400': { $ref: '#/components/responses/ValidationError' }
+        '200':
+          description: Fiche modifiée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlayerView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: JERSEY_TAKEN }
+        '422': { description: INVALID_POSITIONS }
+    delete:
+      tags: [players]
+      operationId: deletePlayer
+      summary: Supprimer une fiche (suppression logique) — refusée si un compte joueur y est relié (PLAYER_HAS_ACCOUNT)
+      responses:
+        '204': { description: Supprimée }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: PLAYER_HAS_ACCOUNT }
+  /players/{playerId}/history:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [players]
+      operationId: playerHistory
+      summary: Historique de la fiche (F-EFF-01), 100 derniers événements
+      responses:
+        '200':
+          description: Événements, du plus récent au plus ancien
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, occurredAt, kind, summary]
+                  properties:
+                    id: { type: string, format: uuid }
+                    occurredAt: { type: string, format: date-time }
+                    kind: { type: string, enum: [CREATED, UPDATED, DELETED, PHOTO, UNAVAILABILITY] }
+                    summary: { type: string }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /players/{playerId}/photo:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [players]
+      operationId: playerPhoto
+      summary: Photo du joueur (mêmes droits que la fiche)
+      responses:
+        '200':
+          description: Image
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        '404': { description: Pas de photo }
+    put:
+      tags: [players]
+      operationId: putPlayerPhoto
+      summary: Déposer la photo — JPEG, PNG ou WebP, 2 Mo au plus, type vérifié par la signature du fichier ; droit ROSTER_WRITE
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        '204': { description: Enregistrée }
+        '413': { description: FILE_TOO_LARGE }
+        '415': { description: UNSUPPORTED_IMAGE }
+    delete:
+      tags: [players]
+      operationId: deletePlayerPhoto
+      summary: Retirer la photo — droit ROSTER_WRITE
+      responses:
+        '204': { description: Retirée }
   /players/{playerId}/unavailabilities:
     parameters: [{ $ref: '#/components/parameters/PlayerId' }]
     get:
       tags: [players]
       operationId: listUnavailabilities
-      summary: Indisponibilités (F-EFF-04)
+      summary: Absences et indisponibilités (F-EFF-04)
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
-  /players/{playerId}/evaluations:
-    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
-    get:
-      tags: [players]
-      operationId: listEvaluations
-      summary: Évaluations (F-SUI-01/02) — un joueur ne voit que les siennes (R-05)
-      responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Du plus récent au plus ancien
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/UnavailabilityView' }
         '403': { $ref: '#/components/responses/Forbidden' }
-  /players/{playerId}/objectives:
-    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
-    get:
+    post:
       tags: [players]
-      operationId: listObjectives
-      summary: Objectifs personnalisés (F-SUI-04)
+      operationId: addUnavailability
+      summary: Déclarer une indisponibilité — droit UNAVAILABILITY_WRITE (entraîneur principal, préparateur physique)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UnavailabilityInput' }
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
-  /players/{playerId}/recommendations:
-    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
-    get:
+        '201':
+          description: Enregistrée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UnavailabilityView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { description: INVALID_DATES }
+  /unavailabilities/{unavailabilityId}:
+    parameters:
+      - { name: unavailabilityId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
       tags: [players]
-      operationId: recommendExercises
-      summary: Recommandation d'exercices (F-SUI-05)
+      operationId: updateUnavailability
+      summary: Modifier une indisponibilité (par exemple fixer la date de fin au retour)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UnavailabilityInput' }
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Modifiée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UnavailabilityView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { description: INVALID_DATES }
+    delete:
+      tags: [players]
+      operationId: deleteUnavailability
+      summary: Supprimer une indisponibilité saisie par erreur
+      responses:
+        '204': { description: Supprimée }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
-  /games/{gameId}/rotations:
+  /games/{gameId}/rotation:
     parameters: [{ $ref: '#/components/parameters/GameId' }]
     get:
       tags: [rotations]
-      operationId: getRotations
-      summary: Rotations prévues du match (F-ROT-01/05)
+      operationId: getRotation
+      summary: Rotation du match (F-ROT-01 à 05) — encadrement (ROSTER_READ)
+      description: Format lu dans le profil de sport (périodes, durée, taille du cinq) ; joueurs avec leur disponibilité à la date du match (F-EFF-04) ; analyse calculée par le serveur.
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
-  /games/{gameId}/rotations/generate:
+        '200': { description: Rotation, content: { application/json: { schema: { $ref: '#/components/schemas/Rotation' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [rotations]
+      operationId: saveRotation
+      summary: Enregistrer contraintes, cinq prévu et cinq effectif (ROTATIONS_WRITE)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RotationRequest' } } } }
+      responses:
+        '200': { description: Enregistrée, content: { application/json: { schema: { $ref: '#/components/schemas/Rotation' } } } }
+        '409': { description: STALE_VERSION }
+        '422': { description: 'INVALID_STARTERS, INVALID_TARGET, INVALID_COMBINATION, INVALID_POSITION_RULE, INVALID_MAX_STINT, INVALID_PLAN, UNKNOWN_PLAYER, UNAVAILABLE_PLAYER' }
+  /games/{gameId}/rotation/proposal:
     parameters: [{ $ref: '#/components/parameters/GameId' }]
     post:
       tags: [rotations]
-      operationId: generateRotations
-      summary: Moteur de proposition sous contraintes (F-ROT-04)
+      operationId: proposeRotation
+      summary: Moteur de proposition sous contraintes (F-ROT-04), sans enregistrement (ROTATIONS_WRITE)
+      description: Les contraintes impossibles sont signalées dans conflicts (ERROR — aucune proposition) ; les temps de jeu incompatibles sont ajustés et signalés (WARNING).
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { settings: { $ref: '#/components/schemas/RotationSettings' } } } } }
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
-        '422':
-          description: Contraintes impossibles signalées
+        '200':
+          description: Proposition
           content:
-            application/problem+json:
-              schema: { $ref: '#/components/schemas/Problem' }
+            application/json:
+              schema:
+                type: object
+                properties:
+                  planned: { type: [array, 'null'], items: { type: array, items: { type: string, format: uuid } } }
+                  conflicts: { type: array, items: { $ref: '#/components/schemas/RotationIssue' } }
+                  targets: { type: object, additionalProperties: { type: integer } }
+                  analysis: { oneOf: [{ $ref: '#/components/schemas/RotationAnalysis' }, { type: 'null' }] }
+        '422': { description: Contraintes mal formées }
+  /games/{gameId}/rotation/analysis:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    post:
+      tags: [rotations]
+      operationId: analyzeRotation
+      summary: Analyse d'un brouillon modifié à la main (temps de jeu, changements, contraintes non respectées)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RotationRequest' } } } }
+      responses:
+        '200': { description: Analyse, content: { application/json: { schema: { $ref: '#/components/schemas/RotationAnalysis' } } } }
+        '422': { description: Plan invalide }
 
-  /tactics:
+  /teams/{teamId}/tactics:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
     get:
       tags: [tactics]
-      operationId: listTactics
-      summary: Bibliothèque des systèmes (F-SYS-01 à 05)
+      operationId: listTeamTactics
+      summary: Systèmes de l'équipe, du plus récemment modifié au plus ancien (tout membre, TEAM_READ)
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
-  /tactics/{tacticId}/steps:
+        '200':
+          description: Résumés
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TacticSummary' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [tactics]
+      operationId: createTactic
+      summary: Créer un système et ses étapes (TACTICS_WRITE, F-TAC-06)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TacticInput' }
+      responses:
+        '201':
+          description: Système créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TacticView' }
+        '400': { description: VALIDATION_ERROR (forme, coordonnées hors de 0–1, bornes) }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { description: INVALID_SCENE (identifiant en double, tracé vers un élément absent, zone sans dimensions…) }
+  /tactics/{tacticId}:
     parameters: [{ $ref: '#/components/parameters/TacticId' }]
     get:
       tags: [tactics]
-      operationId: listTacticSteps
-      summary: Étapes animées (F-TAC-05)
+      operationId: getTactic
+      summary: Fiche et étapes animées (F-TAC-05) ; editable indique le droit TACTICS_WRITE de l'appelant
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Système
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TacticView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: TACTIC_NOT_FOUND }
+    put:
+      tags: [tactics]
+      operationId: updateTactic
+      summary: Enregistrer (remplacement complet des étapes) avec verrouillage optimiste sur version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TacticInput' }
+      responses:
+        '200':
+          description: Système enregistré (nouvelle version)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TacticView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: STALE_VERSION — modifié entre-temps }
+        '422': { description: INVALID_SCENE }
+    delete:
+      tags: [tactics]
+      operationId: deleteTactic
+      summary: Supprimer (suppression logique)
+      responses:
+        '204': { description: Supprimé }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /tactics/{tacticId}/duplicate:
     parameters: [{ $ref: '#/components/parameters/TacticId' }]
     post:
       tags: [tactics]
       operationId: duplicateTactic
-      summary: duplicateTactic
+      summary: Dupliquer dans une équipe (par défaut celle du système) — base de la personnalisation (F-SYS-04)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                teamId: { type: string, format: uuid }
+                name: { type: string, maxLength: 120 }
       responses:
-        '201': { $ref: '#/components/responses/Todo' }
+        '201':
+          description: Copie créée (sourceId renseigné)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TacticView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { description: SPORT_MISMATCH }
 
-  /exercises:
+  /teams/{teamId}/exercises:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
     get:
       tags: [trainings]
       operationId: listExercises
-      summary: Bibliothèque d'exercices (F-ENT-02/03)
+      summary: Bibliothèque d'exercices de l'équipe (F-ENT-02, F-ENT-03 ; TEAM_READ)
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
-  /sessions:
+        '200':
+          description: Exercices, par nom
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ExerciseView' } }
+    post:
+      tags: [trainings]
+      operationId: createExercise
+      summary: Créer un exercice (SESSIONS_WRITE) ; compétences et matériel vérifiés contre le profil de sport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExerciseInput' }
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseView' }
+        '422': { description: INVALID_EXERCISE (code inconnu du profil, effectif incohérent, schéma ou vidéo hors de l'équipe) }
+  /exercises/{exerciseId}:
+    parameters:
+      - { in: path, name: exerciseId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [trainings]
+      operationId: getExercise
+      summary: Fiche d'un exercice
+      responses:
+        '200':
+          description: Exercice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseView' }
+    put:
+      tags: [trainings]
+      operationId: updateExercise
+      summary: Modifier un exercice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExerciseInput' }
+      responses:
+        '200':
+          description: Modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseView' }
+    delete:
+      tags: [trainings]
+      operationId: deleteExercise
+      summary: Supprimer un exercice (refusé s'il figure dans une séance)
+      responses:
+        '204': { description: Supprimé }
+        '409': { description: EXERCISE_IN_USE }
+  /teams/{teamId}/sessions:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
     get:
       tags: [trainings]
       operationId: listSessions
-      summary: Séances (durée totale calculée côté serveur — F-ENT-03)
+      summary: Calendrier des séances (par défaut de J-7 à J+8 semaines ; 400 jours au plus)
+      parameters:
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
-  /programs:
+        '200':
+          description: Séances par date
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SessionView' } }
+    post:
+      tags: [trainings]
+      operationId: createSession
+      summary: Créer une séance (SESSIONS_WRITE) ; blocs rangés dans l'ordre des phases du profil, durée calculée
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionInput' }
+      responses:
+        '201':
+          description: Créée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '422': { description: INVALID_SESSION (phase inconnue, bloc sans exercice ni titre, plus de 10 h, programme hors de l'équipe) }
+  /sessions/{sessionId}:
+    parameters:
+      - { in: path, name: sessionId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [trainings]
+      operationId: getSession
+      summary: Séance détaillée (durées par phase et totale calculées)
+      responses:
+        '200':
+          description: Séance
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+    put:
+      tags: [trainings]
+      operationId: updateSession
+      summary: Modifier une séance (version obligatoire)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionInput' }
+      responses:
+        '200':
+          description: Modifiée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '409': { description: STALE_VERSION }
+    delete:
+      tags: [trainings]
+      operationId: deleteSession
+      summary: Supprimer une séance
+      responses:
+        '204': { description: Supprimée }
+  /sessions/{sessionId}/duplicate:
+    parameters:
+      - { in: path, name: sessionId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [trainings]
+      operationId: duplicateSession
+      summary: Dupliquer une séance à une autre date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [date], properties: { date: { type: string, format: date } } }
+      responses:
+        '201':
+          description: Copie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+  /teams/{teamId}/programs:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
     get:
       tags: [trainings]
       operationId: listPrograms
-      summary: Programmes hebdomadaires (F-ENT-03)
+      summary: Programmes hebdomadaires (F-ENT-03), avec nombre de séances et durée de la semaine calculés
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Programmes
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ProgramView' } }
+    post:
+      tags: [trainings]
+      operationId: createProgram
+      summary: Créer un programme (la semaine commence le lundi de la date donnée)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProgramInput' }
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProgramView' }
+  /programs/{programId}:
+    parameters:
+      - { in: path, name: programId, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [trainings]
+      operationId: updateProgram
+      summary: Modifier un programme
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProgramInput' }
+      responses:
+        '200':
+          description: Modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProgramView' }
+    delete:
+      tags: [trainings]
+      operationId: deleteProgram
+      summary: Supprimer un programme (les séances restent au calendrier)
+      responses:
+        '204': { description: Supprimé }
+  /teams/{teamId}/assignments:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [trainings]
+      operationId: listAssignments
+      summary: Exercices assignés (F-ENT-04) — l'encadrement voit toute l'équipe, un joueur uniquement les siens
+      responses:
+        '200':
+          description: Assignations
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AssignmentView' } }
+    post:
+      tags: [trainings]
+      operationId: assignExercise
+      summary: Assigner un exercice à un ou plusieurs joueurs (SESSIONS_WRITE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [exerciseId, playerIds]
+              properties:
+                exerciseId: { type: string, format: uuid }
+                playerIds: { type: array, minItems: 1, maxItems: 30, items: { type: string, format: uuid } }
+                dueDate: { type: string, format: date }
+                note: { type: string, maxLength: 500 }
+      responses:
+        '201':
+          description: Assignations créées
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AssignmentView' } }
+  /assignments/{assignmentId}/status:
+    parameters:
+      - { in: path, name: assignmentId, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [trainings]
+      operationId: setAssignmentStatus
+      summary: Suivi de réalisation — par le joueur concerné ou l'encadrement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [done]
+              properties:
+                done: { type: boolean }
+                feedback: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Assignation mise à jour
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssignmentView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /assignments/{assignmentId}:
+    parameters:
+      - { in: path, name: assignmentId, required: true, schema: { type: string, format: uuid } }
+    delete:
+      tags: [trainings]
+      operationId: deleteAssignment
+      summary: Retirer une assignation (SESSIONS_WRITE)
+      responses:
+        '204': { description: Retirée }
 
-  /games:
+  /teams/{teamId}/games:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
     get:
       tags: [games]
       operationId: listGames
       summary: Matchs de l'équipe (F-MAT-01)
+      parameters:
+        - { in: query, name: scope, schema: { type: string, enum: [all, upcoming, past], default: all } }
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200': { description: Matchs, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Game' } } } } }
+    post:
+      tags: [games]
+      operationId: createGame
+      summary: Programmer un match (MATCHES_WRITE) ; l'adversaire est retrouvé par son nom ou créé
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GameInput' } } } }
+      responses:
+        '201': { description: Créé, content: { application/json: { schema: { $ref: '#/components/schemas/Game' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /teams/{teamId}/opponents:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [games]
+      operationId: listOpponents
+      responses:
+        '200':
+          description: Adversaires
+          content: { application/json: { schema: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } } } } }
+  /games/{gameId}:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    get:
+      tags: [games]
+      operationId: getGame
+      responses: { '200': { description: Match, content: { application/json: { schema: { $ref: '#/components/schemas/Game' } } } } }
+    put:
+      tags: [games]
+      operationId: updateGame
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GameInput' } } } }
+      responses:
+        '200': { description: Modifié, content: { application/json: { schema: { $ref: '#/components/schemas/Game' } } } }
+        '409': { description: STALE_VERSION }
+    delete:
+      tags: [games]
+      operationId: deleteGame
+      responses: { '204': { description: Supprimé (suppression logique) } }
   /games/{gameId}/stats:
     parameters: [{ $ref: '#/components/parameters/GameId' }]
     get:
       tags: [games]
       operationId: getGameStats
-      summary: Statistiques calculées (F-MAT-04)
+      summary: Feuille de match calculée (F-MAT-02 à 04) — un joueur ne reçoit que sa ligne et ses événements
+      description: Points, cumuls et pourcentages calculés à partir des événements ; contrôle des points saisis contre le score officiel ; objectifs collectifs évalués.
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
-
-  /media:
+        '200': { description: Statistiques, content: { application/json: { schema: { $ref: '#/components/schemas/MatchStats' } } } }
+  /games/{gameId}/result:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    put:
+      tags: [games]
+      operationId: setGameResult
+      summary: Score officiel (MATCHES_WRITE ; match joué)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { ourScore: { type: [integer, 'null'] }, theirScore: { type: [integer, 'null'] } } } } } }
+      responses:
+        '200': { description: Feuille recalculée, content: { application/json: { schema: { $ref: '#/components/schemas/MatchStats' } } } }
+        '422': { description: 'GAME_NOT_PLAYED, INVALID_SCORE' }
+  /games/{gameId}/minutes:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    put:
+      tags: [games]
+      operationId: setGameMinutes
+      summary: Temps de jeu saisi à la main (utilisé si la rotation n'a pas de réalisé complet)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { minutes: { type: object, additionalProperties: { type: integer } } } } } } }
+      responses:
+        '200': { description: Feuille recalculée, content: { application/json: { schema: { $ref: '#/components/schemas/MatchStats' } } } }
+        '422': { description: 'INVALID_MINUTES, UNKNOWN_PLAYER' }
+  /games/{gameId}/plan:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    put:
+      tags: [games]
+      operationId: setGamePlan
+      summary: Plan de match (F-MAT-01) — systèmes offensifs/défensifs de l'équipe, objectifs collectifs, consignes
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GamePlan' } } } }
+      responses:
+        '200': { description: Plan enregistré, content: { application/json: { schema: { $ref: '#/components/schemas/MatchStats' } } } }
+        '422': { description: 'UNKNOWN_SYSTEM, INVALID_OBJECTIVE, INVALID_PLAN' }
+  /games/{gameId}/video:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
+    put:
+      tags: [games]
+      operationId: setGameVideo
+      summary: Vidéo du match (F-MAT-05)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { mediaId: { type: [string, 'null'], format: uuid } } } } } }
+      responses:
+        '200': { description: Vidéo associée, content: { application/json: { schema: { $ref: '#/components/schemas/MatchStats' } } } }
+        '422': { description: UNKNOWN_MEDIA }
+  /games/{gameId}/events:
+    parameters: [{ $ref: '#/components/parameters/GameId' }]
     post:
-      tags: [media]
-      operationId: uploadMedia
-      summary: Téléversement (contrôle type et taille — §10)
+      tags: [games]
+      operationId: addGameEvent
+      summary: Événement de statistique (tir réussi/manqué, rebond, passe…), facultativement horodaté dans la vidéo ou placé sur le terrain
+      description: Un tir placé sur le terrain est classé par le serveur (2 ou 3 points) selon la règle du catalogue du sport.
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
               type: object
-              required: [file]
+              required: [type]
               properties:
-                file: { type: string, contentMediaType: application/octet-stream }
+                playerId: { type: [string, 'null'], format: uuid, description: null = équipe }
+                type: { type: string, description: Code d'un tir ou d'un compteur du catalogue du sport }
+                made: { type: [boolean, 'null'], description: Obligatoire pour un tir, interdit sinon }
+                period: { type: [integer, 'null'] }
+                videoT: { type: [number, 'null'], description: Secondes dans la vidéo du match }
+                x: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                y: { type: [number, 'null'], minimum: 0, maximum: 1 }
       responses:
-        '201': { $ref: '#/components/responses/Todo' }
-        '413': { description: Fichier trop volumineux }
-        '415': { description: Type non autorisé }
-  /media/{mediaId}/stream:
+        '201': { description: Enregistré, content: { application/json: { schema: { $ref: '#/components/schemas/GameEvent' } } } }
+        '422': { description: 'GAME_NOT_PLAYED, INVALID_EVENT_TYPE, INVALID_EVENT, INVALID_POSITION, INVALID_PERIOD, NO_GAME_VIDEO, INVALID_VIDEO_TIME, UNKNOWN_PLAYER, UNAVAILABLE_PLAYER' }
+  /game-events/{eventId}:
+    parameters: [{ in: path, name: eventId, required: true, schema: { type: string, format: uuid } }]
+    delete:
+      tags: [games]
+      operationId: deleteGameEvent
+      responses: { '204': { description: Supprimé (suppression logique), les statistiques sont recalculées } }
+  /teams/{teamId}/stats/season:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [games]
+      operationId: getSeasonStats
+      summary: Saison (F-MAT-04, R-06) — bilan, moyennes, forces et faiblesses, statistiques individuelles, tirs placés
+      parameters:
+        - { in: query, name: playerId, schema: { type: string, format: uuid }, description: Filtre les tirs d'un joueur }
+      responses:
+        '200': { description: Saison, content: { application/json: { schema: { $ref: '#/components/schemas/SeasonStats' } } } }
+
+  /teams/{teamId}/videos:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [videos]
+      operationId: listVideos
+      summary: Vidéos de l'équipe, des plus récentes aux plus anciennes (TEAM_READ)
+      responses:
+        '200':
+          description: Vidéos
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/VideoView' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [videos]
+      operationId: uploadVideo
+      summary: Import d'une vidéo (F-VID-01, MEDIA_WRITE) — corps brut reçu en flux, type reconnu par la signature du fichier
+      parameters:
+        - { in: query, name: title, required: true, schema: { type: string, maxLength: 160 } }
+        - { in: query, name: consent, required: true, schema: { type: boolean }, description: Accord des joueurs filmés (§17) }
+        - { in: query, name: fileName, schema: { type: string, maxLength: 255 } }
+        - { in: query, name: durationMs, schema: { type: integer }, description: Mesurée par le client }
+        - { in: query, name: width, schema: { type: integer } }
+        - { in: query, name: height, schema: { type: integer } }
+        - { in: query, name: fps, schema: { type: number } }
+      requestBody:
+        required: true
+        content:
+          video/mp4: { schema: { type: string, contentMediaType: video/mp4 } }
+          video/webm: { schema: { type: string, contentMediaType: video/webm } }
+      responses:
+        '201':
+          description: Vidéo enregistrée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoView' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { description: FILE_TOO_LARGE ou QUOTA_EXCEEDED (taille par fichier, espace de l'équipe) }
+        '415': { description: UNSUPPORTED_VIDEO — ni MP4 ni WebM }
+        '422': { description: CONSENT_REQUIRED }
+  /teams/{teamId}/videos/usage:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [videos]
+      operationId: videoUsage
+      summary: Espace vidéo occupé, quota de l'équipe et taille maximale d'un fichier (MEDIA_WRITE)
+      responses:
+        '200':
+          description: Occupation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [usedBytes, quotaBytes, maxFileBytes]
+                properties:
+                  usedBytes: { type: integer }
+                  quotaBytes: { type: integer }
+                  maxFileBytes: { type: integer }
+  /videos/{mediaId}:
     parameters: [{ $ref: '#/components/parameters/MediaId' }]
     get:
-      tags: [media]
-      operationId: streamMedia
-      summary: Lecture par plages (range requests)
+      tags: [videos]
+      operationId: getVideo
+      summary: Fiche d'une vidéo
+      responses:
+        '200':
+          description: Vidéo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoView' }
+        '404': { description: VIDEO_NOT_FOUND }
+    put:
+      tags: [videos]
+      operationId: renameVideo
+      summary: Renommer (MEDIA_WRITE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [title], properties: { title: { type: string, maxLength: 160 } } }
+      responses:
+        '200':
+          description: Vidéo renommée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoView' }
+    delete:
+      tags: [videos]
+      operationId: deleteVideo
+      summary: Supprimer (MEDIA_WRITE) — le fichier est effacé du stockage
+      responses:
+        '204': { description: Supprimée }
+  /videos/{mediaId}/stream-url:
+    parameters: [{ $ref: '#/components/parameters/MediaId' }]
+    get:
+      tags: [videos]
+      operationId: videoStreamUrl
+      summary: Adresse de lecture signée (6 h), l'élément vidéo ne pouvant pas envoyer le jeton d'accès
+      responses:
+        '200':
+          description: Adresse
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, expiresAt]
+                properties:
+                  url: { type: string, example: '/api/v1/videos/…/stream?st=…' }
+                  expiresAt: { type: string, format: date-time }
+  /videos/{mediaId}/stream:
+    parameters: [{ $ref: '#/components/parameters/MediaId' }]
+    get:
+      tags: [videos]
+      operationId: streamVideo
+      summary: Lecture par plages (Range) — sans en-tête Authorization, droits revérifiés à chaque requête
+      security: []
       parameters:
-        - in: header
-          name: Range
-          schema: { type: string, example: 'bytes=0-1048575' }
+        - { in: query, name: st, required: true, schema: { type: string }, description: Jeton signé de stream-url }
+        - { in: header, name: Range, schema: { type: string, example: 'bytes=0-1048575' } }
       responses:
         '200': { description: Contenu complet }
-        '206': { description: Contenu partiel }
+        '206': { description: Contenu partiel (Content-Range) }
+        '401': { description: INVALID_STREAM_TOKEN }
         '416': { description: Plage invalide }
 
   /videos/{mediaId}/annotations:
@@ -335,7 +1100,7 @@ paths:
     get:
       tags: [videos]
       operationId: listAnnotations
-      summary: Annotations et surimpressions (F-VID-03 à 10)
+      summary: Annotations et surimpressions (F-VID-03 à 08)
       responses:
         '200':
           description: Annotations de la vidéo
@@ -347,37 +1112,482 @@ paths:
     post:
       tags: [videos]
       operationId: createAnnotation
-      summary: Création d'une annotation (F-VID-08)
+      summary: Création d'une annotation (F-VID-08, MEDIA_WRITE)
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/VideoAnnotation' }
       responses:
-        '201': { description: Créée }
+        '201':
+          description: Créée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoAnnotation' }
         '400': { $ref: '#/components/responses/ValidationError' }
+        '422': { description: INVALID_OVERLAY (courbe à une image-clé, deux images-clés au même instant, au-delà de la fin) }
+  /annotations/{annotationId}:
+    parameters:
+      - { in: path, name: annotationId, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [videos]
+      operationId: updateAnnotation
+      summary: Enregistrer une annotation (version obligatoire, verrouillage optimiste)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VideoAnnotation' }
+      responses:
+        '200':
+          description: Enregistrée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoAnnotation' }
+        '409': { description: STALE_VERSION }
+    delete:
+      tags: [videos]
+      operationId: deleteAnnotation
+      summary: Supprimer une annotation
+      responses:
+        '204': { description: Supprimée }
 
-  /paths:
+  /teams/{teamId}/library:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [tactics]
+      operationId: listLibrary
+      summary: Systèmes livrés pré-animés du sport de l'équipe (F-SYS-01 à 05)
+      parameters:
+        - { in: query, name: q, schema: { type: string }, description: Recherche sans accents ni casse (nom, famille, objectif) }
+        - { in: query, name: category, schema: { type: string, enum: [OFFENSE, DEFENSE] } }
+        - { in: query, name: family, schema: { type: string } }
+        - { in: query, name: favoritesOnly, schema: { type: boolean, default: false } }
+        - { in: query, name: sort, schema: { type: string, enum: [name, popular, recent], default: name } }
+      responses:
+        '200':
+          description: Systèmes de la bibliothèque
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LibraryItem' } }
+  /library/{systemId}/favorite:
+    parameters:
+      - { in: path, name: systemId, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [tactics]
+      operationId: addFavorite
+      summary: Ajouter aux favoris de l'utilisateur connecté
+      responses:
+        '204': { description: Ajouté (idempotent) }
+        '404': { description: Système livré introuvable }
+    delete:
+      tags: [tactics]
+      operationId: removeFavorite
+      summary: Retirer des favoris
+      responses:
+        '204': { description: Retiré }
+  /library/{systemId}/views:
+    parameters:
+      - { in: path, name: systemId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [tactics]
+      operationId: recordLibraryView
+      summary: Consultation d'un système (historique d'utilisation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [teamId], properties: { teamId: { type: string, format: uuid } } }
+      responses:
+        '204': { description: Enregistrée }
+  /library/history:
+    get:
+      tags: [tactics]
+      operationId: libraryHistory
+      summary: Derniers systèmes consultés ou dupliqués par l'utilisateur
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200':
+          description: Historique
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    systemId: { type: string, format: uuid }
+                    name: { type: string }
+                    category: { type: string, enum: [OFFENSE, DEFENSE] }
+                    family: { type: [string, 'null'] }
+                    action: { type: string, enum: [VIEW, DUPLICATE] }
+                    usedAt: { type: string, format: date-time }
+
+  /players/{playerId}/evaluations:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [progress]
+      operationId: listEvaluations
+      summary: Évaluations d'un joueur, plus récente en premier (F-SUI-01, R-05)
+      responses:
+        '200': { description: Évaluations, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Evaluation' } } } } }
+        '403': { description: Joueur non autorisé (R-05) }
+    post:
+      tags: [progress]
+      operationId: createEvaluation
+      summary: Nouvelle évaluation (EVALUATIONS_WRITE ; PHYSICAL_EVALUATIONS_WRITE limité aux compétences physiques du profil)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EvaluationRequest' } } } }
+      responses:
+        '201': { description: Créée, content: { application/json: { schema: { $ref: '#/components/schemas/Evaluation' } } } }
+        '403': { description: Compétence hors du périmètre du rôle (préparateur physique) }
+        '422': { description: INVALID_SKILL, SCORE_OUT_OF_RANGE, EMPTY_EVALUATION, FUTURE_DATE }
+  /evaluations/{evaluationId}:
+    parameters: [{ in: path, name: evaluationId, required: true, schema: { type: string, format: uuid } }]
+    put:
+      tags: [progress]
+      operationId: updateEvaluation
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EvaluationRequest' } } } }
+      responses:
+        '200': { description: Modifiée, content: { application/json: { schema: { $ref: '#/components/schemas/Evaluation' } } } }
+        '409': { description: STALE_VERSION }
+        '422': { description: Validation }
+    delete:
+      tags: [progress]
+      operationId: deleteEvaluation
+      responses: { '204': { description: Supprimée (suppression logique) } }
+  /players/{playerId}/progress:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [progress]
+      operationId: playerProgress
+      summary: Rapport de progression calculé par le serveur (F-SUI-02 à 05)
+      description: Valeur actuelle = dernière note de chaque compétence ; lacunes = sous le seuil du profil ou en baisse ; recommandations = exercices de la bibliothèque ciblant ces compétences.
+      responses:
+        '200': { description: Rapport, content: { application/json: { schema: { $ref: '#/components/schemas/ProgressReport' } } } }
+        '403': { description: Joueur non autorisé (R-05) }
+  /players/{playerId}/objectives:
+    parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+    get:
+      tags: [progress]
+      operationId: listObjectives
+      responses: { '200': { description: Objectifs, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Objective' } } } } } }
+    post:
+      tags: [progress]
+      operationId: createObjective
+      summary: Objectif individuel (F-SUI-05)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ObjectiveRequest' } } } }
+      responses:
+        '201': { description: Créé, content: { application/json: { schema: { $ref: '#/components/schemas/Objective' } } } }
+        '422': { description: INVALID_SKILL, TARGET_OUT_OF_RANGE }
+  /objectives/{objectiveId}:
+    parameters: [{ in: path, name: objectiveId, required: true, schema: { type: string, format: uuid } }]
+    put:
+      tags: [progress]
+      operationId: updateObjective
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ObjectiveRequest' } } } }
+      responses:
+        '200': { description: Modifié, content: { application/json: { schema: { $ref: '#/components/schemas/Objective' } } } }
+        '409': { description: STALE_VERSION }
+    delete:
+      tags: [progress]
+      operationId: deleteObjective
+      responses: { '204': { description: Supprimé } }
+  /teams/{teamId}/progress:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [progress]
+      operationId: teamProgress
+      summary: Vue d'équipe du suivi (encadrement)
+      responses:
+        '200':
+          description: Vue d'équipe
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rating: { $ref: '#/components/schemas/Rating' }
+                  players:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        playerId: { type: string, format: uuid }
+                        firstName: { type: string }
+                        lastName: { type: string }
+                        jerseyNumber: { type: [integer, 'null'] }
+                        lastEvaluation: { type: [string, 'null'], format: date }
+                        overall: { type: [number, 'null'] }
+                        overallDelta: { type: [number, 'null'] }
+                        weaknesses: { type: integer }
+                        openObjectives: { type: integer }
+                        overdueObjectives: { type: integer }
+                  weekly: { type: array, items: { $ref: '#/components/schemas/ProgressPoint' } }
+                  latest:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        playerId: { type: string, format: uuid }
+                        playerName: { type: string }
+                        date: { type: string, format: date }
+                        average: { type: [number, 'null'] }
+                        delta: { type: [number, 'null'] }
+
+  /teams/{teamId}/media:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [media]
+      operationId: listMedia
+      summary: Sons et images de l'équipe (commentaires F-VID-09, contenus F-GEN-06)
+      parameters:
+        - { in: query, name: kind, required: true, schema: { type: string, enum: [VIDEO, AUDIO, IMAGE] } }
+      responses:
+        '200':
+          description: Médias
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MediaView' } }
+    post:
+      tags: [media]
+      operationId: uploadMedia
+      summary: Envoi d'un son (MP3, OGG, WAV, M4A, WebM) ou d'une image (PNG, JPEG, WebP) — MEDIA_WRITE
+      description: Corps brut ; type reconnu par la signature du fichier. Taille et quota contrôlés comme les vidéos.
+      parameters:
+        - { in: query, name: kind, required: true, schema: { type: string, enum: [AUDIO, IMAGE] } }
+        - { in: query, name: title, required: true, schema: { type: string, maxLength: 120 } }
+        - { in: query, name: consent, required: true, schema: { type: boolean } }
+        - { in: query, name: fileName, schema: { type: string } }
+        - { in: query, name: durationMs, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream: { schema: { type: string, format: binary } }
+      responses:
+        '201':
+          description: Média enregistré
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/MediaView' } }
+        '413': { description: Fichier trop volumineux ou quota atteint }
+        '415': { description: Type non reconnu (UNSUPPORTED_MEDIA) }
+
+  /teams/{teamId}/contents:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
+    get:
+      tags: [paths]
+      operationId: listContents
+      summary: Contenus réutilisables de l'équipe (F-GEN-06) — encadrement
+      responses:
+        '200':
+          description: Contenus
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ContentSummary' } }
+    post:
+      tags: [paths]
+      operationId: createContent
+      summary: Nouveau contenu, version 1 (SESSIONS_WRITE)
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/ContentInput' } }
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/ContentView' } }
+        '422': { description: Corps invalide pour cette nature (INVALID_CONTENT) }
+  /contents/{contentId}:
+    parameters:
+      - { in: path, name: contentId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [paths]
+      operationId: getContent
+      summary: Contenu, dernière version et historique des versions
+      responses:
+        '200':
+          description: Contenu
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/ContentView' } }
+    put:
+      tags: [paths]
+      operationId: updateContent
+      summary: Modification ; un corps différent crée la version n+1, les anciennes restent lisibles
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/ContentInput' } }
+      responses:
+        '200':
+          description: Modifié
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/ContentView' } }
+    delete:
+      tags: [paths]
+      operationId: deleteContent
+      summary: Suppression logique, refusée si un parcours l'utilise (409 CONTENT_IN_USE)
+      responses:
+        '204': { description: Supprimé }
+  /contents/{contentId}/versions/{version}:
+    parameters:
+      - { in: path, name: contentId, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: version, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      tags: [paths]
+      operationId: getContentVersion
+      summary: Corps d'une version figée
+      responses:
+        '200':
+          description: Corps
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/ContentBody' } }
+
+  /teams/{teamId}/paths:
+    parameters: [{ $ref: '#/components/parameters/TeamId' }]
     get:
       tags: [paths]
       operationId: listPaths
-      summary: Parcours d'auto-entraînement (F-GEN-03)
+      summary: Parcours d'auto-entraînement (F-GEN-03) ; un joueur ne reçoit que les parcours publiés et sa progression
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Parcours
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PathSummary' } }
+    post:
+      tags: [paths]
+      operationId: createPath
+      summary: Nouveau parcours (SESSIONS_WRITE)
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/PathInput' } }
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/PathView' } }
+  /paths/{pathId}:
+    parameters:
+      - { in: path, name: pathId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [paths]
+      operationId: getPath
+      summary: Parcours et étapes (encadrement)
+      responses:
+        '200':
+          description: Parcours
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/PathView' } }
+    put:
+      tags: [paths]
+      operationId: updatePath
+      summary: Modification (verrou optimiste ; une étape conservée garde son identifiant et la progression des joueurs)
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/PathInput' } }
+      responses:
+        '200':
+          description: Modifié
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/PathView' } }
+        '409': { description: STALE_VERSION }
+    delete:
+      tags: [paths]
+      operationId: deletePath
+      summary: Suppression logique
+      responses:
+        '204': { description: Supprimé }
+  /paths/{pathId}/play:
+    parameters:
+      - { in: path, name: pathId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [paths]
+      operationId: playPath
+      summary: Lecture d'un parcours ; les bonnes réponses des quiz ne sont jamais envoyées
+      responses:
+        '200':
+          description: Étapes, corps des contenus et progression du joueur
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/PlayView' } }
+  /paths/{pathId}/steps/{stepId}/time:
+    parameters:
+      - { in: path, name: pathId, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: stepId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [paths]
+      operationId: addStepTime
+      summary: Temps passé (joueur uniquement ; 120 s comptées au plus par envoi)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [seconds], properties: { seconds: { type: integer, minimum: 1, maximum: 3600 } } }
+      responses:
+        '200':
+          description: Progression de l'étape
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/StepProgress' } }
+  /paths/{pathId}/steps/{stepId}/complete:
+    parameters:
+      - { in: path, name: pathId, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: stepId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [paths]
+      operationId: completeStep
+      summary: Étape terminée (hors quiz) si le temps minimal est atteint (422 MIN_TIME_NOT_REACHED, QUIZ_REQUIRED)
+      responses:
+        '200':
+          description: Progression de l'étape
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/StepProgress' } }
+  /paths/{pathId}/steps/{stepId}/quiz:
+    parameters:
+      - { in: path, name: pathId, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: stepId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [paths]
+      operationId: answerQuiz
+      summary: Correction par le serveur ; étape validée à partir de 70 % ; meilleur score conservé
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [answers], properties: { answers: { type: array, maxItems: 30, items: { type: integer } } } }
+      responses:
+        '200':
+          description: Résultat et corrections
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/QuizResult' } }
   /paths/{pathId}/progress:
     parameters:
-      - in: path
-        name: pathId
-        required: true
-        schema: { type: string, format: uuid }
+      - { in: path, name: pathId, required: true, schema: { type: string, format: uuid } }
     get:
       tags: [paths]
       operationId: getPathProgress
-      summary: Progression (F-GEN-07)
+      summary: Progression de chaque joueur (F-GEN-07) — encadrement
       responses:
-        '200': { $ref: '#/components/responses/Todo' }
+        '200':
+          description: Avancement par joueur
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PlayerProgress' } }
 
   /sports:
+    post:
+      tags: [sports]
+      operationId: importSportProfile
+      summary: Ajout d'un sport par profil JSON (F-GEN-05) — administrateur ; une version existante n'est jamais réécrite
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object, description: contracts/sport-profile/sport-profile.schema.json } }
+      responses:
+        '201': { description: Importé }
+        '409': { description: SPORT_VERSION_EXISTS }
+        '422': { description: INVALID_SPORT_PROFILE }
     get:
       tags: [sports]
       operationId: listSportProfiles
@@ -413,18 +1623,60 @@ paths:
             application/json:
               schema: { type: object }
         '404': { description: Sport inconnue }
-  /sports/{sportCode}/package:
-    parameters:
-      - in: path
-        name: sportCode
-        required: true
-        schema: { type: string, pattern: '^[a-z0-9-]{2,32}$' }
+  /generator/options:
+    get:
+      tags: [sports]
+      operationId: generatorOptions
+      summary: Modules activables et format du paquet (administrateur)
+      responses:
+        '200':
+          description: Options
+          content:
+            application/json:
+              schema: { type: object, properties: { modules: { type: array, items: { type: string } }, packageFormat: { type: string } } }
+  /generated-apps:
+    get:
+      tags: [sports]
+      operationId: listGeneratedApps
+      summary: Applications générées (administrateur)
+      responses:
+        '200':
+          description: Applications
+          content:
+            application/json: { schema: { type: array, items: { $ref: '#/components/schemas/GeneratedApp' } } }
     post:
       tags: [sports]
-      operationId: generateAppPackage
-      summary: Génération d'un paquet d'application (F-GEN-04)
+      operationId: generateApp
+      summary: Assistant de génération (F-GEN-04) — profil + identité + modules + contenus → équipe et parcours
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/GenerateRequest' } }
       responses:
-        '202': { description: Génération lancée }
+        '201':
+          description: Application créée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  app: { $ref: '#/components/schemas/GeneratedApp' }
+                  contents: { type: integer }
+                  paths: { type: integer }
+                  skipped: { type: array, items: { type: string }, description: Exercices et schémas non transposés }
+        '422': { description: INVALID_GENERATION }
+  /generated-apps/{appId}/package:
+    parameters:
+      - { in: path, name: appId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [sports]
+      operationId: downloadAppPackage
+      summary: Paquet ZIP basketverse-app-package/1 (manifest.json, sport-profile.json, contents/, paths/, media/)
+      responses:
+        '200':
+          description: Paquet
+          content:
+            application/zip: { schema: { type: string, format: binary } }
 
 components:
   securitySchemes:
@@ -496,6 +1748,326 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    TourState:
+      type: object
+      required: [key, outcome, at]
+      properties:
+        key: { type: string }
+        outcome: { type: string, enum: [COMPLETED, SKIPPED] }
+        at: { type: string, format: date-time }
+    StatLine:
+      type: object
+      description: Ligne calculée ; values contient pts, <tir>_made, <tir>_att, fg_made, fg_att, compteurs et totaux
+      properties:
+        playerId: { type: [string, 'null'], format: uuid }
+        minutes: { type: [integer, 'null'] }
+        values: { type: object, additionalProperties: { type: integer } }
+        pct: { type: object, additionalProperties: { type: [number, 'null'] }, description: <tir>_pct et fg_pct, null sans tentative }
+    GameEvent:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        playerId: { type: [string, 'null'], format: uuid }
+        type: { type: string }
+        made: { type: [boolean, 'null'] }
+        period: { type: [integer, 'null'] }
+        videoT: { type: [number, 'null'] }
+        x: { type: [number, 'null'] }
+        y: { type: [number, 'null'] }
+    StatsObjective:
+      type: object
+      properties:
+        label: { type: string, maxLength: 120 }
+        metric: { type: string, description: 'pts, <tir>_pct, fg_pct, compteur ou total du catalogue' }
+        comparator: { type: string, enum: [GTE, LTE] }
+        target: { type: number }
+    GamePlan:
+      type: object
+      properties:
+        offense: { type: array, maxItems: 12, items: { type: string, format: uuid } }
+        defense: { type: array, maxItems: 12, items: { type: string, format: uuid } }
+        objectives: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/StatsObjective' } }
+        notes: { type: [string, 'null'], maxLength: 4000 }
+    MatchStats:
+      type: object
+      properties:
+        gameId: { type: string, format: uuid }
+        game: { $ref: '#/components/schemas/Game' }
+        played: { type: boolean }
+        result: { type: object, properties: { ourScore: { type: [integer, 'null'] }, theirScore: { type: [integer, 'null'] }, outcome: { type: [string, 'null'], enum: [WIN, LOSS, DRAW, null] } } }
+        computedPoints: { type: integer }
+        scoreCheck: { type: string, enum: [NO_SCORE, NO_EVENTS, MATCH, MISMATCH] }
+        minutesSource: { type: string, enum: [ROTATION, MANUAL, NONE] }
+        catalog: { type: object, description: Catalogue des statistiques du sport (contracts/sport-profile/statistics) }
+        roster: { type: array, items: { type: object } }
+        players: { type: array, items: { type: object, properties: { player: { type: object }, line: { $ref: '#/components/schemas/StatLine' } } } }
+        team: { $ref: '#/components/schemas/StatLine' }
+        events: { type: array, items: { $ref: '#/components/schemas/GameEvent' } }
+        plan:
+          type: object
+          properties:
+            offense: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } } }
+            defense: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } } }
+            objectives: { type: array, items: { type: object, properties: { objective: { $ref: '#/components/schemas/StatsObjective' }, actual: { type: [number, 'null'] }, met: { type: [boolean, 'null'] } } } }
+            notes: { type: [string, 'null'] }
+        video: { type: [object, 'null'], properties: { mediaId: { type: string, format: uuid }, title: { type: string }, durationMs: { type: [integer, 'null'] } } }
+        canEdit: { type: boolean }
+        ownOnly: { type: boolean }
+    SeasonStats:
+      type: object
+      properties:
+        catalog: { type: [object, 'null'] }
+        games: { type: array, items: { type: object } }
+        record: { type: object, properties: { wins: { type: integer }, losses: { type: integer }, draws: { type: integer } } }
+        gamesWithStats: { type: integer }
+        team: { oneOf: [{ $ref: '#/components/schemas/StatLine' }, { type: 'null' }] }
+        averages: { type: object, additionalProperties: { type: number } }
+        assessment:
+          type: array
+          items:
+            type: object
+            properties:
+              metric: { type: string }
+              label: { type: string }
+              value: { type: number }
+              good: { type: number }
+              poor: { type: number }
+              level: { type: string, enum: [STRENGTH, AVERAGE, WEAKNESS] }
+        players: { type: array, items: { type: object } }
+        shots: { type: array, items: { type: object, properties: { gameId: { type: string, format: uuid }, playerId: { type: [string, 'null'], format: uuid }, type: { type: string }, made: { type: boolean }, x: { type: number }, y: { type: number } } } }
+        pointsFor: { type: [number, 'null'] }
+        pointsAgainst: { type: [number, 'null'] }
+        ownOnly: { type: boolean }
+    GameInput:
+      type: object
+      required: [opponentName, date, home]
+      properties:
+        opponentName: { type: string, maxLength: 120 }
+        date: { type: string, format: date }
+        startTime: { type: [string, 'null'], format: time }
+        place: { type: [string, 'null'], maxLength: 120 }
+        home: { type: boolean }
+        competition: { type: [string, 'null'], maxLength: 120 }
+        notes: { type: [string, 'null'], maxLength: 2000 }
+        version: { type: [integer, 'null'] }
+    Game:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        opponent: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        date: { type: string, format: date }
+        startTime: { type: [string, 'null'], format: time }
+        place: { type: [string, 'null'] }
+        home: { type: boolean }
+        competition: { type: [string, 'null'] }
+        notes: { type: [string, 'null'] }
+        version: { type: integer }
+        past: { type: boolean }
+        hasRotation: { type: boolean }
+        editable: { type: boolean }
+    RotationSettings:
+      type: object
+      description: Contraintes du coach (F-ROT-01 à 03)
+      properties:
+        starters: { type: array, items: { type: string, format: uuid }, description: Vide ou exactement lineupSize joueurs }
+        benchByPosition: { type: object, additionalProperties: { type: array, items: { type: string, format: uuid } }, description: Code de poste → remplaçants par ordre de préférence }
+        targetMinutes: { type: object, additionalProperties: { type: integer }, description: Joueur → temps de jeu souhaité (absent = réparti par le moteur) }
+        tolerance: { type: integer, minimum: 0, maximum: 10, default: 2 }
+        combinations:
+          type: array
+          maxItems: 30
+          items: { type: object, properties: { type: { type: string, enum: [TOGETHER, APART] }, players: { type: array, minItems: 2, items: { type: string, format: uuid } } } }
+        positionRules: { type: array, items: { type: object, properties: { position: { type: string }, min: { type: integer } } } }
+        maxStint: { type: [integer, 'null'], description: Temps de jeu consécutif maximal en minutes }
+    RotationRequest:
+      type: object
+      properties:
+        settings: { $ref: '#/components/schemas/RotationSettings' }
+        planned: { type: array, description: Une entrée par minute (périodes × durée), chacune de lineupSize joueurs disponibles, items: { type: array, items: { type: string, format: uuid } } }
+        actual: { type: array, description: Cinq effectif ; null pour une minute pas encore jouée, items: { type: [array, 'null'], items: { type: string, format: uuid } } }
+        version: { type: [integer, 'null'] }
+    RotationIssue:
+      type: object
+      properties:
+        code: { type: string }
+        severity: { type: string, enum: [ERROR, WARNING] }
+        message: { type: string }
+        players: { type: array, items: { type: string, format: uuid } }
+        minutes: { type: array, items: { type: integer }, description: Indices de minute (0 = première) }
+    RotationChange:
+      type: object
+      properties:
+        slot: { type: integer }
+        period: { type: integer }
+        minute: { type: integer }
+        out: { type: array, items: { type: string, format: uuid } }
+        in: { type: array, items: { type: string, format: uuid } }
+        done: { type: [boolean, 'null'], description: null tant que la minute n'est pas jouée }
+    RotationAnalysis:
+      type: object
+      properties:
+        players:
+          type: array
+          items:
+            type: object
+            properties:
+              playerId: { type: string, format: uuid }
+              plannedMinutes: { type: integer }
+              benchMinutes: { type: integer }
+              actualMinutes: { type: [integer, 'null'] }
+              targetMinutes: { type: [integer, 'null'] }
+              targetStatus: { type: string, enum: [NONE, OK, BELOW, ABOVE] }
+              longestStint: { type: integer }
+              starter: { type: boolean }
+        planned: { type: array, items: { $ref: '#/components/schemas/RotationChange' } }
+        unplanned: { type: array, items: { $ref: '#/components/schemas/RotationChange' } }
+        violations: { type: array, items: { $ref: '#/components/schemas/RotationIssue' } }
+        playedSlots: { type: integer }
+    Rotation:
+      type: object
+      properties:
+        gameId: { type: string, format: uuid }
+        game: { $ref: '#/components/schemas/Game' }
+        format: { type: object, properties: { periods: { type: integer }, periodMinutes: { type: integer }, periodLabel: { type: string }, lineupSize: { type: integer }, slots: { type: integer } } }
+        positions: { type: array, items: { type: object, properties: { code: { type: string }, label: { type: string } } } }
+        players:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              firstName: { type: string }
+              lastName: { type: string }
+              jerseyNumber: { type: [integer, 'null'] }
+              label: { type: string }
+              positions: { type: array, items: { type: string } }
+              mainPosition: { type: [string, 'null'] }
+              available: { type: boolean }
+              unavailableReason: { type: [string, 'null'] }
+        settings: { $ref: '#/components/schemas/RotationSettings' }
+        planned: { type: array, items: { type: array, items: { type: string, format: uuid } } }
+        actual: { type: array, items: { type: [array, 'null'], items: { type: string, format: uuid } } }
+        analysis: { $ref: '#/components/schemas/RotationAnalysis' }
+        version: { type: integer }
+        saved: { type: boolean }
+        updatedAt: { type: [string, 'null'], format: date-time }
+        canEdit: { type: boolean }
+    Rating:
+      type: object
+      description: Échelle de notation du profil de sport et seuil de travail
+      properties: { min: { type: integer }, max: { type: integer }, threshold: { type: integer } }
+    EvaluationRequest:
+      type: object
+      required: [date, scores]
+      properties:
+        date: { type: string, format: date, description: Pas dans le futur }
+        notes: { type: [string, 'null'], maxLength: 2000 }
+        scores: { type: object, additionalProperties: { type: integer }, description: Code de compétence du profil → note }
+        version: { type: [integer, 'null'] }
+    Evaluation:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        playerId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        evaluatorName: { type: [string, 'null'] }
+        notes: { type: [string, 'null'] }
+        scores: { type: object, additionalProperties: { type: integer } }
+        average: { type: [number, 'null'] }
+        version: { type: integer }
+        editable: { type: boolean }
+    ObjectiveRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 160 }
+        description: { type: [string, 'null'], maxLength: 1000 }
+        skillCode: { type: [string, 'null'] }
+        targetValue: { type: [integer, 'null'] }
+        dueDate: { type: [string, 'null'], format: date }
+        status: { type: string, enum: [OPEN, DONE, ABANDONED] }
+        version: { type: [integer, 'null'] }
+    Objective:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        skillCode: { type: [string, 'null'] }
+        skillLabel: { type: [string, 'null'] }
+        targetValue: { type: [integer, 'null'] }
+        currentValue: { type: [integer, 'null'] }
+        progressPercent: { type: [integer, 'null'] }
+        reached: { type: boolean }
+        dueDate: { type: [string, 'null'], format: date }
+        overdue: { type: boolean }
+        status: { type: string, enum: [OPEN, DONE, ABANDONED] }
+        version: { type: integer }
+    ProgressPoint:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        categories: { type: object, additionalProperties: { type: number } }
+        overall: { type: number }
+    ProgressReport:
+      type: object
+      properties:
+        playerId: { type: string, format: uuid }
+        rating: { $ref: '#/components/schemas/Rating' }
+        evaluationCount: { type: integer }
+        lastEvaluation: { type: [string, 'null'], format: date }
+        overall: { type: [number, 'null'] }
+        overallDelta: { type: [number, 'null'] }
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              label: { type: string }
+              average: { type: [number, 'null'] }
+              previousAverage: { type: [number, 'null'] }
+              skills:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    code: { type: string }
+                    label: { type: string }
+                    current: { type: [integer, 'null'] }
+                    previous: { type: [integer, 'null'] }
+                    delta: { type: [integer, 'null'] }
+                    evaluatedOn: { type: [string, 'null'], format: date }
+        series: { type: array, items: { $ref: '#/components/schemas/ProgressPoint' } }
+        weaknesses:
+          type: array
+          items:
+            type: object
+            properties:
+              skill: { type: string }
+              label: { type: string }
+              category: { type: string }
+              current: { type: integer }
+              previous: { type: [integer, 'null'] }
+              reasons: { type: array, items: { type: string, enum: [BELOW_THRESHOLD, REGRESSION] } }
+        recommendations:
+          type: array
+          items:
+            type: object
+            properties:
+              exerciseId: { type: string, format: uuid }
+              name: { type: string }
+              objective: { type: [string, 'null'] }
+              durationMin: { type: integer }
+              difficulty: { type: integer }
+              skills: { type: array, items: { type: string } }
+              skillLabels: { type: array, items: { type: string } }
+              score: { type: number }
+              assigned: { type: boolean }
+        objectives: { type: array, items: { $ref: '#/components/schemas/Objective' } }
+        canEvaluate: { type: boolean }
+        physicalOnly: { type: boolean, description: L'appelant ne peut noter que les compétences physiques }
+        physicalSkills: { type: array, items: { type: string } }
     Health:
       type: object
       required: [status, version]
@@ -562,9 +2134,263 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Permission' }
         playerId: { type: [string, 'null'], format: uuid, description: Fiche du compte joueur }
+        app:
+          description: Application générée (F-GEN-04) à laquelle appartient l'équipe
+          oneOf:
+            - type: 'null'
+            - type: object
+              properties:
+                id: { type: string, format: uuid }
+                name: { type: string }
+                accentColor: { type: string }
+                modules: { type: array, items: { type: string } }
+    DashboardView:
+      type: object
+      required: [scope, recentSystems, pendingModules]
+      properties:
+        scope: { type: string, enum: [TEAM, PLAYER] }
+        roster:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [total, starters, substitutes, unavailable, minPerPosition, positions, unavailablePlayers]
+              properties:
+                total: { type: integer, minimum: 0 }
+                starters: { type: integer, minimum: 0 }
+                substitutes: { type: integer, minimum: 0 }
+                unavailable: { type: integer, minimum: 0 }
+                minPerPosition: { type: integer, minimum: 1 }
+                positions:
+                  type: array
+                  items:
+                    type: object
+                    required: [code, label, main, versatile, understaffed]
+                    properties:
+                      code: { type: string }
+                      label: { type: string }
+                      main: { type: integer, minimum: 0, description: Joueurs disponibles dont c'est le poste principal }
+                      versatile: { type: integer, minimum: 0, description: Joueurs disponibles dont c'est un poste secondaire }
+                      understaffed: { type: boolean }
+                unavailablePlayers:
+                  type: array
+                  items:
+                    type: object
+                    required: [id, firstName, lastName]
+                    properties:
+                      id: { type: string, format: uuid }
+                      firstName: { type: string }
+                      lastName: { type: string }
+                      jerseyNumber: { type: [integer, 'null'] }
+        me:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/PlayerView'
+        recentSystems:
+          type: array
+          maxItems: 4
+          description: Systèmes de l'équipe les plus récemment modifiés
+          items:
+            type: object
+            required: [id, name, category]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              category: { type: string, enum: [OFFENSE, DEFENSE] }
+        nextSession:
+          description: Prochaine séance (durée calculée), ou null
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [id, date, title, totalMinutes]
+              properties:
+                id: { type: string, format: uuid }
+                date: { type: string, format: date }
+                startTime: { type: [string, 'null'], example: '18:30:00' }
+                title: { type: string }
+                place: { type: [string, 'null'] }
+                totalMinutes: { type: integer }
+        assignments:
+          type: array
+          description: Joueur — ses exercices assignés ; encadrement — les assignations en cours de l'équipe
+          items:
+            type: object
+            required: [id, exerciseName, playerName, done, overdue, skills]
+            properties:
+              id: { type: string, format: uuid }
+              exerciseName: { type: string }
+              playerName: { type: string }
+              dueDate: { type: [string, 'null'], format: date }
+              done: { type: boolean }
+              overdue: { type: boolean }
+              skills: { type: array, items: { type: string } }
+        pendingAssignments: { type: integer, description: Assignations non réalisées }
+        pendingModules:
+          type: array
+          items: { type: string, enum: [matches, evaluations] }
+        progress:
+          type: [object, 'null']
+          description: Suivi (F-SUI) — équipe, niveau moyen hebdomadaire et dernières évaluations ; joueur, ses propres évaluations
+          properties:
+            overall: { type: [number, 'null'] }
+            delta: { type: [number, 'null'] }
+            series: { type: array, items: { type: object, properties: { date: { type: string, format: date }, value: { type: number } } } }
+            latest: { type: array, items: { type: object, properties: { playerId: { type: string, format: uuid }, playerName: { type: string }, date: { type: string, format: date }, average: { type: [number, 'null'] }, delta: { type: [number, 'null'] } } } }
+        results:
+          type: array
+          description: Derniers résultats officiels (5 au plus)
+          items: { type: object, properties: { gameId: { type: string, format: uuid }, date: { type: string, format: date }, opponent: { type: string }, home: { type: boolean }, ourScore: { type: integer }, theirScore: { type: integer }, outcome: { type: string, enum: [WIN, LOSS, DRAW] } } }
+        season:
+          type: [object, 'null']
+          description: Bilan, points pour et contre, trois forces et trois faiblesses ; joueur, ses moyennes
+        nextGame:
+          type: [object, 'null']
+          description: Prochain match (F-MAT-01) et état de sa rotation
+          properties:
+            id: { type: string, format: uuid }
+            date: { type: string, format: date }
+            startTime: { type: [string, 'null'], format: time }
+            opponent: { type: string }
+            home: { type: boolean }
+            place: { type: [string, 'null'] }
+            competition: { type: [string, 'null'] }
+            hasRotation: { type: boolean }
+    PlayerInput:
+      type: object
+      required: [firstName, lastName, squadRole, positions]
+      properties:
+        firstName: { type: string, minLength: 1, maxLength: 80 }
+        lastName: { type: string, minLength: 1, maxLength: 80 }
+        jerseyNumber: { type: [integer, 'null'], minimum: 0, maximum: 99, description: Unique dans l'équipe }
+        heightCm: { type: [integer, 'null'], minimum: 100, maximum: 260 }
+        dominantHand: { type: [string, 'null'], enum: [LEFT, RIGHT, BOTH, null] }
+        squadRole: { type: string, enum: [STARTER, SUBSTITUTE] }
+        joinedOn: { type: [string, 'null'], format: date }
+        positions:
+          type: array
+          minItems: 1
+          maxItems: 5
+          description: Codes du profil de sport de l'équipe, exactement un poste principal
+          items:
+            type: object
+            required: [code, main]
+            properties:
+              code: { type: string }
+              main: { type: boolean }
+        strengths: { type: [string, 'null'], maxLength: 2000 }
+        weaknesses: { type: [string, 'null'], maxLength: 2000 }
+        objectives: { type: [string, 'null'], maxLength: 2000 }
+    UnavailabilityInput:
+      type: object
+      required: [reason, startDate]
+      properties:
+        reason: { type: string, enum: [INJURY, ILLNESS, SUSPENSION, PERSONAL, SELECTION, OTHER] }
+        note: { type: [string, 'null'], maxLength: 500 }
+        startDate: { type: string, format: date }
+        endDate: { type: [string, 'null'], format: date, description: Incluse ; vide tant que l'absence dure }
+        expectedReturn: { type: [string, 'null'], format: date }
+    TacticElement:
+      type: object
+      description: Élément du terrain (F-TAC-02). Coordonnées normalisées 0–1 sur le terrain complet (x longueur, y largeur).
+      required: [id, type, x, y]
+      properties:
+        id: { type: string, pattern: '^[A-Za-z0-9_-]{1,40}$' }
+        type: { type: string, enum: [PLAYER, OPPONENT, BALL, CONE, ZONE_POSITION, ZONE_SHOT, ZONE_SCREEN] }
+        x: { type: number, minimum: 0, maximum: 1 }
+        y: { type: number, minimum: 0, maximum: 1 }
+        label: { type: string, maxLength: 4, description: Numéro ou repère affiché }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+        w: { type: number, minimum: 0.01, maximum: 1, description: Largeur d'une zone (obligatoire pour les zones) }
+        h: { type: number, minimum: 0.01, maximum: 1 }
+        holderId: { type: string, description: "Ballon : joueur qui le porte (PLAYER ou OPPONENT de la même étape)" }
+    TacticDrawing:
+      type: object
+      description: Tracé (F-TAC-03). MOVE déplacement, PASS passe, DRIBBLE dribble, RUN ligne de course, SCREEN écran, TEXT annotation.
+      required: [id, type, points]
+      properties:
+        id: { type: string, pattern: '^[A-Za-z0-9_-]{1,40}$' }
+        type: { type: string, enum: [MOVE, PASS, DRIBBLE, RUN, SCREEN, TEXT] }
+        points:
+          type: array
+          minItems: 2
+          maxItems: 256
+          items: { type: number, minimum: 0, maximum: 1 }
+          description: x0, y0, x1, y1… ; au moins deux points, un seul pour TEXT
+        elementId: { type: string, description: Élément qui suit ce tracé pendant l'animation }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+        text: { type: string, maxLength: 200 }
+    TacticStep:
+      type: object
+      description: Étape (F-TAC-05) — positions au début de l'étape et tracés joués pendant sa durée.
+      required: [durationMs, elements, drawings]
+      properties:
+        label: { type: string, maxLength: 80 }
+        note: { type: string, maxLength: 500 }
+        durationMs: { type: integer, minimum: 300, maximum: 20000 }
+        elements: { type: array, maxItems: 60, items: { $ref: '#/components/schemas/TacticElement' } }
+        drawings: { type: array, maxItems: 80, items: { $ref: '#/components/schemas/TacticDrawing' } }
+    TacticSheet:
+      type: object
+      required: [name, category, courtMode]
+      properties:
+        name: { type: string, maxLength: 120 }
+        category: { type: string, enum: [OFFENSE, DEFENSE] }
+        family: { type: string, maxLength: 60 }
+        courtMode: { type: string, enum: [FULL, HALF] }
+        objective: { type: string, maxLength: 1000 }
+        usageNotes: { type: string, maxLength: 1000 }
+        advantages: { type: string, maxLength: 2000 }
+        disadvantages: { type: string, maxLength: 2000 }
+        vigilance: { type: string, maxLength: 2000 }
+    TacticInput:
+      allOf:
+        - $ref: '#/components/schemas/TacticSheet'
+        - type: object
+          required: [steps]
+          properties:
+            version: { type: integer, description: Obligatoire en modification (version lue) }
+            steps: { type: array, minItems: 1, maxItems: 30, items: { $ref: '#/components/schemas/TacticStep' } }
+    TacticSummary:
+      type: object
+      required: [id, name, category, courtMode, stepCount, totalDurationMs, updatedAt, library]
+      properties:
+        id: { type: string, format: uuid }
+        teamId: { type: [string, 'null'], format: uuid }
+        name: { type: string }
+        category: { type: string, enum: [OFFENSE, DEFENSE] }
+        family: { type: [string, 'null'] }
+        courtMode: { type: string, enum: [FULL, HALF] }
+        stepCount: { type: integer }
+        totalDurationMs: { type: integer, description: Somme des durées des étapes (calculée par le serveur) }
+        updatedAt: { type: string, format: date-time }
+        library: { type: boolean }
+        sourceId: { type: [string, 'null'], format: uuid }
+    TacticView:
+      allOf:
+        - $ref: '#/components/schemas/TacticSheet'
+        - type: object
+          required: [id, sportCode, library, editable, version, totalDurationMs, updatedAt, steps]
+          properties:
+            id: { type: string, format: uuid }
+            teamId: { type: [string, 'null'], format: uuid }
+            sportCode: { type: string }
+            sourceId: { type: [string, 'null'], format: uuid }
+            library: { type: boolean }
+            editable: { type: boolean }
+            version: { type: integer }
+            totalDurationMs: { type: integer }
+            updatedAt: { type: string, format: date-time }
+            steps: { type: array, items: { $ref: '#/components/schemas/TacticStep' } }
+    UnavailabilityView:
+      allOf:
+        - $ref: '#/components/schemas/UnavailabilityInput'
+        - type: object
+          required: [id, active]
+          properties:
+            id: { type: string, format: uuid }
+            active: { type: boolean, description: En cours aujourd'hui (le joueur est alors indisponible) }
     PlayerView:
       type: object
-      required: [id, teamId, firstName, lastName, status, positions]
+      required: [id, teamId, firstName, lastName, status, squadRole, positions, versatile, hasPhoto]
       properties:
         id: { type: string, format: uuid }
         teamId: { type: string, format: uuid }
@@ -573,7 +2399,8 @@ components:
         jerseyNumber: { type: [integer, 'null'], minimum: 0, maximum: 99 }
         heightCm: { type: [integer, 'null'] }
         dominantHand: { type: [string, 'null'], enum: [LEFT, RIGHT, BOTH, null] }
-        status: { type: string, enum: [STARTER, SUBSTITUTE, UNAVAILABLE] }
+        status: { type: string, enum: [STARTER, SUBSTITUTE, UNAVAILABLE], description: Statut effectif ; UNAVAILABLE pendant une absence en cours }
+        squadRole: { type: string, enum: [STARTER, SUBSTITUTE], description: Rôle saisi par l'encadrement }
         joinedOn: { type: [string, 'null'], format: date }
         positions:
           type: array
@@ -585,6 +2412,13 @@ components:
               main: { type: boolean }
         strengths: { type: [string, 'null'] }
         weaknesses: { type: [string, 'null'] }
+        objectives: { type: [string, 'null'] }
+        versatile: { type: boolean, description: Au moins deux postes (F-EFF-03) }
+        hasPhoto: { type: boolean }
+        currentUnavailability:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/UnavailabilityView'
     Keyframe:
       description: Position normalisée dans le référentiel de la vidéo (0–1) à l'instant t (secondes)
       type: object
@@ -611,10 +2445,382 @@ components:
           items: { $ref: '#/components/schemas/Keyframe' }
     VideoAnnotation:
       type: object
-      required: [title, overlays]
+      required: [title, overlays, markers]
       properties:
         id: { type: string, format: uuid, readOnly: true }
+        mediaId: { type: string, format: uuid, readOnly: true }
         title: { type: string, maxLength: 120 }
+        interpolation: { type: string, enum: [smooth, linear], description: Repli linéaire prévu au §17 }
+        version: { type: integer, description: Obligatoire en modification }
+        editable: { type: boolean, readOnly: true }
+        updatedAt: { type: string, format: date-time, readOnly: true }
         overlays:
           type: array
+          maxItems: 200
           items: { $ref: '#/components/schemas/Overlay' }
+        markers:
+          type: array
+          maxItems: 200
+          description: Marqueurs temporels (F-VID-02), triés par le serveur
+          items:
+            type: object
+            required: [t, label]
+            properties:
+              t: { type: number, minimum: 0, description: secondes }
+              label: { type: string, maxLength: 60 }
+              color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+        commentaryMediaId: { type: [string, 'null'], format: uuid, description: Piste de commentaire (son de l'équipe, F-VID-09) }
+        commentaryOffset: { type: number, minimum: 0, description: Instant de la vidéo où démarre le commentaire (s) }
+        captions:
+          type: array
+          maxItems: 200
+          description: Sous-titres pédagogiques (F-VID-09), triés par le serveur
+          items:
+            type: object
+            required: [start, end, text]
+            properties:
+              start: { type: number, minimum: 0 }
+              end: { type: number, description: Strictement après start }
+              text: { type: string, maxLength: 200 }
+    LibraryItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        category: { type: string, enum: [OFFENSE, DEFENSE] }
+        family: { type: [string, 'null'] }
+        courtMode: { type: string, enum: [FULL, HALF] }
+        objective: { type: [string, 'null'] }
+        stepCount: { type: integer }
+        totalDurationMs: { type: integer }
+        favorite: { type: boolean }
+        useCount: { type: integer, description: Utilisations par l'utilisateur connecté }
+        lastUsedAt: { type: [string, 'null'], format: date-time }
+        copies: { type: integer, description: Copies déjà présentes dans l'équipe }
+    MediaView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [VIDEO, AUDIO, IMAGE] }
+        title: { type: string }
+        contentType: { type: string }
+        sizeBytes: { type: integer }
+        durationMs: { type: [integer, 'null'] }
+        createdAt: { type: string, format: date-time }
+    ContentKind: { type: string, enum: [TEXT, VIDEO, AUDIO, IMAGE, QUIZ, EXERCISE, SCHEMA] }
+    ContentBody:
+      type: object
+      description: Champs selon la nature ; le serveur ne conserve que les champs connus
+      properties:
+        markdown: { type: string, maxLength: 20000, description: TEXT }
+        mediaId: { type: string, format: uuid, description: VIDEO, AUDIO, IMAGE }
+        annotationId: { type: string, format: uuid, description: VIDEO (annotation jouée avec la vidéo) }
+        transcript: { type: string, maxLength: 5000, description: AUDIO }
+        caption: { type: string, maxLength: 500, description: IMAGE }
+        exerciseId: { type: string, format: uuid, description: EXERCISE }
+        tacticSystemId: { type: string, format: uuid, description: SCHEMA }
+        questions:
+          type: array
+          minItems: 1
+          maxItems: 30
+          description: QUIZ ; answer et explanation retirés côté joueur
+          items:
+            type: object
+            required: [prompt, choices]
+            properties:
+              prompt: { type: string, maxLength: 500 }
+              choices: { type: array, minItems: 2, maxItems: 6, items: { type: string, maxLength: 200 } }
+              answer: { type: integer, minimum: 0 }
+              explanation: { type: string, maxLength: 500 }
+    ContentInput:
+      type: object
+      required: [kind, title, body]
+      properties:
+        kind: { $ref: '#/components/schemas/ContentKind' }
+        title: { type: string, maxLength: 120 }
+        body: { $ref: '#/components/schemas/ContentBody' }
+    ContentSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: '#/components/schemas/ContentKind' }
+        title: { type: string }
+        currentVersion: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        used: { type: boolean, description: Utilisé dans un parcours }
+    ContentView:
+      allOf:
+        - $ref: '#/components/schemas/ContentSummary'
+        - type: object
+          properties:
+            body: { $ref: '#/components/schemas/ContentBody' }
+            versions: { type: array, items: { type: object, properties: { version: { type: integer }, createdAt: { type: string, format: date-time } } } }
+    PathInput:
+      type: object
+      required: [title, published, steps]
+      properties:
+        title: { type: string, maxLength: 120 }
+        description: { type: [string, 'null'], maxLength: 2000 }
+        objective: { type: [string, 'null'], maxLength: 1000 }
+        published: { type: boolean }
+        version: { type: integer, description: Obligatoire en modification }
+        steps:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required: [contentId]
+            properties:
+              stepId: { type: string, format: uuid, description: Étape existante conservée }
+              contentId: { type: string, format: uuid }
+              pinnedVersion: { type: [integer, 'null'], minimum: 1, description: Null = toujours la dernière version }
+              title: { type: [string, 'null'], maxLength: 120 }
+              minSeconds: { type: integer, minimum: 0, maximum: 7200 }
+    PathSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        objective: { type: [string, 'null'] }
+        published: { type: boolean }
+        stepCount: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        stepsDone: { type: [integer, 'null'], description: Étapes terminées par le joueur connecté }
+        playersStarted: { type: integer }
+    PathView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        objective: { type: [string, 'null'] }
+        published: { type: boolean }
+        version: { type: integer }
+        editable: { type: boolean }
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              contentId: { type: string, format: uuid }
+              kind: { $ref: '#/components/schemas/ContentKind' }
+              contentTitle: { type: string }
+              title: { type: [string, 'null'] }
+              pinnedVersion: { type: [integer, 'null'] }
+              effectiveVersion: { type: integer }
+              latestVersion: { type: integer }
+              minSeconds: { type: integer }
+    StepProgress:
+      type: object
+      properties:
+        status: { type: string, enum: [IN_PROGRESS, DONE] }
+        secondsSpent: { type: integer }
+        quizScore: { type: [integer, 'null'] }
+        quizTotal: { type: [integer, 'null'] }
+        attempts: { type: integer }
+        completedAt: { type: [string, 'null'], format: date-time }
+    PlayView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        objective: { type: [string, 'null'] }
+        stepsDone: { type: integer }
+        total: { type: integer }
+        secondsSpent: { type: integer }
+        asPlayer: { type: boolean, description: Faux pour l'aperçu de l'encadrement (aucune progression enregistrée) }
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              kind: { $ref: '#/components/schemas/ContentKind' }
+              title: { type: string }
+              minSeconds: { type: integer }
+              version: { type: integer }
+              body: { $ref: '#/components/schemas/ContentBody' }
+              progress: { oneOf: [{ $ref: '#/components/schemas/StepProgress' }, { type: 'null' }] }
+    QuizResult:
+      type: object
+      properties:
+        score: { type: integer }
+        total: { type: integer }
+        passed: { type: boolean }
+        answers: { type: array, items: { type: integer }, description: Bonnes réponses }
+        explanations: { type: array, items: { type: [string, 'null'] } }
+    PlayerProgress:
+      type: object
+      properties:
+        playerId: { type: string, format: uuid }
+        playerName: { type: string }
+        stepsDone: { type: integer }
+        total: { type: integer }
+        secondsSpent: { type: integer }
+        quizPercent: { type: [integer, 'null'] }
+        lastActivity: { type: [string, 'null'], format: date-time }
+        completed: { type: boolean }
+    GenerateRequest:
+      type: object
+      required: [name, sportCode, teamName]
+      properties:
+        name: { type: string, maxLength: 80 }
+        sportCode: { type: string }
+        teamName: { type: string, maxLength: 120 }
+        category: { type: string, maxLength: 60 }
+        season: { type: string, maxLength: 20 }
+        accentColor: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+        modules: { type: array, items: { type: string, enum: [effectif, tactique, video, entrainements, parcours, systemes, suivi, rotations, matchs] } }
+        sourceTeamId: { type: [string, 'null'], format: uuid }
+        pathIds: { type: array, maxItems: 20, items: { type: string, format: uuid } }
+        starterPath: { type: boolean, description: Parcours de découverte construit à partir du seul profil }
+    GeneratedApp:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        sportCode: { type: string }
+        sportVersion: { type: integer }
+        teamId: { type: string, format: uuid }
+        teamName: { type: string }
+        config: { type: object, properties: { accentColor: { type: string }, modules: { type: array, items: { type: string } }, paths: { type: array, items: { type: string } } } }
+        createdAt: { type: string, format: date-time }
+    ExerciseInput:
+      type: object
+      required: [name, durationMin, difficulty]
+      properties:
+        name: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 2000 }
+        objective: { type: string, maxLength: 1000, description: Objectif pédagogique }
+        durationMin: { type: integer, minimum: 1, maximum: 240 }
+        playersMin: { type: integer, minimum: 1, maximum: 60 }
+        playersMax: { type: integer, minimum: 1, maximum: 60 }
+        difficulty: { type: integer, minimum: 1, maximum: 5 }
+        instructions: { type: string, maxLength: 2000, description: Consignes }
+        successCriteria: { type: string, maxLength: 1000 }
+        tacticSystemId: { type: [string, 'null'], format: uuid, description: Schéma du tableau tactique }
+        mediaId: { type: [string, 'null'], format: uuid, description: Vidéo associée }
+        skills: { type: array, maxItems: 30, items: { type: string }, description: Codes de compétences du profil }
+        equipment: { type: array, maxItems: 30, items: { type: string }, description: Codes de matériel du profil }
+    ExerciseView:
+      allOf:
+        - $ref: '#/components/schemas/ExerciseInput'
+        - type: object
+          required: [id, teamId, skills, equipment, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            teamId: { type: string, format: uuid }
+            updatedAt: { type: string, format: date-time }
+    SessionInput:
+      type: object
+      required: [date, title, blocks]
+      properties:
+        date: { type: string, format: date }
+        startTime: { type: [string, 'null'], example: '18:30' }
+        title: { type: string, maxLength: 120 }
+        place: { type: string, maxLength: 120 }
+        notes: { type: string, maxLength: 1000 }
+        programId: { type: [string, 'null'], format: uuid }
+        version: { type: integer, description: Obligatoire en modification }
+        blocks:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required: [phaseCode, durationMin]
+            properties:
+              phaseCode: { type: string, description: Phase de séance du profil }
+              exerciseId: { type: [string, 'null'], format: uuid }
+              title: { type: string, maxLength: 120, description: Obligatoire sans exercice }
+              durationMin: { type: integer, minimum: 1, maximum: 240 }
+              notes: { type: string, maxLength: 500 }
+    SessionView:
+      type: object
+      required: [id, teamId, date, title, version, totalMinutes, phases, blocks, editable]
+      properties:
+        id: { type: string, format: uuid }
+        teamId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        startTime: { type: [string, 'null'] }
+        title: { type: string }
+        place: { type: [string, 'null'] }
+        notes: { type: [string, 'null'] }
+        programId: { type: [string, 'null'], format: uuid }
+        version: { type: integer }
+        totalMinutes: { type: integer, description: Calculée par le serveur (F-ENT-03) }
+        phases:
+          type: array
+          description: Durée par phase, dans l'ordre du profil
+          items:
+            type: object
+            required: [phaseCode, label, minutes]
+            properties:
+              phaseCode: { type: string }
+              label: { type: string }
+              minutes: { type: integer }
+        blocks:
+          type: array
+          items:
+            type: object
+            required: [phaseCode, durationMin]
+            properties:
+              phaseCode: { type: string }
+              exerciseId: { type: [string, 'null'], format: uuid }
+              exerciseName: { type: [string, 'null'] }
+              title: { type: [string, 'null'] }
+              durationMin: { type: integer }
+              notes: { type: [string, 'null'] }
+        editable: { type: boolean }
+    ProgramInput:
+      type: object
+      required: [name, weekStart]
+      properties:
+        name: { type: string, maxLength: 120 }
+        weekStart: { type: string, format: date, description: Ramené au lundi }
+        goals: { type: string, maxLength: 1000 }
+    ProgramView:
+      type: object
+      required: [id, name, weekStart, weekEnd, sessionCount, totalMinutes]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        weekStart: { type: string, format: date }
+        weekEnd: { type: string, format: date }
+        goals: { type: [string, 'null'] }
+        sessionCount: { type: integer }
+        totalMinutes: { type: integer }
+    AssignmentView:
+      type: object
+      required: [id, playerId, playerName, exercise, status, assignedAt, overdue]
+      properties:
+        id: { type: string, format: uuid }
+        playerId: { type: string, format: uuid }
+        playerName: { type: string }
+        exercise: { $ref: '#/components/schemas/ExerciseView' }
+        dueDate: { type: [string, 'null'], format: date }
+        note: { type: [string, 'null'] }
+        status: { type: string, enum: [ASSIGNED, DONE] }
+        assignedAt: { type: string, format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
+        playerFeedback: { type: [string, 'null'] }
+        overdue: { type: boolean }
+    VideoView:
+      type: object
+      required: [id, teamId, title, contentType, sizeBytes, createdAt, annotationCount, editable]
+      properties:
+        id: { type: string, format: uuid }
+        teamId: { type: string, format: uuid }
+        title: { type: string }
+        originalName: { type: [string, 'null'] }
+        contentType: { type: string, enum: [video/mp4, video/webm] }
+        sizeBytes: { type: integer }
+        durationMs: { type: [integer, 'null'] }
+        width: { type: [integer, 'null'] }
+        height: { type: [integer, 'null'] }
+        fps: { type: [number, 'null'] }
+        createdAt: { type: string, format: date-time }
+        annotationCount: { type: integer }
+        editable: { type: boolean, description: Droit MEDIA_WRITE de l'appelant }

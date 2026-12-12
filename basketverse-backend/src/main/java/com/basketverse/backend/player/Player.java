@@ -19,7 +19,11 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
-/** Fiche joueur (F-EFF-01) — champs de la phase 1 ; évaluations, objectifs et historique en phase 6. */
+/**
+ * Fiche joueur (F-EFF-01). {@code status} est le rôle dans l'effectif (titulaire ou remplaçant) ;
+ * l'indisponibilité se déduit des absences enregistrées (F-EFF-04), voir {@link PlayerService#effectiveStatus}.
+ * La valeur UNAVAILABLE n'est plus écrite : elle reste lisible pour les fiches créées en phase 1.
+ */
 @Entity
 @Table(name = "player")
 public class Player {
@@ -67,6 +71,15 @@ public class Player {
     @Column(columnDefinition = "TEXT")
     private String weaknesses;
 
+    @Column(columnDefinition = "TEXT")
+    private String objectives;
+
+    @Column(name = "photo_path", length = 300)
+    private String photoPath;
+
+    @Column(name = "photo_type", length = 40)
+    private String photoType;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "player_position", joinColumns = @JoinColumn(name = "player_id"))
     private Set<PlayerPosition> positions = new LinkedHashSet<>();
@@ -104,6 +117,35 @@ public class Player {
         this.weaknesses = weaknesses;
     }
 
+    /** Mise à jour complète de la fiche (les règles sont vérifiées par PlayerService). */
+    public void update(String firstName, String lastName, Integer jerseyNumber, Integer heightCm, Hand dominantHand,
+                       Status status, LocalDate joinedOn, String strengths, String weaknesses, String objectives) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.jerseyNumber = jerseyNumber;
+        this.heightCm = heightCm;
+        this.dominantHand = dominantHand;
+        this.status = status;
+        this.joinedOn = joinedOn;
+        this.strengths = strengths;
+        this.weaknesses = weaknesses;
+        this.objectives = objectives;
+    }
+
+    public void replacePositions(java.util.Collection<PlayerPosition> next) {
+        positions.clear();
+        positions.addAll(next);
+    }
+
+    public void setPhoto(String path, String type) {
+        this.photoPath = path;
+        this.photoType = type;
+    }
+
+    public void delete() {
+        this.deletedAt = Instant.now();
+    }
+
     public UUID getId() { return id; }
     public Team getTeam() { return team; }
     public String getFirstName() { return firstName; }
@@ -116,6 +158,9 @@ public class Player {
     public LocalDate getJoinedOn() { return joinedOn; }
     public String getStrengths() { return strengths; }
     public String getWeaknesses() { return weaknesses; }
+    public String getObjectives() { return objectives; }
+    public String getPhotoPath() { return photoPath; }
+    public String getPhotoType() { return photoType; }
     public Set<PlayerPosition> getPositions() { return positions; }
     public boolean isDeleted() { return deletedAt != null; }
 }

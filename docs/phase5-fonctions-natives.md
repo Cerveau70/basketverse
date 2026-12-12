@@ -64,6 +64,12 @@ FFmpeg est embarqué par Maven (`org.bytedeco:ffmpeg` 8.0.1-1.5.13, **build LGPL
 4. **Fichier › Exporter en image (PNG)** puis **Exporter en PDF** : ouvrir les deux fichiers.
 5. Réduire la fenêtre pendant une conversion : une notification Windows doit annoncer la fin. Un clic sur la notification ramène l'application.
 
+### Résultat sous Windows (10 décembre 2026)
+
+- **Application desktop** : la vidéo d'exemple MP4 H.264 + AAC (`exemples-videos/exemple-match-pick-and-roll.mp4`, générée par `scripts/gen_exemple_match.py`) est importée, convertie en WebM, puis lue dans le lecteur avec ses commandes. La durée de 0:24.01, contre 0:24.00 pour l'original, confirme que c'est bien le fichier converti qui est lu.
+- **Navigateur (Chrome)** : la même vidéo est lue directement, sans conversion.
+- Exports PNG/PDF, raccourcis et notification : en cours d'essai.
+
 ## 6. Incident corrigé : fenêtre blanche (code 21)
 
 Après la mise à jour, la fenêtre restait blanche avec `ContentMainRun failed with exit code 21` : Chromium refusait un profil déjà utilisé. Sans `root_cache_path`, CEF partage le dossier `AppData\Local\CEF\User Data` avec les autres applications CEF du poste et avec d'éventuels processus orphelins. Corrections :

@@ -10,7 +10,7 @@ export interface SportProfile {
   lineupSize: number;
   skillCategories: { code: string; label: string; skills: { code: string; label: string }[] }[];
   rating: { min: number; max: number; improvementThreshold?: number };
-  field: { type: string; lengthM: number; widthM: number; halfFieldAvailable: boolean };
+  field: { type: string; lengthM: number; widthM: number; halfFieldAvailable: boolean; markings?: string[] };
   periods?: { count: number; minutes: number; label?: string };
   vocabulary: Record<string, string>;
   equipment: { code: string; label: string }[];

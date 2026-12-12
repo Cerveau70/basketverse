@@ -13,4 +13,6 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
     List<Membership> findByUserId(UUID userId);
 
     Optional<Membership> findByUserIdAndTeamId(UUID userId, UUID teamId);
+
+    boolean existsByPlayerId(UUID playerId);
 }

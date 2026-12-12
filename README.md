@@ -52,8 +52,14 @@ Mesure de synchronisation : `python3 basketverse-web/scripts/sync_check.py http:
 | Phase 1 — Fondations (S2–S5) | Livrée — en attente de validation des maquettes par le référent (`docs/phase1-fondations.md`) |
 | Phase 3 — Conteneur JavaFX + JCEF (S6–S8) | Livrée — validée sous Windows (`docs/phase3-conteneur-desktop.md`) |
 | Phase 4 — Pont sécurisé | Livrée — R-07 validée en navigateur et dans l'application desktop sous Windows (`docs/phase4-pont-securise.md`, spécification `docs/pont-specification.md`) |
-| Phase 5 — Fonctions natives | Livrée — import vidéo (conversion H.264 → WebM), exports PNG/PDF, notifications, raccourcis ; essai Windows à faire (`docs/phase5-fonctions-natives.md`) |
-| Phase 2 — Landing immersive et tableau de bord (S6–S9) | À démarrer |
+| Phase 5 — Fonctions natives | Livrée — import vidéo avec conversion H.264 → WebM validé sous Windows ; exports PNG/PDF, notifications, raccourcis en essai (`docs/phase5-fonctions-natives.md`) |
+| Phase 6a — Modules « Doit » | Livrée — **Effectif** (`docs/phase6a-effectif.md`) **moteur d'animation + tableau tactique** (`docs/phase6a-tableau-tactique.md`) **module vidéo** (`docs/phase6a-video.md`) **entraînements** (`docs/phase6a-entrainements.md`) et **bibliothèque des systèmes** (`docs/phase6a-bibliotheque-systemes.md`) |
+| Phase 6b — Modules « Devrait » | Terminée (jalon J4) — **suivi des joueurs**, **rotations**, **matchs et statistiques**, **export de la vidéo annotée** (F-VID-10) et **tableau de bord temps réel** par WebSocket (`docs/phase6b-*.md`) |
+| Vue 3D réaliste (F-IMM-02, avancée) | Livrée — bascule 2D / 3D du tableau tactique, de la bibliothèque et des parcours (`docs/phase7-vue-3d.md`) |
+| Visites guidées et sons (F-IMM-03, F-IMM-04) | Livrés — visite d'accueil par rôle, relançable à tout moment ; retours sonores réels (`docs/phase7-visites-guidees.md`) |
+| Optimisation et accessibilité AA (NF-01, NF-07) | Livrées — 60 i/s avec 30 éléments, modules < 0,6 s même processeur ÷4, aucune non-conformité WCAG 2.1 AA ; `npm run audit:a11y` (`docs/phase7-optimisation-accessibilite.md`) |
+| Phase 7 (avancée) — Générateur, parcours multimédia, piste sonore | Livré — F-GEN-03 à 07, F-VID-09, R-08 (sport fictif) ; essai Windows à faire (`docs/phase7-generateur-parcours.md`) |
+| Phase 2 — Landing immersive et tableau de bord (S6–S9) | Livrée — landing GSAP + 3D, mode dégradé, tableau de bord branché sur l'API ; essai Windows à faire (`docs/phase2-landing-tableau-de-bord.md`) |
 
 ## Conventions
 

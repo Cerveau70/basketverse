@@ -13,6 +13,8 @@ export interface VideoImportItem {
   metadata: VideoMetadata;
   progress: number;
   message?: string;
+  /** Identifiant de la vidéo sur le serveur une fois envoyée à l'équipe (phase 6a) */
+  uploadedAs?: string;
 }
 
 interface VideoImportsState {
@@ -120,6 +122,11 @@ export async function startVideoImport(): Promise<string | null> {
   } finally {
     useVideoImports.setState({ busy: false });
   }
+}
+
+/** Marque un import comme envoyé au serveur (bibliothèque de l'équipe). */
+export function markUploaded(id: string, videoId: string) {
+  useVideoImports.setState((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, uploadedAs: videoId } : i)) }));
 }
 
 /** Pour les tests. */

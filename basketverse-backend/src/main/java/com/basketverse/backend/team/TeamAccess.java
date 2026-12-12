@@ -48,6 +48,7 @@ public class TeamAccess {
         if (user.admin() && teams.findById(teamId).filter(t -> !t.isDeleted()).isEmpty()) {
             throw ApiException.notFound("TEAM_NOT_FOUND");
         }
+        com.basketverse.backend.realtime.RealtimePublisher.touch(teamId);
         return new Access(teamId, user.admin(), m.map(Membership::getRole).orElse(null), m.map(Membership::getPlayerId).orElse(null));
     }
 

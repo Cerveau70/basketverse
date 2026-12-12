@@ -12,5 +12,7 @@ public enum Permission {
     ROTATIONS_WRITE,
     EVALUATIONS_WRITE,
     PHYSICAL_EVALUATIONS_WRITE,
-    UNAVAILABILITY_WRITE
+    UNAVAILABILITY_WRITE,
+    /** Import de vidéos et annotations (F-VID-01, F-VID-08) */
+    MEDIA_WRITE
 }

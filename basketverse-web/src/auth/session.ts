@@ -13,6 +13,8 @@ interface SessionState {
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   selectTeam: (id: string) => void;
+  /** Relit les équipes (ex. après la génération d'une application) */
+  refreshTeams: () => Promise<void>;
 }
 
 async function loadTeams(): Promise<TeamView[]> {
@@ -46,6 +48,10 @@ export const useSession = create<SessionState>((set, get) => ({
   selectTeam: (id) => {
     if (get().teams.some((t) => t.id === id)) set({ teamId: id });
   },
+  refreshTeams: async () => {
+    const teams = await loadTeams();
+    set({ teams, teamId: teams.some((t) => t.id === get().teamId) ? get().teamId : teams[0]?.id ?? null });
+  },
 }));
 
 onSessionExpired(() => {
@@ -59,9 +65,5 @@ export function useCurrentTeam(): { team: TeamView | null; can: (p: Permission) 
   return { team, can: (p) => team?.permissions.includes(p) ?? false };
 }
 
-export const ROLE_LABELS: Record<NonNullable<TeamView['role']>, string> = {
-  HEAD_COACH: 'Entraîneur principal',
-  ASSISTANT_COACH: 'Entraîneur adjoint',
-  PHYSICAL_TRAINER: 'Préparateur physique',
-  PLAYER: 'Joueur',
-};
+/** Libellés des rôles : source unique dans identity.ts */
+export { ROLE_TITLES as ROLE_LABELS } from './identity';

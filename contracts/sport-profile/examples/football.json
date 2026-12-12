@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "code": "football",
+  "version": 1,
+  "name": "Football",
+  "description": "Exemple de second sport réel (F-GEN-05) : aucun code métier modifié.",
+  "positions": [
+    {
+      "code": "gk",
+      "label": "Gardien",
+      "shortLabel": "GB"
+    },
+    {
+      "code": "df",
+      "label": "Défenseur",
+      "shortLabel": "DEF"
+    },
+    {
+      "code": "mf",
+      "label": "Milieu",
+      "shortLabel": "MIL"
+    },
+    {
+      "code": "fw",
+      "label": "Attaquant",
+      "shortLabel": "ATT"
+    }
+  ],
+  "lineupSize": 11,
+  "minPlayersPerPosition": 2,
+  "skillCategories": [
+    {
+      "code": "technique",
+      "label": "Technique",
+      "skills": [
+        {
+          "code": "controle",
+          "label": "Contrôle"
+        },
+        {
+          "code": "passe",
+          "label": "Passe"
+        },
+        {
+          "code": "frappe",
+          "label": "Frappe"
+        },
+        {
+          "code": "dribble",
+          "label": "Dribble"
+        },
+        {
+          "code": "jeu_de_tete",
+          "label": "Jeu de tête"
+        }
+      ]
+    },
+    {
+      "code": "tactique",
+      "label": "Tactique",
+      "skills": [
+        {
+          "code": "placement",
+          "label": "Placement"
+        },
+        {
+          "code": "pressing",
+          "label": "Pressing"
+        },
+        {
+          "code": "transition",
+          "label": "Transition"
+        }
+      ]
+    },
+    {
+      "code": "physique",
+      "label": "Physique",
+      "physical": true,
+      "skills": [
+        {
+          "code": "vitesse",
+          "label": "Vitesse"
+        },
+        {
+          "code": "endurance",
+          "label": "Endurance"
+        },
+        {
+          "code": "puissance",
+          "label": "Puissance"
+        }
+      ]
+    },
+    {
+      "code": "mental",
+      "label": "Mental",
+      "skills": [
+        {
+          "code": "concentration",
+          "label": "Concentration"
+        },
+        {
+          "code": "leadership",
+          "label": "Leadership"
+        }
+      ]
+    }
+  ],
+  "rating": {
+    "min": 1,
+    "max": 10,
+    "improvementThreshold": 5
+  },
+  "field": {
+    "type": "Terrain à 11",
+    "lengthM": 105,
+    "widthM": 68,
+    "halfFieldAvailable": true,
+    "markings": [
+      "ligne_mediane",
+      "rond_central",
+      "surface_reparation",
+      "point_penalty"
+    ]
+  },
+  "periods": {
+    "count": 2,
+    "minutes": 45,
+    "label": "Mi-temps"
+  },
+  "vocabulary": {
+    "player": "Joueur",
+    "team": "Équipe",
+    "coach": "Entraîneur",
+    "match": "Match",
+    "session": "Séance",
+    "system": "Animation",
+    "period": "Mi-temps",
+    "lineup": "Onze de départ"
+  },
+  "equipment": [
+    {
+      "code": "ballon",
+      "label": "Ballon"
+    },
+    {
+      "code": "plot",
+      "label": "Plot"
+    },
+    {
+      "code": "mini_but",
+      "label": "Mini-but"
+    },
+    {
+      "code": "chasuble",
+      "label": "Chasuble"
+    }
+  ],
+  "sessionPhases": [
+    {
+      "code": "echauffement",
+      "label": "Échauffement"
+    },
+    {
+      "code": "technique",
+      "label": "Technique"
+    },
+    {
+      "code": "jeu_reduit",
+      "label": "Jeu réduit"
+    },
+    {
+      "code": "opposition",
+      "label": "Opposition"
+    },
+    {
+      "code": "retour_calme",
+      "label": "Retour au calme"
+    }
+  ]
+}

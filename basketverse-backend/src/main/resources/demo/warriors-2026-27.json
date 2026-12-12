@@ -1,0 +1,8501 @@
+{
+ "source": "ESPN (site.api.espn.com), instantané du 2026-12-12",
+ "team": {
+  "name": "Golden State Warriors",
+  "abbreviation": "GS",
+  "color": "#fdb927",
+  "alternateColor": "#1d428a",
+  "record": "13-10",
+  "logo": "https://a.espncdn.com/i/teamlogos/nba/500/gs.png",
+  "venue": "Oracle Arena"
+ },
+ "players": [
+  {
+   "espnId": "4397886",
+   "firstName": "Charles",
+   "lastName": "Bassey",
+   "number": 28,
+   "position": "C",
+   "heightCm": 208,
+   "birthDate": "2000-10-28",
+   "college": "Western Kentucky",
+   "experience": 6,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4397886.png",
+   "injury": {
+    "status": "Day-To-Day",
+    "detail": null,
+    "returnDate": null,
+    "date": "2026-12-11"
+   }
+  },
+  {
+   "espnId": "6430",
+   "firstName": "Jimmy",
+   "lastName": "Butler III",
+   "number": 10,
+   "position": "F",
+   "heightCm": 198,
+   "birthDate": "1989-09-14",
+   "college": "Marquette",
+   "experience": 16,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/6430.png",
+   "injury": {
+    "status": "Out",
+    "detail": null,
+    "returnDate": null,
+    "date": "2026-12-11"
+   }
+  },
+  {
+   "espnId": "4433149",
+   "firstName": "LJ",
+   "lastName": "Cryer",
+   "number": 18,
+   "position": "G",
+   "heightCm": 183,
+   "birthDate": "2001-10-09",
+   "college": "Houston",
+   "experience": 2,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4433149.png",
+   "injury": null
+  },
+  {
+   "espnId": "3975",
+   "firstName": "Stephen",
+   "lastName": "Curry",
+   "number": 30,
+   "position": "G",
+   "heightCm": 188,
+   "birthDate": "1988-03-14",
+   "college": "Davidson",
+   "experience": 18,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3975.png",
+   "injury": null
+  },
+  {
+   "espnId": "6589",
+   "firstName": "Draymond",
+   "lastName": "Green",
+   "number": 23,
+   "position": "F",
+   "heightCm": 198,
+   "birthDate": "1990-03-04",
+   "college": "Michigan State",
+   "experience": 15,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/6589.png",
+   "injury": {
+    "status": "Day-To-Day",
+    "detail": null,
+    "returnDate": null,
+    "date": "2026-12-11"
+   }
+  },
+  {
+   "espnId": "3213",
+   "firstName": "Al",
+   "lastName": "Horford",
+   "number": 20,
+   "position": "C",
+   "heightCm": 203,
+   "birthDate": "1986-06-03",
+   "college": "Florida",
+   "experience": 20,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3213.png",
+   "injury": null
+  },
+  {
+   "espnId": "4703396",
+   "firstName": "Graham",
+   "lastName": "Ike",
+   "number": 45,
+   "position": "F",
+   "heightCm": 206,
+   "birthDate": "2002-08-03",
+   "college": "Gonzaga",
+   "experience": 0,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4703396.png",
+   "injury": null
+  },
+  {
+   "espnId": "5175737",
+   "firstName": "Yaxel",
+   "lastName": "Lendeborg",
+   "number": 1,
+   "position": "F",
+   "heightCm": 206,
+   "birthDate": "2002-09-30",
+   "college": "Michigan",
+   "experience": 0,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/5175737.png",
+   "injury": null
+  },
+  {
+   "espnId": "4897449",
+   "firstName": "Malevy",
+   "lastName": "Leons",
+   "number": 33,
+   "position": "F",
+   "heightCm": 206,
+   "birthDate": "1999-09-23",
+   "college": "Bradley",
+   "experience": 3,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4897449.png",
+   "injury": null
+  },
+  {
+   "espnId": "4066436",
+   "firstName": "De'Anthony",
+   "lastName": "Melton",
+   "number": 8,
+   "position": "G",
+   "heightCm": 188,
+   "birthDate": "1998-05-28",
+   "college": "USC",
+   "experience": 9,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4066436.png",
+   "injury": {
+    "status": "Day-To-Day",
+    "detail": null,
+    "returnDate": null,
+    "date": "2026-12-11"
+   }
+  },
+  {
+   "espnId": "4432171",
+   "firstName": "Moses",
+   "lastName": "Moody",
+   "number": 4,
+   "position": "G",
+   "heightCm": 196,
+   "birthDate": "2002-05-31",
+   "college": "Arkansas",
+   "experience": 6,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4432171.png",
+   "injury": {
+    "status": "Out",
+    "detail": null,
+    "returnDate": null,
+    "date": "2026-12-11"
+   }
+  },
+  {
+   "espnId": "2990969",
+   "firstName": "Georges",
+   "lastName": "Niang",
+   "number": 32,
+   "position": "F",
+   "heightCm": 198,
+   "birthDate": "1993-06-17",
+   "college": "Iowa State",
+   "experience": 11,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/2990969.png",
+   "injury": null
+  },
+  {
+   "espnId": "3134903",
+   "firstName": "Gary",
+   "lastName": "Payton II",
+   "number": 0,
+   "position": "G",
+   "heightCm": 188,
+   "birthDate": "1992-12-01",
+   "college": "Oregon State",
+   "experience": 11,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3134903.png",
+   "injury": null
+  },
+  {
+   "espnId": "4709138",
+   "firstName": "Brandin",
+   "lastName": "Podziemski",
+   "number": 2,
+   "position": "G",
+   "heightCm": 193,
+   "birthDate": "2003-02-25",
+   "college": "Santa Clara",
+   "experience": 4,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4709138.png",
+   "injury": null
+  },
+  {
+   "espnId": "3102531",
+   "firstName": "Kristaps",
+   "lastName": "Porzingis",
+   "number": 7,
+   "position": "C",
+   "heightCm": 218,
+   "birthDate": "1995-08-02",
+   "college": null,
+   "experience": 12,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3102531.png",
+   "injury": {
+    "status": "Out",
+    "detail": null,
+    "returnDate": null,
+    "date": "2026-11-06"
+   }
+  },
+  {
+   "espnId": "4897262",
+   "firstName": "Will",
+   "lastName": "Richard",
+   "number": 3,
+   "position": "G",
+   "heightCm": 190,
+   "birthDate": "2002-12-24",
+   "college": "Florida",
+   "experience": 2,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4897262.png",
+   "injury": null
+  },
+  {
+   "espnId": "4997536",
+   "firstName": "Gui",
+   "lastName": "Santos",
+   "number": 15,
+   "position": "F",
+   "heightCm": 201,
+   "birthDate": "2002-06-22",
+   "college": null,
+   "experience": 4,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4997536.png",
+   "injury": null
+  },
+  {
+   "espnId": "4397040",
+   "firstName": "Brandon",
+   "lastName": "Williams",
+   "number": 12,
+   "position": "G",
+   "heightCm": 185,
+   "birthDate": "1999-11-22",
+   "college": "Arizona",
+   "experience": 5,
+   "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4397040.png",
+   "injury": null
+  }
+ ],
+ "games": [
+  {
+   "espnId": "401909092",
+   "dateUtc": "2026-10-22",
+   "timeUtc": "02:00",
+   "opponent": "Los Angeles Lakers",
+   "home": false,
+   "venue": "crypto.com Arena",
+   "city": "Los Angeles",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 105,
+   "theirScore": 127,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 4,
+     "ast": 8,
+     "stl": 1,
+     "blk": 1,
+     "tov": 4,
+     "pf": 3,
+     "pts": 2
+    },
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 25,
+     "fg2": [
+      4,
+      7
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 12
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 29,
+     "fg2": [
+      4,
+      7
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      1,
+      3
+     ],
+     "oreb": 2,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 4,
+     "pts": 12
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      5,
+      8
+     ],
+     "fg3": [
+      2,
+      7
+     ],
+     "ft": [
+      7,
+      7
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 2,
+     "blk": 0,
+     "tov": 2,
+     "pf": 2,
+     "pts": 23
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      3,
+      4
+     ],
+     "fg3": [
+      0,
+      4
+     ],
+     "ft": [
+      1,
+      1
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 2,
+     "blk": 0,
+     "tov": 2,
+     "pf": 0,
+     "pts": 7
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      1,
+      1
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 2,
+     "pts": 8
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 9,
+     "fg2": [
+      0,
+      3
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      5,
+      6
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 10
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      2,
+      9
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      7,
+      7
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 3,
+     "stl": 3,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 14
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 9,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      2,
+      4
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 9
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      4,
+      5
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      1
+     ],
+     "oreb": 4,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 4,
+     "pts": 8
+    }
+   ]
+  },
+  {
+   "espnId": "401909850",
+   "dateUtc": "2026-10-24",
+   "timeUtc": "02:00",
+   "opponent": "Memphis Grizzlies",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 108,
+   "theirScore": 111,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 31,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 4,
+     "ast": 6,
+     "stl": 0,
+     "blk": 1,
+     "tov": 5,
+     "pf": 5,
+     "pts": 5
+    },
+    {
+     "espnId": "4703396",
+     "starter": true,
+     "min": 12,
+     "fg2": [
+      2,
+      5
+     ],
+     "fg3": [
+      2,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 3,
+     "pts": 10
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 37,
+     "fg2": [
+      3,
+      8
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      9,
+      12
+     ],
+     "oreb": 7,
+     "dreb": 6,
+     "ast": 6,
+     "stl": 3,
+     "blk": 0,
+     "tov": 6,
+     "pf": 3,
+     "pts": 18
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 30,
+     "fg2": [
+      2,
+      5
+     ],
+     "fg3": [
+      3,
+      10
+     ],
+     "ft": [
+      11,
+      11
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 4,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 4,
+     "pts": 24
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      5,
+      9
+     ],
+     "fg3": [
+      2,
+      8
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 3,
+     "stl": 3,
+     "blk": 1,
+     "tov": 4,
+     "pf": 3,
+     "pts": 18
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      2,
+      2
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 3,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 4
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      1,
+      1
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 3,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 2,
+     "pts": 5
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 5,
+     "ast": 0,
+     "stl": 0,
+     "blk": 2,
+     "tov": 0,
+     "pf": 0,
+     "pts": 3
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 11,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 7
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      2,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 2,
+     "pts": 10
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 9,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 4
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 3,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "espnId": "401909860",
+   "dateUtc": "2026-10-25",
+   "timeUtc": "02:00",
+   "opponent": "Phoenix Suns",
+   "home": false,
+   "venue": "Mortgage Matchup Center",
+   "city": "Phoenix",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 122,
+   "theirScore": 131,
+   "box": [
+    {
+     "espnId": "4703396",
+     "starter": true,
+     "min": 26,
+     "fg2": [
+      5,
+      13
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 5,
+     "dreb": 5,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 4,
+     "pts": 12
+    },
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 23,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      4,
+      8
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 4,
+     "pts": 7
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 36,
+     "fg2": [
+      3,
+      8
+     ],
+     "fg3": [
+      6,
+      11
+     ],
+     "ft": [
+      2,
+      3
+     ],
+     "oreb": 5,
+     "dreb": 4,
+     "ast": 5,
+     "stl": 0,
+     "blk": 1,
+     "tov": 2,
+     "pf": 0,
+     "pts": 26
+    },
+    {
+     "espnId": "4397040",
+     "starter": true,
+     "min": 24,
+     "fg2": [
+      3,
+      7
+     ],
+     "fg3": [
+      2,
+      3
+     ],
+     "ft": [
+      8,
+      11
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 5,
+     "stl": 2,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 20
+    },
+    {
+     "espnId": "4897262",
+     "starter": true,
+     "min": 31,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      3,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 2,
+     "blk": 1,
+     "tov": 2,
+     "pf": 3,
+     "pts": 11
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 23,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      0,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 2,
+     "pts": 4
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 4,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 2
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      4,
+      4
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      2,
+      3
+     ],
+     "oreb": 2,
+     "dreb": 5,
+     "ast": 0,
+     "stl": 0,
+     "blk": 2,
+     "tov": 1,
+     "pf": 1,
+     "pts": 10
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 27,
+     "fg2": [
+      4,
+      5
+     ],
+     "fg3": [
+      4,
+      8
+     ],
+     "ft": [
+      5,
+      5
+     ],
+     "oreb": 1,
+     "dreb": 4,
+     "ast": 5,
+     "stl": 3,
+     "blk": 0,
+     "tov": 3,
+     "pf": 3,
+     "pts": 25
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 3
+    }
+   ]
+  },
+  {
+   "espnId": "401909876",
+   "dateUtc": "2026-10-27",
+   "timeUtc": "02:00",
+   "opponent": "Denver Nuggets",
+   "home": false,
+   "venue": "Ball Arena",
+   "city": "Denver",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 134,
+   "theirScore": 114,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 7,
+     "stl": 0,
+     "blk": 0,
+     "tov": 5,
+     "pf": 2,
+     "pts": 3
+    },
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 28,
+     "fg2": [
+      4,
+      4
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 4,
+     "pts": 13
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 31,
+     "fg2": [
+      8,
+      11
+     ],
+     "fg3": [
+      1,
+      8
+     ],
+     "ft": [
+      12,
+      13
+     ],
+     "oreb": 4,
+     "dreb": 8,
+     "ast": 6,
+     "stl": 0,
+     "blk": 1,
+     "tov": 3,
+     "pf": 2,
+     "pts": 31
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      5,
+      5
+     ],
+     "fg3": [
+      3,
+      3
+     ],
+     "ft": [
+      5,
+      5
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 3,
+     "stl": 2,
+     "blk": 0,
+     "tov": 3,
+     "pf": 1,
+     "pts": 24
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      4,
+      7
+     ],
+     "fg3": [
+      3,
+      7
+     ],
+     "ft": [
+      1,
+      1
+     ],
+     "oreb": 3,
+     "dreb": 4,
+     "ast": 5,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 18
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      3,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 9
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 3,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 3
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 3,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      3,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 11
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 2,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 7
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      1,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 4,
+     "pts": 3
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 15,
+     "fg2": [
+      0,
+      4
+     ],
+     "fg3": [
+      2,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 3,
+     "stl": 0,
+     "blk": 1,
+     "tov": 4,
+     "pf": 2,
+     "pts": 6
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 3,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      2,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 6
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 3,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "espnId": "401909888",
+   "dateUtc": "2026-10-29",
+   "timeUtc": "00:00",
+   "opponent": "Minnesota Timberwolves",
+   "home": false,
+   "venue": "Target Center",
+   "city": "Minneapolis",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 119,
+   "theirScore": 114,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 32,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 7,
+     "ast": 6,
+     "stl": 0,
+     "blk": 2,
+     "tov": 3,
+     "pf": 5,
+     "pts": 3
+    },
+    {
+     "espnId": "2990969",
+     "starter": true,
+     "min": 23,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 2,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 7
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 35,
+     "fg2": [
+      9,
+      15
+     ],
+     "fg3": [
+      2,
+      5
+     ],
+     "ft": [
+      2,
+      4
+     ],
+     "oreb": 2,
+     "dreb": 7,
+     "ast": 1,
+     "stl": 1,
+     "blk": 1,
+     "tov": 7,
+     "pf": 3,
+     "pts": 26
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 32,
+     "fg2": [
+      5,
+      11
+     ],
+     "fg3": [
+      6,
+      16
+     ],
+     "ft": [
+      16,
+      16
+     ],
+     "oreb": 1,
+     "dreb": 7,
+     "ast": 6,
+     "stl": 2,
+     "blk": 0,
+     "tov": 2,
+     "pf": 0,
+     "pts": 44
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 32,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      4,
+      7
+     ],
+     "oreb": 0,
+     "dreb": 5,
+     "ast": 6,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 5,
+     "pts": 8
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 2,
+     "stl": 1,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 4
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 2,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 10,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 2
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      0,
+      3
+     ],
+     "fg3": [
+      2,
+      4
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 4,
+     "ast": 0,
+     "stl": 1,
+     "blk": 1,
+     "tov": 1,
+     "pf": 2,
+     "pts": 8
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      4,
+      7
+     ],
+     "fg3": [
+      0,
+      4
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 11
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 23,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 6
+    }
+   ]
+  },
+  {
+   "espnId": "401909285",
+   "dateUtc": "2026-10-31",
+   "timeUtc": "02:00",
+   "opponent": "Los Angeles Lakers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 112,
+   "theirScore": 95,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 32,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 9,
+     "stl": 3,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 2
+    },
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 16,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 2,
+     "pts": 2
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 24,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 5,
+     "pf": 6,
+     "pts": 6
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 31,
+     "fg2": [
+      3,
+      9
+     ],
+     "fg3": [
+      8,
+      14
+     ],
+     "ft": [
+      1,
+      1
+     ],
+     "oreb": 0,
+     "dreb": 4,
+     "ast": 6,
+     "stl": 1,
+     "blk": 1,
+     "tov": 2,
+     "pf": 0,
+     "pts": 31
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      3,
+      6
+     ],
+     "fg3": [
+      4,
+      9
+     ],
+     "ft": [
+      3,
+      5
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 6,
+     "stl": 2,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 21
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      3,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 2,
+     "pts": 11
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 0,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 3
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 9,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 6
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 8,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 3,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 2,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 2
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 21,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      4,
+      6
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 4,
+     "ast": 3,
+     "stl": 2,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 16
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      2,
+      6
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      5,
+      5
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 9
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 0,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      1,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 3
+    }
+   ]
+  },
+  {
+   "espnId": "401909905",
+   "dateUtc": "2026-11-02",
+   "timeUtc": "01:30",
+   "opponent": "LA Clippers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 124,
+   "theirScore": 112,
+   "box": [
+    {
+     "espnId": "2990969",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      1,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 3,
+     "pts": 3
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 34,
+     "fg2": [
+      7,
+      8
+     ],
+     "fg3": [
+      6,
+      11
+     ],
+     "ft": [
+      5,
+      6
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 6,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 37
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 20,
+     "fg2": [
+      3,
+      6
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 9,
+     "ast": 2,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 2,
+     "pts": 6
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 28,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      6,
+      8
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 5,
+     "ast": 3,
+     "stl": 2,
+     "blk": 1,
+     "tov": 4,
+     "pf": 2,
+     "pts": 21
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 37,
+     "fg2": [
+      5,
+      7
+     ],
+     "fg3": [
+      2,
+      7
+     ],
+     "ft": [
+      1,
+      1
+     ],
+     "oreb": 3,
+     "dreb": 5,
+     "ast": 8,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 17
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 6,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 9,
+     "fg2": [
+      2,
+      2
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 2,
+     "pts": 4
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 22,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      3,
+      7
+     ],
+     "ft": [
+      0,
+      1
+     ],
+     "oreb": 0,
+     "dreb": 5,
+     "ast": 2,
+     "stl": 0,
+     "blk": 1,
+     "tov": 3,
+     "pf": 2,
+     "pts": 9
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 15,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 5
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 25,
+     "fg2": [
+      5,
+      8
+     ],
+     "fg3": [
+      2,
+      3
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 3,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 0,
+     "pts": 17
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 2,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 22,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 3
+    }
+   ]
+  },
+  {
+   "espnId": "401909919",
+   "dateUtc": "2026-11-03",
+   "timeUtc": "03:00",
+   "opponent": "Phoenix Suns",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 116,
+   "theirScore": 113,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 17,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 4
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 29,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      2,
+      6
+     ],
+     "ft": [
+      8,
+      9
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 5,
+     "stl": 1,
+     "blk": 1,
+     "tov": 2,
+     "pf": 4,
+     "pts": 16
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      4,
+      8
+     ],
+     "fg3": [
+      5,
+      13
+     ],
+     "ft": [
+      11,
+      12
+     ],
+     "oreb": 1,
+     "dreb": 5,
+     "ast": 7,
+     "stl": 1,
+     "blk": 0,
+     "tov": 3,
+     "pf": 2,
+     "pts": 34
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      4,
+      7
+     ],
+     "fg3": [
+      3,
+      8
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 3,
+     "pf": 2,
+     "pts": 20
+    },
+    {
+     "espnId": "4897262",
+     "starter": true,
+     "min": 28,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      2,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 3,
+     "pts": 6
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 22,
+     "fg2": [
+      4,
+      4
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      2,
+      3
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 13
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 7,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 23,
+     "fg2": [
+      7,
+      10
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      5,
+      6
+     ],
+     "oreb": 3,
+     "dreb": 5,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 4,
+     "pts": 19
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 4,
+     "pts": 2
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 28,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      0,
+      5
+     ],
+     "ft": [
+      0,
+      1
+     ],
+     "oreb": 1,
+     "dreb": 6,
+     "ast": 2,
+     "stl": 2,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 2
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 1,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "espnId": "401909937",
+   "dateUtc": "2026-11-06",
+   "timeUtc": "03:00",
+   "opponent": "Miami Heat",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 120,
+   "theirScore": 100,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 4,
+     "ast": 11,
+     "stl": 1,
+     "blk": 1,
+     "tov": 3,
+     "pf": 1,
+     "pts": 2
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 30,
+     "fg2": [
+      5,
+      11
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      4,
+      6
+     ],
+     "oreb": 1,
+     "dreb": 7,
+     "ast": 6,
+     "stl": 3,
+     "blk": 1,
+     "tov": 2,
+     "pf": 4,
+     "pts": 17
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 28,
+     "fg2": [
+      3,
+      7
+     ],
+     "fg3": [
+      6,
+      12
+     ],
+     "ft": [
+      5,
+      5
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 4,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 29
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 32,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      2,
+      6
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 6,
+     "ast": 3,
+     "stl": 1,
+     "blk": 1,
+     "tov": 1,
+     "pf": 3,
+     "pts": 9
+    },
+    {
+     "espnId": "4897262",
+     "starter": true,
+     "min": 16,
+     "fg2": [
+      2,
+      2
+     ],
+     "fg3": [
+      2,
+      4
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 2,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 10
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 22,
+     "fg2": [
+      3,
+      3
+     ],
+     "fg3": [
+      2,
+      5
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 4,
+     "ast": 3,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 0,
+     "pts": 13
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 1,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 1,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      2,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 4,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 4,
+     "pts": 8
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      3,
+      3
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 3,
+     "dreb": 4,
+     "ast": 0,
+     "stl": 0,
+     "blk": 3,
+     "tov": 3,
+     "pf": 5,
+     "pts": 8
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 10,
+     "fg2": [
+      2,
+      2
+     ],
+     "fg3": [
+      1,
+      1
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 9
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      4
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 5,
+     "ast": 2,
+     "stl": 3,
+     "blk": 0,
+     "tov": 3,
+     "pf": 1,
+     "pts": 5
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 21,
+     "fg2": [
+      4,
+      6
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 4,
+     "stl": 0,
+     "blk": 2,
+     "tov": 2,
+     "pf": 1,
+     "pts": 10
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 1,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "espnId": "401909942",
+   "dateUtc": "2026-11-08",
+   "timeUtc": "01:30",
+   "opponent": "Orlando Magic",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 126,
+   "theirScore": 119,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 34,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 6,
+     "ast": 13,
+     "stl": 2,
+     "blk": 2,
+     "tov": 4,
+     "pf": 2,
+     "pts": 2
+    },
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 12,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 3
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 37,
+     "fg2": [
+      7,
+      11
+     ],
+     "fg3": [
+      2,
+      4
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 7,
+     "ast": 3,
+     "stl": 0,
+     "blk": 3,
+     "tov": 6,
+     "pf": 5,
+     "pts": 23
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 36,
+     "fg2": [
+      8,
+      9
+     ],
+     "fg3": [
+      5,
+      10
+     ],
+     "ft": [
+      10,
+      10
+     ],
+     "oreb": 0,
+     "dreb": 6,
+     "ast": 6,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 3,
+     "pts": 41
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 39,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      4,
+      5
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 6,
+     "ast": 1,
+     "stl": 2,
+     "blk": 1,
+     "tov": 0,
+     "pf": 3,
+     "pts": 15
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 25,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      3,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 3,
+     "pts": 11
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 5,
+     "ast": 4,
+     "stl": 0,
+     "blk": 2,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 11,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      4,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 1,
+     "pts": 8
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 2,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 4
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 2,
+     "pts": 4
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      3,
+      5
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      3,
+      3
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 2,
+     "stl": 2,
+     "blk": 0,
+     "tov": 2,
+     "pf": 3,
+     "pts": 9
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 4
+    }
+   ]
+  },
+  {
+   "espnId": "401909959",
+   "dateUtc": "2026-11-10",
+   "timeUtc": "03:00",
+   "opponent": "New Orleans Pelicans",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 138,
+   "theirScore": 87,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 6,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 2
+    },
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 6,
+     "ast": 4,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 3,
+     "pts": 3
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      4,
+      6
+     ],
+     "fg3": [
+      4,
+      4
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 6,
+     "ast": 4,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 3,
+     "pts": 23
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      4,
+      7
+     ],
+     "ft": [
+      9,
+      9
+     ],
+     "oreb": 0,
+     "dreb": 5,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 25
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 26,
+     "fg2": [
+      5,
+      8
+     ],
+     "fg3": [
+      5,
+      11
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 4,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 0,
+     "pts": 25
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      3,
+      4
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 0,
+     "pts": 9
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 4,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 2,
+     "pts": 4
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 15,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 6,
+     "stl": 2,
+     "blk": 3,
+     "tov": 0,
+     "pf": 2,
+     "pts": 5
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      6,
+      8
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 3,
+     "dreb": 7,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 2,
+     "pts": 12
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 26,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      4,
+      8
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 3,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 16
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 2,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 4
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      2,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 10
+    }
+   ]
+  },
+  {
+   "espnId": "401909974",
+   "dateUtc": "2026-11-12",
+   "timeUtc": "02:30",
+   "opponent": "Houston Rockets",
+   "home": false,
+   "venue": "Toyota Center (Houston)",
+   "city": "Houston",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 108,
+   "theirScore": 115,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      1,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 3,
+     "dreb": 2,
+     "ast": 7,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 2,
+     "pts": 7
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 36,
+     "fg2": [
+      7,
+      12
+     ],
+     "fg3": [
+      2,
+      7
+     ],
+     "ft": [
+      5,
+      8
+     ],
+     "oreb": 2,
+     "dreb": 8,
+     "ast": 0,
+     "stl": 2,
+     "blk": 0,
+     "tov": 2,
+     "pf": 2,
+     "pts": 25
+    },
+    {
+     "espnId": "3213",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 4,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 3,
+     "pts": 2
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 6,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 3
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 37,
+     "fg2": [
+      3,
+      4
+     ],
+     "fg3": [
+      4,
+      11
+     ],
+     "ft": [
+      4,
+      5
+     ],
+     "oreb": 1,
+     "dreb": 5,
+     "ast": 4,
+     "stl": 2,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 22
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      0,
+      4
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      2,
+      3
+     ],
+     "oreb": 4,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 5
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 4,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 4
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 4,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 0,
+     "stl": 0,
+     "blk": 2,
+     "tov": 0,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 4,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      3,
+      4
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 3,
+     "dreb": 3,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 1,
+     "pts": 7
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 25,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      3,
+      7
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 4,
+     "ast": 4,
+     "stl": 0,
+     "blk": 1,
+     "tov": 2,
+     "pf": 3,
+     "pts": 11
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      3,
+      8
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 13
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      2,
+      3
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 2,
+     "pts": 9
+    }
+   ]
+  },
+  {
+   "espnId": "401909302",
+   "dateUtc": "2026-11-14",
+   "timeUtc": "02:30",
+   "opponent": "San Antonio Spurs",
+   "home": false,
+   "venue": "Frost Bank Center",
+   "city": "San Antonio",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 85,
+   "theirScore": 123,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 16,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 3,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 3,
+     "pts": 4
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 24,
+     "fg2": [
+      1,
+      11
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 5,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 3,
+     "pf": 3,
+     "pts": 3
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 18,
+     "fg2": [
+      1,
+      5
+     ],
+     "fg3": [
+      2,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 3,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 1,
+     "pts": 8
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 22,
+     "fg2": [
+      0,
+      5
+     ],
+     "fg3": [
+      2,
+      5
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 0,
+     "pts": 8
+    },
+    {
+     "espnId": "4897262",
+     "starter": true,
+     "min": 30,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 4,
+     "pts": 7
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 15,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 5
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 3,
+     "stl": 1,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 5
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 5
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 21,
+     "fg2": [
+      2,
+      5
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      1
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 7
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 10,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      5,
+      7
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 4,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 4,
+     "pts": 11
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 2
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 24,
+     "fg2": [
+      1,
+      6
+     ],
+     "fg3": [
+      6,
+      11
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 6,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 20
+    }
+   ]
+  },
+  {
+   "espnId": "401910000",
+   "dateUtc": "2026-11-17",
+   "timeUtc": "01:00",
+   "opponent": "New Orleans Pelicans",
+   "home": false,
+   "venue": "Smoothie King Center",
+   "city": "New Orleans",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 94,
+   "theirScore": 115,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 25,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 6,
+     "ast": 5,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 4,
+     "pts": 2
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      7,
+      14
+     ],
+     "fg3": [
+      2,
+      9
+     ],
+     "ft": [
+      8,
+      8
+     ],
+     "oreb": 4,
+     "dreb": 4,
+     "ast": 3,
+     "stl": 1,
+     "blk": 2,
+     "tov": 4,
+     "pf": 2,
+     "pts": 28
+    },
+    {
+     "espnId": "3213",
+     "starter": true,
+     "min": 14,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 5,
+     "ast": 0,
+     "stl": 0,
+     "blk": 3,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4433149",
+     "starter": true,
+     "min": 24,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      1,
+      8
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 7
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 30,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      3,
+      7
+     ],
+     "ft": [
+      6,
+      7
+     ],
+     "oreb": 1,
+     "dreb": 5,
+     "ast": 3,
+     "stl": 1,
+     "blk": 1,
+     "tov": 5,
+     "pf": 2,
+     "pts": 15
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      4
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 4,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 4,
+     "pts": 0
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 8,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 4,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 3
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 6,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      7,
+      8
+     ],
+     "oreb": 3,
+     "dreb": 4,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 12
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 16,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 2,
+     "pts": 4
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 8,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 21,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      2,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 3,
+     "pts": 8
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 23,
+     "fg2": [
+      2,
+      5
+     ],
+     "fg3": [
+      2,
+      6
+     ],
+     "ft": [
+      1,
+      1
+     ],
+     "oreb": 3,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 2,
+     "blk": 0,
+     "tov": 1,
+     "pf": 4,
+     "pts": 11
+    }
+   ]
+  },
+  {
+   "espnId": "401910016",
+   "dateUtc": "2026-11-19",
+   "timeUtc": "01:00",
+   "opponent": "Dallas Mavericks",
+   "home": false,
+   "venue": "American Airlines Center",
+   "city": "Dallas",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 94,
+   "theirScore": 116,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 23,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 2,
+     "stl": 1,
+     "blk": 2,
+     "tov": 1,
+     "pf": 1,
+     "pts": 3
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 30,
+     "fg2": [
+      6,
+      15
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 4,
+     "stl": 2,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 13
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 22,
+     "fg2": [
+      5,
+      8
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      2
+     ],
+     "oreb": 3,
+     "dreb": 5,
+     "ast": 0,
+     "stl": 1,
+     "blk": 1,
+     "tov": 4,
+     "pf": 3,
+     "pts": 10
+    },
+    {
+     "espnId": "4433149",
+     "starter": true,
+     "min": 19,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      3,
+      7
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 9
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 29,
+     "fg2": [
+      5,
+      8
+     ],
+     "fg3": [
+      0,
+      5
+     ],
+     "ft": [
+      0,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 4,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 3,
+     "pts": 10
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      2,
+      8
+     ],
+     "ft": [
+      1,
+      1
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 11
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 15,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 1,
+     "blk": 3,
+     "tov": 3,
+     "pf": 4,
+     "pts": 2
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 7,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      2,
+      4
+     ],
+     "oreb": 2,
+     "dreb": 4,
+     "ast": 6,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 6
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 16,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      2,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 6,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 8
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 3,
+     "blk": 0,
+     "tov": 4,
+     "pf": 2,
+     "pts": 0
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 27,
+     "fg2": [
+      8,
+      8
+     ],
+     "fg3": [
+      1,
+      5
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 3,
+     "stl": 4,
+     "blk": 0,
+     "tov": 2,
+     "pf": 0,
+     "pts": 20
+    }
+   ]
+  },
+  {
+   "espnId": "401910019",
+   "dateUtc": "2026-11-20",
+   "timeUtc": "01:00",
+   "opponent": "Memphis Grizzlies",
+   "home": false,
+   "venue": "FedExForum",
+   "city": "Memphis",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 98,
+   "theirScore": 126,
+   "box": [
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 23,
+     "fg2": [
+      3,
+      7
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      2,
+      4
+     ],
+     "oreb": 2,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 1,
+     "pts": 8
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      2,
+      7
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      4,
+      4
+     ],
+     "oreb": 4,
+     "dreb": 4,
+     "ast": 7,
+     "stl": 1,
+     "blk": 2,
+     "tov": 3,
+     "pf": 2,
+     "pts": 11
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 25,
+     "fg2": [
+      6,
+      7
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      4,
+      5
+     ],
+     "oreb": 3,
+     "dreb": 10,
+     "ast": 1,
+     "stl": 1,
+     "blk": 2,
+     "tov": 2,
+     "pf": 5,
+     "pts": 16
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 25,
+     "fg2": [
+      2,
+      6
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 5,
+     "stl": 2,
+     "blk": 2,
+     "tov": 2,
+     "pf": 5,
+     "pts": 9
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 32,
+     "fg2": [
+      5,
+      7
+     ],
+     "fg3": [
+      0,
+      5
+     ],
+     "ft": [
+      5,
+      6
+     ],
+     "oreb": 2,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 15
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 15,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 5
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 4,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 5
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 4,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      1,
+      1
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 1,
+     "blk": 1,
+     "tov": 2,
+     "pf": 2,
+     "pts": 3
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 24,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 3,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 2
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 9
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 27,
+     "fg2": [
+      4,
+      5
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      4,
+      4
+     ],
+     "oreb": 4,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 15
+    }
+   ]
+  },
+  {
+   "espnId": "401910035",
+   "dateUtc": "2026-11-23",
+   "timeUtc": "01:30",
+   "opponent": "Boston Celtics",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 88,
+   "theirScore": 87,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      3,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 5,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 2,
+     "pts": 9
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 34,
+     "fg2": [
+      4,
+      9
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 5,
+     "dreb": 3,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 4,
+     "pts": 12
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 26,
+     "fg2": [
+      6,
+      7
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 5,
+     "dreb": 4,
+     "ast": 3,
+     "stl": 3,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 13
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      0,
+      5
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 7,
+     "stl": 2,
+     "blk": 0,
+     "tov": 2,
+     "pf": 2,
+     "pts": 2
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 38,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      4,
+      10
+     ],
+     "ft": [
+      4,
+      4
+     ],
+     "oreb": 2,
+     "dreb": 5,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 6,
+     "pf": 4,
+     "pts": 18
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 8,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 23,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      3,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 4,
+     "dreb": 1,
+     "ast": 3,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 13
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      2,
+      5
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 2,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 2,
+     "pts": 7
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      4,
+      4
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 8
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 11,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 3
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      1,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 2,
+     "pts": 3
+    }
+   ]
+  },
+  {
+   "espnId": "401909324",
+   "dateUtc": "2026-11-26",
+   "timeUtc": "03:00",
+   "opponent": "Sacramento Kings",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 129,
+   "theirScore": 110,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 26,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      2,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 11,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 6
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 31,
+     "fg2": [
+      6,
+      8
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 2,
+     "dreb": 6,
+     "ast": 2,
+     "stl": 3,
+     "blk": 1,
+     "tov": 4,
+     "pf": 4,
+     "pts": 15
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 22,
+     "fg2": [
+      4,
+      8
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 5,
+     "ast": 1,
+     "stl": 0,
+     "blk": 2,
+     "tov": 2,
+     "pf": 3,
+     "pts": 10
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      8,
+      12
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 7,
+     "stl": 1,
+     "blk": 1,
+     "tov": 4,
+     "pf": 1,
+     "pts": 24
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 32,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      3,
+      6
+     ],
+     "ft": [
+      0,
+      1
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 6,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 3,
+     "pts": 13
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 19,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      3,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 11
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 24,
+     "fg2": [
+      6,
+      7
+     ],
+     "fg3": [
+      2,
+      4
+     ],
+     "ft": [
+      4,
+      4
+     ],
+     "oreb": 2,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 2,
+     "blk": 0,
+     "tov": 0,
+     "pf": 4,
+     "pts": 22
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 2,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 9
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      7,
+      12
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      1
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 3,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 2,
+     "pts": 14
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 3
+    }
+   ]
+  },
+  {
+   "espnId": "401909336",
+   "dateUtc": "2026-11-28",
+   "timeUtc": "02:30",
+   "opponent": "Portland Trail Blazers",
+   "home": false,
+   "venue": "Moda Center",
+   "city": "Portland",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 94,
+   "theirScore": 116,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 3,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 1,
+     "blk": 1,
+     "tov": 2,
+     "pf": 2,
+     "pts": 3
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 30,
+     "fg2": [
+      4,
+      10
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      7,
+      9
+     ],
+     "oreb": 3,
+     "dreb": 4,
+     "ast": 2,
+     "stl": 1,
+     "blk": 2,
+     "tov": 1,
+     "pf": 2,
+     "pts": 18
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 23,
+     "fg2": [
+      6,
+      9
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 4,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 2,
+     "pts": 12
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      1,
+      4
+     ],
+     "fg3": [
+      5,
+      10
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 7,
+     "ast": 3,
+     "stl": 2,
+     "blk": 0,
+     "tov": 5,
+     "pf": 3,
+     "pts": 17
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 35,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      3,
+      7
+     ],
+     "ft": [
+      3,
+      7
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 4,
+     "stl": 1,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 16
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 0
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 2,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 8,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      1,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 5
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      2,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 9,
+     "ast": 4,
+     "stl": 1,
+     "blk": 1,
+     "tov": 0,
+     "pf": 0,
+     "pts": 6
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 1,
+     "blk": 1,
+     "tov": 1,
+     "pf": 4,
+     "pts": 7
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 13,
+     "fg2": [
+      0,
+      5
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 6
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 2,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 22,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      4
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 3,
+     "pts": 2
+    }
+   ]
+  },
+  {
+   "espnId": "401910059",
+   "dateUtc": "2026-11-30",
+   "timeUtc": "01:30",
+   "opponent": "LA Clippers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 105,
+   "theirScore": 103,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 26,
+     "fg2": [
+      0,
+      2
+     ],
+     "fg3": [
+      2,
+      4
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 3,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 4,
+     "pf": 1,
+     "pts": 6
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 38,
+     "fg2": [
+      7,
+      11
+     ],
+     "fg3": [
+      3,
+      7
+     ],
+     "ft": [
+      3,
+      4
+     ],
+     "oreb": 3,
+     "dreb": 5,
+     "ast": 6,
+     "stl": 0,
+     "blk": 0,
+     "tov": 4,
+     "pf": 2,
+     "pts": 26
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 23,
+     "fg2": [
+      8,
+      12
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 3,
+     "dreb": 9,
+     "ast": 0,
+     "stl": 1,
+     "blk": 1,
+     "tov": 3,
+     "pf": 1,
+     "pts": 17
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 30,
+     "fg2": [
+      0,
+      4
+     ],
+     "fg3": [
+      1,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 4,
+     "ast": 9,
+     "stl": 2,
+     "blk": 1,
+     "tov": 0,
+     "pf": 1,
+     "pts": 3
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 34,
+     "fg2": [
+      4,
+      5
+     ],
+     "fg3": [
+      5,
+      10
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 1,
+     "pts": 24
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 20,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      3,
+      9
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 4,
+     "ast": 2,
+     "stl": 2,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 9
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 17,
+     "fg2": [
+      2,
+      2
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 2,
+     "pts": 4
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 16,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      4
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 7,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 0,
+     "pts": 2
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      2,
+      5
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 5,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 9
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 9,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 0,
+     "pts": 3
+    }
+   ]
+  },
+  {
+   "espnId": "401910075",
+   "dateUtc": "2026-12-02",
+   "timeUtc": "03:00",
+   "opponent": "Utah Jazz",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 110,
+   "theirScore": 114,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 24,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      4,
+      4
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 1,
+     "stl": 3,
+     "blk": 1,
+     "tov": 1,
+     "pf": 0,
+     "pts": 7
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 34,
+     "fg2": [
+      3,
+      6
+     ],
+     "fg3": [
+      4,
+      9
+     ],
+     "ft": [
+      4,
+      7
+     ],
+     "oreb": 5,
+     "dreb": 3,
+     "ast": 3,
+     "stl": 2,
+     "blk": 0,
+     "tov": 6,
+     "pf": 2,
+     "pts": 22
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 22,
+     "fg2": [
+      3,
+      5
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      1,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 6,
+     "ast": 3,
+     "stl": 2,
+     "blk": 0,
+     "tov": 1,
+     "pf": 4,
+     "pts": 7
+    },
+    {
+     "espnId": "4066436",
+     "starter": true,
+     "min": 24,
+     "fg2": [
+      3,
+      4
+     ],
+     "fg3": [
+      1,
+      5
+     ],
+     "ft": [
+      4,
+      5
+     ],
+     "oreb": 1,
+     "dreb": 0,
+     "ast": 3,
+     "stl": 2,
+     "blk": 1,
+     "tov": 2,
+     "pf": 5,
+     "pts": 13
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 36,
+     "fg2": [
+      4,
+      6
+     ],
+     "fg3": [
+      3,
+      8
+     ],
+     "ft": [
+      4,
+      5
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 5,
+     "stl": 2,
+     "blk": 0,
+     "tov": 2,
+     "pf": 2,
+     "pts": 21
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      1,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 5
+    },
+    {
+     "espnId": "4997536",
+     "starter": false,
+     "min": 25,
+     "fg2": [
+      2,
+      3
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 5,
+     "ast": 3,
+     "stl": 3,
+     "blk": 1,
+     "tov": 1,
+     "pf": 2,
+     "pts": 9
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 16,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      1,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 5,
+     "ast": 3,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 1,
+     "pts": 5
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      3,
+      4
+     ],
+     "fg3": [
+      0,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 2,
+     "pf": 1,
+     "pts": 6
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      4,
+      6
+     ],
+     "fg3": [
+      1,
+      6
+     ],
+     "ft": [
+      4,
+      6
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 3,
+     "pts": 15
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 12,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 3,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "espnId": "401937106",
+   "dateUtc": "2026-12-08",
+   "timeUtc": "01:00",
+   "opponent": "New Orleans Pelicans",
+   "home": false,
+   "venue": "Smoothie King Center",
+   "city": "New Orleans",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 120,
+   "theirScore": 119,
+   "box": [
+    {
+     "espnId": "6589",
+     "starter": true,
+     "min": 26,
+     "fg2": [
+      2,
+      4
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      1,
+      4
+     ],
+     "oreb": 2,
+     "dreb": 8,
+     "ast": 9,
+     "stl": 0,
+     "blk": 0,
+     "tov": 4,
+     "pf": 6,
+     "pts": 5
+    },
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 22,
+     "fg2": [
+      1,
+      5
+     ],
+     "fg3": [
+      2,
+      4
+     ],
+     "ft": [
+      5,
+      6
+     ],
+     "oreb": 3,
+     "dreb": 5,
+     "ast": 1,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 0,
+     "pts": 13
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 26,
+     "fg2": [
+      3,
+      12
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      2,
+      4
+     ],
+     "oreb": 3,
+     "dreb": 6,
+     "ast": 4,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 5,
+     "pts": 8
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 31,
+     "fg2": [
+      5,
+      9
+     ],
+     "fg3": [
+      9,
+      12
+     ],
+     "ft": [
+      10,
+      11
+     ],
+     "oreb": 0,
+     "dreb": 2,
+     "ast": 3,
+     "stl": 0,
+     "blk": 0,
+     "tov": 2,
+     "pf": 0,
+     "pts": 47
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 37,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      3,
+      8
+     ],
+     "ft": [
+      1,
+      4
+     ],
+     "oreb": 2,
+     "dreb": 7,
+     "ast": 1,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 12
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 25,
+     "fg2": [
+      1,
+      2
+     ],
+     "fg3": [
+      0,
+      5
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 3,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 1,
+     "pts": 2
+    },
+    {
+     "espnId": "4703396",
+     "starter": false,
+     "min": 2,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 7,
+     "fg2": [
+      0,
+      3
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 1,
+     "ast": 0,
+     "stl": 0,
+     "blk": 2,
+     "tov": 0,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "4397886",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      6,
+      11
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 5,
+     "dreb": 6,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 3,
+     "pts": 14
+    },
+    {
+     "espnId": "4066436",
+     "starter": false,
+     "min": 22,
+     "fg2": [
+      3,
+      7
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 3,
+     "dreb": 2,
+     "ast": 3,
+     "stl": 3,
+     "blk": 0,
+     "tov": 2,
+     "pf": 1,
+     "pts": 6
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 15,
+     "fg2": [
+      4,
+      6
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      5,
+      6
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 1,
+     "pts": 13
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 9,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 3,
+     "stl": 1,
+     "blk": 0,
+     "tov": 0,
+     "pf": 2,
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "espnId": "401937114",
+   "dateUtc": "2026-12-11",
+   "timeUtc": "03:00",
+   "opponent": "Denver Nuggets",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": true,
+   "ourScore": 142,
+   "theirScore": 117,
+   "box": [
+    {
+     "espnId": "4997536",
+     "starter": true,
+     "min": 24,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      4,
+      6
+     ],
+     "ft": [
+      2,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 6,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 1,
+     "pts": 16
+    },
+    {
+     "espnId": "5175737",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      11,
+      11
+     ],
+     "fg3": [
+      0,
+      2
+     ],
+     "ft": [
+      3,
+      3
+     ],
+     "oreb": 3,
+     "dreb": 6,
+     "ast": 8,
+     "stl": 1,
+     "blk": 0,
+     "tov": 3,
+     "pf": 1,
+     "pts": 25
+    },
+    {
+     "espnId": "4397886",
+     "starter": true,
+     "min": 21,
+     "fg2": [
+      7,
+      11
+     ],
+     "fg3": [
+      0,
+      0
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 4,
+     "dreb": 5,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 3,
+     "pf": 5,
+     "pts": 14
+    },
+    {
+     "espnId": "3975",
+     "starter": true,
+     "min": 27,
+     "fg2": [
+      1,
+      3
+     ],
+     "fg3": [
+      6,
+      12
+     ],
+     "ft": [
+      3,
+      3
+     ],
+     "oreb": 0,
+     "dreb": 1,
+     "ast": 6,
+     "stl": 2,
+     "blk": 1,
+     "tov": 5,
+     "pf": 1,
+     "pts": 23
+    },
+    {
+     "espnId": "4709138",
+     "starter": true,
+     "min": 33,
+     "fg2": [
+      6,
+      6
+     ],
+     "fg3": [
+      3,
+      3
+     ],
+     "ft": [
+      2,
+      4
+     ],
+     "oreb": 1,
+     "dreb": 6,
+     "ast": 7,
+     "stl": 1,
+     "blk": 0,
+     "tov": 2,
+     "pf": 0,
+     "pts": 23
+    },
+    {
+     "espnId": "2990969",
+     "starter": false,
+     "min": 24,
+     "fg2": [
+      3,
+      6
+     ],
+     "fg3": [
+      1,
+      4
+     ],
+     "ft": [
+      0,
+      2
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 4,
+     "stl": 0,
+     "blk": 0,
+     "tov": 1,
+     "pf": 4,
+     "pts": 9
+    },
+    {
+     "espnId": "4897449",
+     "starter": false,
+     "min": 3,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 1,
+     "ast": 2,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 0
+    },
+    {
+     "espnId": "3213",
+     "starter": false,
+     "min": 22,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      4,
+      6
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 4,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 12
+    },
+    {
+     "espnId": "3134903",
+     "starter": false,
+     "min": 14,
+     "fg2": [
+      0,
+      1
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 1,
+     "dreb": 2,
+     "ast": 1,
+     "stl": 0,
+     "blk": 1,
+     "tov": 1,
+     "pf": 0,
+     "pts": 0
+    },
+    {
+     "espnId": "4397040",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      4,
+      9
+     ],
+     "fg3": [
+      1,
+      3
+     ],
+     "ft": [
+      1,
+      1
+     ],
+     "oreb": 0,
+     "dreb": 3,
+     "ast": 2,
+     "stl": 1,
+     "blk": 0,
+     "tov": 1,
+     "pf": 3,
+     "pts": 12
+    },
+    {
+     "espnId": "4433149",
+     "starter": false,
+     "min": 3,
+     "fg2": [
+      0,
+      0
+     ],
+     "fg3": [
+      2,
+      3
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 0,
+     "dreb": 0,
+     "ast": 0,
+     "stl": 0,
+     "blk": 0,
+     "tov": 0,
+     "pf": 1,
+     "pts": 6
+    },
+    {
+     "espnId": "4897262",
+     "starter": false,
+     "min": 18,
+     "fg2": [
+      1,
+      1
+     ],
+     "fg3": [
+      0,
+      1
+     ],
+     "ft": [
+      0,
+      0
+     ],
+     "oreb": 2,
+     "dreb": 2,
+     "ast": 0,
+     "stl": 0,
+     "blk": 1,
+     "tov": 0,
+     "pf": 2,
+     "pts": 2
+    }
+   ]
+  },
+  {
+   "espnId": "401910093",
+   "dateUtc": "2026-12-13",
+   "timeUtc": "01:00",
+   "opponent": "Cleveland Cavaliers",
+   "home": false,
+   "venue": "Rocket Arena",
+   "city": "Cleveland",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910110",
+   "dateUtc": "2026-12-15",
+   "timeUtc": "01:00",
+   "opponent": "Memphis Grizzlies",
+   "home": false,
+   "venue": "FedExForum",
+   "city": "Memphis",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910120",
+   "dateUtc": "2026-12-17",
+   "timeUtc": "00:00",
+   "opponent": "Indiana Pacers",
+   "home": false,
+   "venue": "Gainbridge Fieldhouse",
+   "city": "Indianapolis",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910139",
+   "dateUtc": "2026-12-19",
+   "timeUtc": "00:00",
+   "opponent": "Toronto Raptors",
+   "home": false,
+   "venue": "Scotiabank Arena",
+   "city": "Toronto",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910157",
+   "dateUtc": "2026-12-21",
+   "timeUtc": "01:00",
+   "opponent": "Milwaukee Bucks",
+   "home": false,
+   "venue": "Fiserv Forum",
+   "city": "Milwaukee",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910171",
+   "dateUtc": "2026-12-23",
+   "timeUtc": "03:30",
+   "opponent": "Dallas Mavericks",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910186",
+   "dateUtc": "2026-12-24",
+   "timeUtc": "03:30",
+   "opponent": "LA Clippers",
+   "home": false,
+   "venue": "Intuit Dome",
+   "city": "Inglewood",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401909101",
+   "dateUtc": "2026-12-26",
+   "timeUtc": "03:30",
+   "opponent": "Denver Nuggets",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910204",
+   "dateUtc": "2026-12-28",
+   "timeUtc": "01:30",
+   "opponent": "Minnesota Timberwolves",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910209",
+   "dateUtc": "2026-12-29",
+   "timeUtc": "02:00",
+   "opponent": "Phoenix Suns",
+   "home": false,
+   "venue": "Mortgage Matchup Center",
+   "city": "Phoenix",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910225",
+   "dateUtc": "2026-12-31",
+   "timeUtc": "03:00",
+   "opponent": "Houston Rockets",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910248",
+   "dateUtc": "2027-01-03",
+   "timeUtc": "01:30",
+   "opponent": "Brooklyn Nets",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910278",
+   "dateUtc": "2027-01-07",
+   "timeUtc": "03:00",
+   "opponent": "New York Knicks",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910288",
+   "dateUtc": "2027-01-08",
+   "timeUtc": "03:00",
+   "opponent": "Detroit Pistons",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910302",
+   "dateUtc": "2027-01-10",
+   "timeUtc": "01:30",
+   "opponent": "Chicago Bulls",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910326",
+   "dateUtc": "2027-01-13",
+   "timeUtc": "04:00",
+   "opponent": "Sacramento Kings",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910332",
+   "dateUtc": "2027-01-14",
+   "timeUtc": "03:00",
+   "opponent": "Charlotte Hornets",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910343",
+   "dateUtc": "2027-01-16",
+   "timeUtc": "00:00",
+   "opponent": "Atlanta Hawks",
+   "home": false,
+   "venue": "State Farm Arena",
+   "city": "Atlanta",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910362",
+   "dateUtc": "2027-01-17",
+   "timeUtc": "23:00",
+   "opponent": "Miami Heat",
+   "home": false,
+   "venue": "Kaseya Center",
+   "city": "Miami",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910368",
+   "dateUtc": "2027-01-20",
+   "timeUtc": "00:00",
+   "opponent": "Orlando Magic",
+   "home": false,
+   "venue": "Kia Center",
+   "city": "Orlando",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910388",
+   "dateUtc": "2027-01-22",
+   "timeUtc": "03:00",
+   "opponent": "Los Angeles Lakers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910397",
+   "dateUtc": "2027-01-23",
+   "timeUtc": "03:00",
+   "opponent": "Milwaukee Bucks",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910412",
+   "dateUtc": "2027-01-25",
+   "timeUtc": "01:30",
+   "opponent": "Oklahoma City Thunder",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910436",
+   "dateUtc": "2027-01-28",
+   "timeUtc": "03:00",
+   "opponent": "Portland Trail Blazers",
+   "home": false,
+   "venue": "Moda Center",
+   "city": "Portland",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910443",
+   "dateUtc": "2027-01-29",
+   "timeUtc": "02:00",
+   "opponent": "Utah Jazz",
+   "home": false,
+   "venue": "Delta Center",
+   "city": "Salt Lake City",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910453",
+   "dateUtc": "2027-01-30",
+   "timeUtc": "22:30",
+   "opponent": "San Antonio Spurs",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910473",
+   "dateUtc": "2027-02-02",
+   "timeUtc": "03:00",
+   "opponent": "San Antonio Spurs",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910487",
+   "dateUtc": "2027-02-04",
+   "timeUtc": "03:30",
+   "opponent": "LA Clippers",
+   "home": false,
+   "venue": "Intuit Dome",
+   "city": "Inglewood",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910499",
+   "dateUtc": "2027-02-06",
+   "timeUtc": "00:00",
+   "opponent": "Charlotte Hornets",
+   "home": false,
+   "venue": "Spectrum Center",
+   "city": "Charlotte",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910514",
+   "dateUtc": "2027-02-07",
+   "timeUtc": "20:00",
+   "opponent": "Detroit Pistons",
+   "home": false,
+   "venue": "Little Caesars Arena",
+   "city": "Detroit",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910532",
+   "dateUtc": "2027-02-10",
+   "timeUtc": "01:00",
+   "opponent": "Chicago Bulls",
+   "home": false,
+   "venue": "United Center",
+   "city": "Chicago",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910541",
+   "dateUtc": "2027-02-11",
+   "timeUtc": "00:30",
+   "opponent": "Boston Celtics",
+   "home": false,
+   "venue": "TD Garden",
+   "city": "Boston",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910566",
+   "dateUtc": "2027-02-14",
+   "timeUtc": "01:30",
+   "opponent": "New York Knicks",
+   "home": false,
+   "venue": "Madison Square Garden",
+   "city": "New York",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401909480",
+   "dateUtc": "2027-02-16",
+   "timeUtc": "00:30",
+   "opponent": "Indiana Pacers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910593",
+   "dateUtc": "2027-02-18",
+   "timeUtc": "03:00",
+   "opponent": "New Orleans Pelicans",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910608",
+   "dateUtc": "2027-02-26",
+   "timeUtc": "03:00",
+   "opponent": "Dallas Mavericks",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910635",
+   "dateUtc": "2027-03-02",
+   "timeUtc": "01:30",
+   "opponent": "Houston Rockets",
+   "home": false,
+   "venue": "Toyota Center (Houston)",
+   "city": "Houston",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910642",
+   "dateUtc": "2027-03-03",
+   "timeUtc": "01:00",
+   "opponent": "Dallas Mavericks",
+   "home": false,
+   "venue": "American Airlines Center",
+   "city": "Dallas",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910659",
+   "dateUtc": "2027-03-05",
+   "timeUtc": "03:00",
+   "opponent": "Washington Wizards",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910679",
+   "dateUtc": "2027-03-08",
+   "timeUtc": "03:00",
+   "opponent": "Houston Rockets",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910695",
+   "dateUtc": "2027-03-10",
+   "timeUtc": "04:00",
+   "opponent": "Portland Trail Blazers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910702",
+   "dateUtc": "2027-03-11",
+   "timeUtc": "03:00",
+   "opponent": "Sacramento Kings",
+   "home": false,
+   "venue": "Golden 1 Center",
+   "city": "Sacramento",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910717",
+   "dateUtc": "2027-03-13",
+   "timeUtc": "03:00",
+   "opponent": "Denver Nuggets",
+   "home": false,
+   "venue": "Ball Arena",
+   "city": "Denver",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910733",
+   "dateUtc": "2027-03-15",
+   "timeUtc": "02:00",
+   "opponent": "Los Angeles Lakers",
+   "home": false,
+   "venue": "crypto.com Arena",
+   "city": "Los Angeles",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910746",
+   "dateUtc": "2027-03-17",
+   "timeUtc": "02:00",
+   "opponent": "Cleveland Cavaliers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910754",
+   "dateUtc": "2027-03-18",
+   "timeUtc": "02:00",
+   "opponent": "Memphis Grizzlies",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910769",
+   "dateUtc": "2027-03-20",
+   "timeUtc": "02:00",
+   "opponent": "Portland Trail Blazers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910792",
+   "dateUtc": "2027-03-23",
+   "timeUtc": "02:00",
+   "opponent": "Atlanta Hawks",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910807",
+   "dateUtc": "2027-03-25",
+   "timeUtc": "02:00",
+   "opponent": "Philadelphia 76ers",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910817",
+   "dateUtc": "2027-03-26",
+   "timeUtc": "02:00",
+   "opponent": "Toronto Raptors",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910826",
+   "dateUtc": "2027-03-27",
+   "timeUtc": "23:00",
+   "opponent": "Washington Wizards",
+   "home": false,
+   "venue": "Capital One Arena",
+   "city": "Washington",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910843",
+   "dateUtc": "2027-03-29",
+   "timeUtc": "23:30",
+   "opponent": "Brooklyn Nets",
+   "home": false,
+   "venue": "Barclays Center",
+   "city": "Brooklyn",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910856",
+   "dateUtc": "2027-03-31",
+   "timeUtc": "23:00",
+   "opponent": "Philadelphia 76ers",
+   "home": false,
+   "venue": "Xfinity Mobile Arena",
+   "city": "Philadelphia",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910871",
+   "dateUtc": "2027-04-02",
+   "timeUtc": "23:30",
+   "opponent": "Minnesota Timberwolves",
+   "home": false,
+   "venue": "Target Center",
+   "city": "Minneapolis",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910892",
+   "dateUtc": "2027-04-04",
+   "timeUtc": "22:00",
+   "opponent": "Sacramento Kings",
+   "home": false,
+   "venue": "Golden 1 Center",
+   "city": "Sacramento",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910908",
+   "dateUtc": "2027-04-07",
+   "timeUtc": "03:00",
+   "opponent": "Phoenix Suns",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910922",
+   "dateUtc": "2027-04-09",
+   "timeUtc": "01:30",
+   "opponent": "Oklahoma City Thunder",
+   "home": false,
+   "venue": "Paycom Center",
+   "city": "Oklahoma City",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910930",
+   "dateUtc": "2027-04-10",
+   "timeUtc": "00:00",
+   "opponent": "Oklahoma City Thunder",
+   "home": false,
+   "venue": "Paycom Center",
+   "city": "Oklahoma City",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  },
+  {
+   "espnId": "401910949",
+   "dateUtc": "2027-04-12",
+   "timeUtc": "00:30",
+   "opponent": "Utah Jazz",
+   "home": true,
+   "venue": "Chase Center",
+   "city": "San Francisco",
+   "seasonType": "Regular Season",
+   "completed": false,
+   "ourScore": null,
+   "theirScore": null,
+   "box": null
+  }
+ ]
+}

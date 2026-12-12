@@ -81,6 +81,9 @@ class JcefTransport implements Transport {
   }
 }
 
+/** Morceaux d'exports vidéo en cours dans le navigateur. */
+const browserExports = new Map<string, Uint8Array<ArrayBuffer>[]>();
+
 /** Adaptateur de repli navigateur (§8.2) : input fichier, téléchargement HTTP, localStorage. */
 class BrowserTransport implements Transport {
   readonly runtime = 'browser' as const;
@@ -102,6 +105,23 @@ class BrowserTransport implements Transport {
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 60_000);
         return { path: a.download };
+      },
+      'video.export': async (p) => {
+        // Repli navigateur : morceaux assemblés en mémoire, téléchargement WebM (aucune conversion sans FFmpeg).
+        if (p.format !== 'webm') throw new BridgeError('INVALID_PAYLOAD', 'Le navigateur exporte en WebM ; le MP4 demande l’application desktop.');
+        const parts = browserExports.get(p.exportId) ?? [];
+        if (p.index !== parts.length) throw new BridgeError('INVALID_PAYLOAD', 'Morceau inattendu');
+        parts.push(Uint8Array.from(atob(p.chunk), (c) => c.charCodeAt(0)));
+        browserExports.set(p.exportId, parts);
+        if (!p.last) return { exportId: p.exportId, received: parts.length };
+        browserExports.delete(p.exportId);
+        const url = URL.createObjectURL(new Blob(parts, { type: 'video/webm' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${p.suggestedName}.webm`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 120_000);
+        return { exportId: p.exportId, received: parts.length, path: a.download };
       },
       'notify.show': async (p) => {
         console.info(`[notification:${p.level}] ${p.title} — ${p.body}`);

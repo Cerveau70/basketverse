@@ -167,6 +167,22 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "video.export"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/VideoExportPayload"
+              }
+            }
+          }
         }
       ]
     },
@@ -179,7 +195,8 @@
         "notify.show",
         "prefs.get",
         "prefs.set",
-        "app.info"
+        "app.info",
+        "video.export"
       ]
     },
     "ReplyMessage": {
@@ -206,6 +223,7 @@
             "file.selected",
             "video.imported",
             "export.done",
+            "video.exported",
             "notify.shown",
             "prefs.value",
             "prefs.changed",
@@ -348,6 +366,22 @@
             "properties": {
               "payload": {
                 "$ref": "#/$defs/AppInfo"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "video.exported"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/VideoExported"
               }
             }
           }
@@ -872,6 +906,73 @@
         "message": {
           "type": "string",
           "maxLength": 300
+        }
+      }
+    },
+    "VideoExportPayload": {
+      "description": "Export de la vidéo annotée (F-VID-10), envoyée par morceaux : la vidéo est rendue par React avec le moteur de surimpression commun, JavaFX l'assemble, l'enregistre dans la boîte de dialogue native et, en MP4, la convertit avec FFmpeg.",
+      "type": "object",
+      "required": [
+        "exportId",
+        "index",
+        "last",
+        "chunk",
+        "format",
+        "suggestedName"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exportId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "last": {
+          "type": "boolean"
+        },
+        "chunk": {
+          "type": "string",
+          "description": "Morceau du fichier WebM, en base64 (32 Mo au plus avant encodage)",
+          "maxLength": 48000000
+        },
+        "format": {
+          "enum": [
+            "webm",
+            "mp4"
+          ],
+          "description": "Format du fichier enregistré ; mp4 : conversion par FFmpeg (H.264 si disponible, sinon MPEG-4) et son AAC"
+        },
+        "suggestedName": {
+          "type": "string",
+          "pattern": "^[^/\\\\:*?\"<>|]{1,120}$"
+        }
+      }
+    },
+    "VideoExported": {
+      "type": "object",
+      "required": [
+        "exportId",
+        "received"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exportId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "received": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Nombre de morceaux reçus"
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 260,
+          "description": "Nom du fichier écrit, après le dernier morceau (jamais le chemin complet)"
         }
       }
     }
