@@ -45,3 +45,5 @@ basketverse:
     team-quota-bytes: ${BASKETVERSE_VIDEO_TEAM_QUOTA_BYTES:107374182400}
   demo-data:
     enabled: false
+    # Photos et logo réels de l'équipe de démonstration, téléchargés en local (développement seulement)
+    fetch-media: false

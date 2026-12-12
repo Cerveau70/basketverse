@@ -41,7 +41,7 @@ class AuthorizationApiTest extends ApiTestSupport {
     void lEntraineurPrincipalVoitToutLEffectifEtSesDroits() throws Exception {
         mvc.perform(get("/api/v1/teams/" + teamId + "/players").header("Authorization", bearer(coach)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(12))
+                .andExpect(jsonPath("$.length()").value(18))
                 .andExpect(jsonPath("$[0].positions[0].main").value(true));
         mvc.perform(get("/api/v1/teams/" + teamId).header("Authorization", bearer(coach)))
                 .andExpect(jsonPath("$.role").value("HEAD_COACH"))
@@ -62,7 +62,7 @@ class AuthorizationApiTest extends ApiTestSupport {
         String joueur = token("joueur");
         String roster = mvc.perform(get("/api/v1/teams/" + teamId + "/players").header("Authorization", bearer(joueur)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].jerseyNumber").value(7))
+                .andExpect(jsonPath("$[0].jerseyNumber").value(30))
                 .andReturn().getResponse().getContentAsString();
         String own = JsonPath.read(roster, "$[0].id");
         mvc.perform(get("/api/v1/players/" + own).header("Authorization", bearer(joueur))).andExpect(status().isOk());

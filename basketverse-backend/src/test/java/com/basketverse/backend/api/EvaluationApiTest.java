@@ -37,8 +37,8 @@ class EvaluationApiTest extends ApiTestSupport {
         coach = token("coach");
         teamId = JsonPath.read(call("GET", "/api/v1/teams", coach, null, 200), "$[0].id");
         String roster = call("GET", "/api/v1/teams/" + teamId + "/players", coach, null, 200);
-        me = ((List<String>) JsonPath.read(roster, "$[?(@.jerseyNumber == 7)].id")).getFirst();
-        other = ((List<String>) JsonPath.read(roster, "$[?(@.jerseyNumber != 7)].id")).getFirst();
+        me = ((List<String>) JsonPath.read(roster, "$[?(@.jerseyNumber == 30)].id")).getFirst();
+        other = ((List<String>) JsonPath.read(roster, "$[?(@.jerseyNumber != 30)].id")).getFirst();
     }
 
     private String call(String method, String url, String token, String body, int expected) throws Exception {
@@ -86,7 +86,7 @@ class EvaluationApiTest extends ApiTestSupport {
 
         // vue d'équipe et tableau de bord
         String overview = call("GET", "/api/v1/teams/" + teamId + "/progress", coach, null, 200);
-        assertEquals(12, ((List<?>) JsonPath.read(overview, "$.players")).size());
+        assertEquals(18, ((List<?>) JsonPath.read(overview, "$.players")).size());
         assertEquals(5, ((List<?>) JsonPath.read(overview, "$.latest")).size());
         assertEquals(8, ((List<?>) JsonPath.read(overview, "$.weekly")).size());
         String dash = call("GET", "/api/v1/teams/" + teamId + "/dashboard", coach, null, 200);

@@ -25,7 +25,7 @@ import java.util.UUID;
 
 /**
  * Évaluations de démonstration (F-SUI) : trois évaluations par joueur (il y a 8 semaines, 4 semaines et 3 jours),
- * avec des progressions et quelques régressions, et des objectifs pour le joueur de démonstration (n° 7).
+ * avec des progressions et quelques régressions, et des objectifs pour le joueur de démonstration (n° 30).
  */
 @Component
 @Order(6)
@@ -76,7 +76,7 @@ public class DemoEvaluationSeeder implements ApplicationRunner {
                 LocalDate date = today.minusDays(round == 0 ? 56 : round == 1 ? 28 : 3);
                 service.create(p, date, round == 2 ? "Évaluation de mi-saison." : null, scores, coach);
             }
-            if (p.getJerseyNumber() != null && p.getJerseyNumber() == 7) {
+            if (p.getJerseyNumber() != null && p.getJerseyNumber() == DemoDataSeeder.LINKED_NUMBER) {
                 service.createObjective(p, new PlayerObjective.Content("Atteindre 8 en tir à 3 points",
                         "50 tirs en sortie d'écran après chaque séance.", "three_point", 8, today.plusWeeks(6)), coach);
                 service.createObjective(p, new PlayerObjective.Content("Être plus présent au rebond défensif",

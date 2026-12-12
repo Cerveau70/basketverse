@@ -36,7 +36,7 @@ class DashboardApiTest extends ApiTestSupport {
         mvc.perform(get("/api/v1/teams/" + teamId + "/dashboard").header("Authorization", bearer(coach)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.scope").value("TEAM"))
-                .andExpect(jsonPath("$.roster.total").value(12))
+                .andExpect(jsonPath("$.roster.total").value(18))
                 .andExpect(jsonPath("$.roster.starters").value(5))
                 .andExpect(jsonPath("$.roster.substitutes").value(6))
                 .andExpect(jsonPath("$.roster.unavailable").value(1))
@@ -65,7 +65,7 @@ class DashboardApiTest extends ApiTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.scope").value("PLAYER"))
                 .andExpect(jsonPath("$.roster").doesNotExist())
-                .andExpect(jsonPath("$.me.jerseyNumber").value(7))
+                .andExpect(jsonPath("$.me.jerseyNumber").value(30))
                 // Ses exercices assignés uniquement (F-ENT-04)
                 .andExpect(jsonPath("$.pendingAssignments").value(2))
                 .andExpect(jsonPath("$.assignments[0].playerName").value(org.hamcrest.Matchers.containsString("Yao")));

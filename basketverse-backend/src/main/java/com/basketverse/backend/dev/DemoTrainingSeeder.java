@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /**
  * Entraînements de démonstration : bibliothèque d'exercices, programme de la semaine, séances du mardi et du jeudi
- * suivants, exercices assignés au joueur de démonstration (n° 7). Ajoutés aussi aux bases déjà créées.
+ * suivants, exercices assignés au joueur de démonstration (n° 30). Ajoutés aussi aux bases déjà créées.
  */
 @Component
 @Order(4)
@@ -99,7 +99,7 @@ public class DemoTrainingSeeder implements ApplicationRunner {
         programs.save(week);
 
         service.saveSession(new TrainingSession(team, null, service.now()),
-                new TrainingSession.Header(tuesday, LocalTime.of(18, 30), "Défense de zone 2-3 et transition", "Gymnase municipal",
+                new TrainingSession.Header(tuesday, LocalTime.of(18, 30), "Défense de zone 2-3 et transition", "Salle d'entraînement des Warriors",
                         "Insister sur la communication défensive.", week.getId()),
                 List.of(new SessionBlock.Content("warmup", warmup.getId(), null, 15, null),
                         new SessionBlock.Content("individual_technique", shooting.getId(), null, 20, null),
@@ -108,7 +108,7 @@ public class DemoTrainingSeeder implements ApplicationRunner {
                         new SessionBlock.Content("cooldown", cool.getId(), null, 10, null)),
                 null, true);
         service.saveSession(new TrainingSession(team, null, service.now()),
-                new TrainingSession.Header(thursday, LocalTime.of(18, 30), "Attaque placée : Horns", "Gymnase municipal", null,
+                new TrainingSession.Header(thursday, LocalTime.of(18, 30), "Attaque placée : Horns", "Salle d'entraînement des Warriors", null,
                         week.getId()),
                 List.of(new SessionBlock.Content("warmup", warmup.getId(), null, 15, null),
                         new SessionBlock.Content("team_tactics", pnr.getId(), null, 30, null),
@@ -117,7 +117,7 @@ public class DemoTrainingSeeder implements ApplicationRunner {
                 null, true);
 
         Player seven = players.findAll().stream()
-                .filter(p -> !p.isDeleted() && p.getTeam().getId().equals(team.getId()) && Integer.valueOf(7).equals(p.getJerseyNumber()))
+                .filter(p -> !p.isDeleted() && p.getTeam().getId().equals(team.getId()) && Integer.valueOf(DemoDataSeeder.LINKED_NUMBER).equals(p.getJerseyNumber()))
                 .findFirst().orElse(null);
         if (seven != null) {
             service.assign(shooting, List.of(seven.getId()), today.plusDays(3), "50 tentatives, noter le nombre de réussites.", null);

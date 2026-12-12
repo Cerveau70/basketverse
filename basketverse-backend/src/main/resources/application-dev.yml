@@ -7,4 +7,5 @@ basketverse:
       secure: false   # http://localhost en développement
   demo-data:
     enabled: true
+    fetch-media: ${BASKETVERSE_DEMO_FETCH_MEDIA:true}
     password: ${BASKETVERSE_DEMO_PASSWORD:Basket2027!}

@@ -32,7 +32,7 @@ class PlayerApiTest extends ApiTestSupport {
     String coach;
 
     static final String NEW_PLAYER = """
-            {"firstName":" Awa ","lastName":"Diomandé","jerseyNumber":23,"heightCm":185,"dominantHand":"LEFT",
+            {"firstName":" Awa ","lastName":"Diomandé","jerseyNumber":99,"heightCm":185,"dominantHand":"LEFT",
              "squadRole":"SUBSTITUTE","joinedOn":"2026-12-01","positions":[{"code":"sf","main":true},{"code":"sg","main":false}],
              "objectives":"Tir à 3 points : 38 %"}""";
 
@@ -62,10 +62,10 @@ class PlayerApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.objectives").value("Tir à 3 points : 38 %"));
 
         mvc.perform(put("/api/v1/players/" + id).header("Authorization", bearer(coach)).contentType(MediaType.APPLICATION_JSON)
-                        .content(NEW_PLAYER.replace("SUBSTITUTE", "STARTER").replace("\"jerseyNumber\":23", "\"jerseyNumber\":24")))
+                        .content(NEW_PLAYER.replace("SUBSTITUTE", "STARTER").replace("\"jerseyNumber\":99", "\"jerseyNumber\":98")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.squadRole").value("STARTER"))
-                .andExpect(jsonPath("$.jerseyNumber").value(24));
+                .andExpect(jsonPath("$.jerseyNumber").value(98));
 
         // Historique : création puis modification (rôle et numéro)
         mvc.perform(get("/api/v1/players/" + id + "/history").header("Authorization", bearer(coach)))
@@ -82,7 +82,7 @@ class PlayerApiTest extends ApiTestSupport {
         String url = "/api/v1/teams/" + teamId + "/players";
         // Numéro déjà porté (n° 4 : Kofi Mensah)
         mvc.perform(post(url).header("Authorization", bearer(coach)).contentType(MediaType.APPLICATION_JSON)
-                        .content(NEW_PLAYER.replace("\"jerseyNumber\":23", "\"jerseyNumber\":4")))
+                        .content(NEW_PLAYER.replace("\"jerseyNumber\":99", "\"jerseyNumber\":4")))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("JERSEY_TAKEN"));
         // Poste absent du profil de sport
         mvc.perform(post(url).header("Authorization", bearer(coach)).contentType(MediaType.APPLICATION_JSON)
@@ -98,7 +98,7 @@ class PlayerApiTest extends ApiTestSupport {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         // Un compte joueur relié à la fiche empêche la suppression
         List<String> sept = JsonPath.read(mvc.perform(get(url).header("Authorization", bearer(coach))).andReturn().getResponse().getContentAsString(),
-                "$[?(@.jerseyNumber == 7)].id");
+                "$[?(@.jerseyNumber == 30)].id");
         mvc.perform(delete("/api/v1/players/" + sept.get(0)).header("Authorization", bearer(coach)))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PLAYER_HAS_ACCOUNT"));
     }
@@ -146,7 +146,7 @@ class PlayerApiTest extends ApiTestSupport {
         mvc.perform(get("/api/v1/teams/" + teamId + "/dashboard").header("Authorization", bearer(coach)))
                 .andExpect(jsonPath("$.roster.total").value(13))
                 .andExpect(jsonPath("$.roster.unavailable").value(2))
-                .andExpect(jsonPath("$.roster.unavailablePlayers[*].jerseyNumber").value(hasItem(23)));
+                .andExpect(jsonPath("$.roster.unavailablePlayers[*].jerseyNumber").value(hasItem(99)));
 
         // Fin de l'absence hier : le joueur redevient disponible
         mvc.perform(put("/api/v1/unavailabilities/" + uid).header("Authorization", bearer(coach)).contentType(MediaType.APPLICATION_JSON)

@@ -135,7 +135,7 @@ class TrainingApiTest extends ApiTestSupport {
     void assignationEtSuiviDeRealisation() throws Exception {
         String ft = exerciseId("Lancers francs sous fatigue");
         String roster = json("GET", "/api/v1/teams/" + teamId + "/players", coach, null, 200);
-        List<String> seven = JsonPath.read(roster, "$[?(@.jerseyNumber == 7)].id");
+        List<String> seven = JsonPath.read(roster, "$[?(@.jerseyNumber == 30)].id");
         List<String> ten = JsonPath.read(roster, "$[?(@.jerseyNumber == 10)].id");
         String created = json("POST", "/api/v1/teams/" + teamId + "/assignments", coach,
                 "{\"exerciseId\":\"" + ft + "\",\"playerIds\":[\"" + seven.getFirst() + "\",\"" + ten.getFirst() + "\"],\"dueDate\":\""

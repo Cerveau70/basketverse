@@ -38,6 +38,12 @@ public class Team {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    @Column(name = "logo_path", length = 300)
+    private String logoPath;
+
+    @Column(name = "logo_type", length = 40)
+    private String logoType;
+
     protected Team() {
     }
 
@@ -56,4 +62,11 @@ public class Team {
     public String getSeason() { return season; }
     public SportProfile getSportProfile() { return sportProfile; }
     public boolean isDeleted() { return deletedAt != null; }
+    public String getLogoPath() { return logoPath; }
+    public String getLogoType() { return logoType; }
+
+    public void setLogo(String path, String type) {
+        this.logoPath = path;
+        this.logoType = type;
+    }
 }
